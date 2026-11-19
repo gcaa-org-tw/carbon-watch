@@ -79,7 +79,7 @@ export const useCompanyRecordRows = (records: Ref<CompanyRecords>) => {
 
   const envRows = computed(() => periodRows.value.env.filter(envPass(state.value.filters.env)))
   const labRows = computed(() => periodRows.value.lab.filter(labPass(state.value.filters.lab)))
-  const oshRows = computed(() => periodRows.value.osh)
+  const oshRows = computed(() => periodRows.value.osh.filter(oshPass(state.value.filters.osh)))
   const judRows = computed(() => periodRows.value.jud)
 
   const rows = computed<CompanyRecordRows>(() => ({

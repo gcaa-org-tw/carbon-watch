@@ -74,6 +74,15 @@ const panelEmpty = computed(() => {
         :dates="dates"
         :company-name="companyName"
       />
+      <RecordsOshTab
+        v-else-if="tab === 'osh'"
+        :all="periodRows.osh"
+        :rows="rows.osh"
+        :full="data['工安與職災']"
+        :dates="dates"
+        :reports="reports"
+        :company-name="companyName"
+      />
     </RecordsCompanyPanel>
 
     <RecordsTip />
