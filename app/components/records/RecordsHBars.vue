@@ -15,7 +15,7 @@ const max = computed(() => Math.max(...props.rows.map(row => row.value)))
 const dots = computed(() => max.value <= 10 && !props.bars)
 
 const labelTip = (key: string) => props.tip?.(key) || undefined
-const markTip = (row: { key: string, value: number }) => escapeHtml(`${escapeHtml(row.key)}：${row.value}${props.unit ? ` ${props.unit}` : ''}`)
+const markTip = (row: { key: string, value: number }) => `${escapeHtml(row.key)}：${row.value}${props.unit ? ` ${props.unit}` : ''}`
 </script>
 
 <template>
