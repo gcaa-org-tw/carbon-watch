@@ -274,3 +274,17 @@ export interface RecordsPeriod {
   start: number
   end: number
 }
+
+export interface TimelineLane {
+  key: string
+  label: string
+  color: string
+}
+
+export interface TimelinePoint {
+  id: string
+  date: string
+  size: number | null
+  dim?: boolean
+  marks: { lane: string, tip: string }[]
+}
