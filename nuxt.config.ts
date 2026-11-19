@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const recordsEnabled = process.env.RECORDS_ENABLED === 'true'
 const mirrorBuild = process.env.MIRROR_BUILD === 'true'
 const recordsRoutes = ['/records', '/download']
-const recordsSources = ['app/components/records/**', 'app/pages/records/**', 'app/pages/records.vue', 'app/pages/download.vue']
+const recordsSources = ['app/components/records/**', 'app/pages/records/**', 'app/pages/records.vue', 'app/pages/download.vue', 'app/records-pages/**', 'app/composables/useCompanyRecords.ts']
 
 const repoDir = fileURLToPath(new URL('.', import.meta.url))
 const recordsDataEnv = process.env.RECORDS_DATA_DIR
@@ -95,7 +95,18 @@ export default defineNuxtConfig({
   },
   hooks: {
     'pages:extend'(pages) {
-      if (recordsEnabled) return
+      if (recordsEnabled) {
+        const index = pages.findIndex(page => page.path === '/companies')
+        pages.splice(index, 1, {
+          path: '/companies',
+          file: join(repoDir, 'app/records-pages/companies-shell.vue'),
+          children: [
+            { ...pages[index], path: '' },
+            { name: 'company-records', path: ':slug/records/:tab?', file: join(repoDir, 'app/records-pages/company-records.vue') },
+          ],
+        })
+        return
+      }
       const kept = pages.filter(page => !recordsRoutes.some(route => page.path === route || page.path.startsWith(`${route}/`)))
       pages.splice(0, pages.length, ...kept)
     },

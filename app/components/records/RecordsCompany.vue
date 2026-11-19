@@ -1,0 +1,93 @@
+<script setup lang="ts">
+import type { CompanyRecords, RecordsDates, RecordsKind, RecordsReports } from '~/types/records'
+
+const props = defineProps<{
+  companyName: string
+  tab: RecordsKind
+  records: CompanyRecords | null
+  dates: RecordsDates
+  reports: RecordsReports
+}>()
+
+const EMPTY_RECORDS: CompanyRecords = {
+  事業統編: '',
+  環境裁罰: [],
+  勞動裁罰: [],
+  工安與職災: [],
+  司法案件: [],
+  '2016年以前筆數': { 勞動裁罰: 0, 工安與職災: 0, 司法案件: 0 },
+}
+
+enterCompanyRecords(props.companyName)
+
+const state = useCompanyRecordsState()
+const data = computed(() => props.records ?? EMPTY_RECORDS)
+const { periodRows, rows } = useCompanyRecordRows(data)
+
+const panelEmpty = computed(() => {
+  if (props.tab !== 'jud') return !periodRows.value[props.tab].length
+  return !periodRows.value.jud.some(r => state.value.filters.jud.showAll || r['計入統計'])
+})
+</script>
+
+<template>
+  <div class="rc">
+    <div class="rc-head">
+      <div>
+        <nav class="rc-crumb" aria-label="導覽路徑">
+          <NuxtLink to="/companies">依企業查詢</NuxtLink>
+          ›
+          <NuxtLink :to="`/companies/${encodeURIComponent(companyName)}`">{{ companyName }}</NuxtLink>
+          › 紀錄
+        </nav>
+        <h1>{{ companyName }}&#x3000;裁罰、工安與司法案件</h1>
+      </div>
+      <RecordsPeriodSelect />
+    </div>
+
+    <RecordsCompanyCards :company-name="companyName" :tab="tab" :rows="rows" />
+
+    <RecordsCompanyPanel :tab="tab" :records="data" :dates="dates" :empty="panelEmpty" />
+  </div>
+</template>
+
+<style scoped>
+.rc {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 20px;
+  padding-bottom: 24px;
+}
+
+.rc-crumb {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-bottom: 14px;
+}
+
+.rc-crumb a {
+  color: var(--color-text-secondary);
+  transition: color 0.15s;
+}
+
+.rc-crumb a:hover {
+  color: var(--color-green-spring);
+}
+
+.rc h1 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+}
+</style>
