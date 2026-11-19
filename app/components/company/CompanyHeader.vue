@@ -83,6 +83,7 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
       </div>
     </div>
 
+    <RecordsCompanyNav :company="公司" />
     <!-- Stats row: emission summary + carbon fee -->
     <div class="mt-4 flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-12">
       <!-- Emission summary -->

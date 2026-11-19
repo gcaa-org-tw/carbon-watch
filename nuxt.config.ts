@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createFilter } from 'vite'
 
 const recordsEnabled = process.env.RECORDS_ENABLED === 'true'
 const mirrorBuild = process.env.MIRROR_BUILD === 'true'
@@ -9,6 +10,7 @@ const recordsRoutes = ['/records', '/download']
 const recordsSources = ['app/components/records/**', 'app/pages/records/**', 'app/pages/records.vue', 'app/pages/download.vue', 'app/records-pages/**', 'app/composables/useCompanyRecords.ts', 'app/composables/useRecordsTip.ts', 'app/utils/recordsLabour.ts', 'app/utils/recordsOsh.ts', 'app/utils/recordsJud.ts']
 
 const repoDir = fileURLToPath(new URL('.', import.meta.url))
+const outsideRecords = createFilter(/\.vue$/, recordsSources, { resolve: repoDir })
 const recordsDataEnv = process.env.RECORDS_DATA_DIR
 const recordsDataDir = recordsDataEnv ? resolve(recordsDataEnv) : join(repoDir, 'app/assets/data/records-placeholder')
 if (recordsDataEnv) {
@@ -92,6 +94,15 @@ export default defineNuxtConfig({
       __RECORDS_ENABLED__: JSON.stringify(recordsEnabled),
     },
     ...(recordsDataEnv && { server: { fs: { allow: [recordsDataDir] } } }),
+    plugins: recordsEnabled
+      ? []
+      : [{
+          name: 'strip-records-tags',
+          enforce: 'pre',
+          transform(code, id) {
+            if (outsideRecords(id)) return { code: code.replace(/^[ \t]*<Records\w*\b[^<>\n]*\/>[ \t]*\r?\n/gm, ''), map: null }
+          },
+        }],
   },
   hooks: {
     'pages:extend'(pages) {
