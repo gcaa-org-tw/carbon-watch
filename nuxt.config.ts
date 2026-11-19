@@ -1,9 +1,24 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { existsSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const recordsEnabled = process.env.RECORDS_ENABLED === 'true'
 const mirrorBuild = process.env.MIRROR_BUILD === 'true'
 const recordsRoutes = ['/records', '/download']
+
+const repoDir = fileURLToPath(new URL('.', import.meta.url))
+const recordsDataEnv = process.env.RECORDS_DATA_DIR
+const recordsDataDir = recordsDataEnv ? resolve(recordsDataEnv) : join(repoDir, 'app/assets/data/records-placeholder')
+if (recordsDataEnv) {
+  const fromRepo = relative(repoDir, recordsDataDir)
+  if (!isAbsolute(fromRepo) && fromRepo.split(sep)[0] !== '..') {
+    throw new Error(`RECORDS_DATA_DIR must point outside the repository so records data cannot be committed: ${recordsDataDir}`)
+  }
+  if (!existsSync(join(recordsDataDir, 'summary.json'))) {
+    throw new Error(`RECORDS_DATA_DIR has no summary.json: ${recordsDataDir}`)
+  }
+}
 
 export default defineNuxtConfig({
   modules: [
@@ -16,6 +31,9 @@ export default defineNuxtConfig({
   ],
   ssr: !mirrorBuild,
   css: ['~/assets/css/main.css'],
+  alias: {
+    '#records-data': recordsDataDir,
+  },
   icon: {
     clientBundle: { scan: true },
   },
@@ -68,6 +86,7 @@ export default defineNuxtConfig({
     define: {
       __RECORDS_ENABLED__: JSON.stringify(recordsEnabled),
     },
+    ...(recordsDataEnv && { server: { fs: { allow: [recordsDataDir] } } }),
   },
   hooks: {
     'pages:extend'(pages) {
