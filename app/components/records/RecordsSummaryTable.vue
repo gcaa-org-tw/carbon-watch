@@ -245,18 +245,18 @@ const arrow = (column: VisibleColumn) => {
 const selectUi = {
   base: 'filter-sel',
   content: 'min-w-fit bg-surface-warm border border-green-deep/40',
-  item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-text-primary',
+  item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-white',
 }
 
 const checkboxUi = {
-  base: 'ring-text-muted',
-  indicator: 'bg-green-pure text-text-inverted',
-  label: 'text-[13px] font-normal text-text-secondary',
+  base: 'rec-check-box',
+  indicator: 'rec-check-indicator',
+  label: 'rec-check-label',
 }
 
 const tooltipUi = {
-  content: 'h-auto max-w-xs bg-bg-overlay text-text-primary ring-bg-border px-3 py-2',
-  text: 'whitespace-normal leading-relaxed',
+  content: 'rec-tooltip',
+  text: 'rec-tooltip-text',
 }
 </script>
 
@@ -345,13 +345,15 @@ const tooltipUi = {
           :delay-duration="0"
           :ui="tooltipUi"
         >
-          <UCheckbox
-            :model-value="!envOff.includes(option.key)"
-            :disabled="!envOff.includes(option.key) && envOptionsOn.length === 1"
-            :label="option.key"
-            :ui="checkboxUi"
-            @update:model-value="toggleEnvOption(option.key, $event)"
-          />
+          <span>
+            <UCheckbox
+              :model-value="!envOff.includes(option.key)"
+              :disabled="!envOff.includes(option.key) && envOptionsOn.length === 1"
+              :label="option.key"
+              :ui="checkboxUi"
+              @update:model-value="toggleEnvOption(option.key, $event)"
+            />
+          </span>
         </UTooltip>
       </div>
 
@@ -564,6 +566,21 @@ const tooltipUi = {
   padding-bottom: 8px;
 }
 
+.rec :deep(.rec-check-box) {
+  --tw-ring-color: var(--color-text-muted);
+}
+
+.rec :deep(.rec-check-indicator) {
+  background-color: var(--color-green-pure);
+  color: var(--color-text-inverted);
+}
+
+.rec :deep(.rec-check-label) {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
 .env-options {
   display: flex;
   flex-wrap: wrap;
@@ -763,5 +780,21 @@ const tooltipUi = {
     flex: 1 1 100%;
     max-width: none;
   }
+}
+</style>
+
+<style>
+.rec-tooltip {
+  height: auto;
+  max-width: 20rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--color-bg-overlay);
+  color: var(--color-text-primary);
+  --tw-ring-color: var(--color-bg-border);
+}
+
+.rec-tooltip-text {
+  white-space: normal;
+  line-height: 1.625;
 }
 </style>

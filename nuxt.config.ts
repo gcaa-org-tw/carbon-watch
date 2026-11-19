@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 const recordsEnabled = process.env.RECORDS_ENABLED === 'true'
 const mirrorBuild = process.env.MIRROR_BUILD === 'true'
 const recordsRoutes = ['/records', '/download']
+const recordsSources = ['app/components/records/**', 'app/pages/records/**', 'app/pages/records.vue', 'app/pages/download.vue']
 
 const repoDir = fileURLToPath(new URL('.', import.meta.url))
 const recordsDataEnv = process.env.RECORDS_DATA_DIR
@@ -35,7 +36,11 @@ export default defineNuxtConfig({
     '#records-data': recordsDataDir,
   },
   icon: {
-    clientBundle: { scan: true },
+    clientBundle: {
+      scan: recordsEnabled || {
+        globExclude: ['node_modules', 'dist', 'build', 'coverage', 'test', 'tests', '.*', ...recordsSources],
+      },
+    },
   },
   fonts: {
     families: [{ name: 'Noto Sans TC', provider: 'none' }],

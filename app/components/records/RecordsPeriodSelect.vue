@@ -12,7 +12,7 @@ const reset = () => {
 const selectUi = {
   base: 'period-sel',
   content: 'min-w-fit bg-surface-warm border border-green-deep/40',
-  item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-text-primary',
+  item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-white',
 }
 </script>
 
