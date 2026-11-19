@@ -5,6 +5,12 @@ const startYears = computed(() => RECORDS_YEARS.filter(year => year <= period.va
 const endYears = computed(() => RECORDS_YEARS.filter(year => year >= period.value.start))
 const isDefault = computed(() => period.value.start === RECORDS_DEFAULT_START && period.value.end === RECORDS_LAST_YEAR)
 
+const companyRecords = useCompanyRecordsState()
+
+watch(() => [period.value.start, period.value.end], () => {
+  for (const kind of RECORDS_KINDS) companyRecords.value.filters[kind].year = []
+})
+
 const reset = () => {
   period.value = { start: RECORDS_DEFAULT_START, end: RECORDS_LAST_YEAR }
 }

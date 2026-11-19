@@ -1,4 +1,4 @@
-import type { EnvOptionInfo, EnvType, JudCategory, LabourAct, RecordsTab } from '~/types/records'
+import type { EnvOptionInfo, EnvType, JudCategory, LabourAct, RecordsKind, RecordsPeriod, RecordsTab } from '~/types/records'
 
 export const RECORDS_DEFAULT_START = 2022
 export const RECORDS_YEARS = [
@@ -21,6 +21,37 @@ export const RECORDS_NOTES: Record<RecordsTab, string> = {
   osh: '本區並列「職安法裁處」與「重大職災」紀錄（重大職災發生後通常亦會產生職安法罰鍰，兩者分別統計）。總表之重大職災僅計「該企業本身」為受檢事業單位之案件；涉及「承攬商」之重大工安事故，則另列於各企業工安詳細頁面。',
   jud: '司法案件收錄「行政」與「刑事」判決，依涉案法規分為三類：環境類（空污、水污、飲用水、廢清、毒管、土污、噪音、環評八部法律，涵蓋環境裁罰的七個類型）、勞動類（勞基法、性平法、職安法、職災保險法之案件，及經判讀屬職業災害的過失致死傷）及誠信法遵類（公平法、證交法、採購法之行政訴訟，及行賄、內線交易、財報不實、詐貸、逃漏稅等刑事案）。行政類多為企業不服裁罰提起之訴訟；刑事類被告涵蓋企業或涉業務犯罪之員工、承攬商。同一件訴訟歷經各審級的判決與裁定，併為一案計算。企業為被害人（如員工侵占、營業秘密遭竊）或僅在他人案件中被提及者，並非企業的違法紀錄，預設不計入。',
 }
+
+export const RECORDS_KINDS: RecordsKind[] = ['env', 'lab', 'osh', 'jud']
+
+export const RECORDS_COMPANY_NOTES: Record<RecordsKind, string> = {
+  env: RECORDS_NOTES.env,
+  lab: RECORDS_NOTES.lab,
+  osh: '本區並列「職安法裁處」與「重大職災」紀錄（重大職災發生後通常亦會產生職安法罰鍰，兩者分別統計）。標示「職場重大災害檢查」者，為重大災害發生後經勞動檢查並裁罰的職安法裁處，已含在職安法裁處次數內。重大職災僅計「該企業本身」為事業單位之案件；「承攬商」在該企業廠區內發生之重大工安事故亦列於清單與時間軸，但不計入重大職災件數與死亡人數。重大職災與職安法裁處依災害發生日期互相註記；裁處資料只有職場重大災害檢查的處分與 2026 年 7 月起公告的裁處記載災害發生日期，其餘無法對應。',
+  jud: RECORDS_NOTES.jud,
+}
+
+export const RECORDS_UNITS: Record<RecordsKind, string> = { env: '次', lab: '次', osh: '筆', jud: '件' }
+
+export const RECORDS_SINCE: Record<RecordsKind, string> = {
+  env: '本站收錄 2016 年起的裁處',
+  lab: '本站收錄 2016 年起的裁處；職災保險法 2022 年 5 月施行；勞基法 2020 年以前的裁處多數沒有罰鍰金額',
+  osh: '本站收錄 2016 年起的紀錄；重大職災 2018 年起，職場重大災害檢查註記 2024 年起',
+  jud: '本站收錄最新裁判日 2016 年起的案件',
+}
+
+export const COMPANY_RECORDS_TABS: Record<string, RecordsKind | undefined> = { '': 'env', lab: 'lab', osh: 'osh', jud: 'jud' }
+
+export const companyRecordsPath = (company: string, kind: RecordsKind): string =>
+  `/companies/${encodeURIComponent(company)}/records/${kind === 'env' ? '' : `${kind}/`}`
+
+export const inRecordsPeriod = (date: string, period: RecordsPeriod): boolean => {
+  const year = Number(date.slice(0, 4))
+  return year >= period.start && year <= period.end
+}
+
+export const formatRecordsPeriod = (period: RecordsPeriod): string =>
+  period.start === period.end ? `${period.start} 年` : `${period.start}–${period.end} 年`
 
 export const ENV_TYPE_DESCRIPTIONS: Record<EnvType, string> = {
   空氣污染: '工廠、鍋爐等固定污染源、營建工程與車輛等移動污染源排放的空氣污染',
