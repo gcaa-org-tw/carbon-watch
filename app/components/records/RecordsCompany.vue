@@ -67,6 +67,13 @@ const panelEmpty = computed(() => {
         :dates="dates"
         :company-name="companyName"
       />
+      <RecordsLabTab
+        v-else-if="tab === 'lab'"
+        :all="periodRows.lab"
+        :rows="rows.lab"
+        :dates="dates"
+        :company-name="companyName"
+      />
     </RecordsCompanyPanel>
 
     <RecordsTip />
