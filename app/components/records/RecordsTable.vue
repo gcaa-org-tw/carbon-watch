@@ -21,6 +21,8 @@ const open = (id: string) => {
 }
 
 const arrow = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0 ? '↓' : '↑') : '')
+
+const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0 ? 'descending' : 'ascending') : undefined)
 </script>
 
 <template>
@@ -34,7 +36,10 @@ const arrow = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0 ? 
               class="sortable"
               :class="[{ sorted: sort.sort === col.sort }, col.align]"
               :data-tip="col.tip"
+              tabindex="0"
+              :aria-sort="ariaSort(col.sort)"
               @click="emit('sort', col.sort)"
+              @keydown.enter.space.prevent="emit('sort', col.sort)"
             >
               {{ col.label }}<span class="arr">{{ arrow(col.sort) }}</span>
             </th>
@@ -139,6 +144,11 @@ const arrow = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0 ? 
 
 .st th.sorted {
   color: var(--color-green-spring);
+}
+
+.st th.sortable:focus-visible {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: -2px;
 }
 
 .arr {
