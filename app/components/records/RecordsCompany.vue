@@ -34,6 +34,11 @@ const panelEmpty = computed(() => {
   if (props.tab !== 'jud') return !periodRows.value[props.tab].length
   return !periodRows.value.jud.some(r => state.value.filters.jud.showAll || r['計入統計'])
 })
+
+const emptyNote = computed(() => {
+  const n = props.tab === 'jud' ? periodRows.value.jud.length : 0
+  return n ? `另有 ${n} 件公司非當事人的案件。` : ''
+})
 </script>
 
 <template>
@@ -59,7 +64,7 @@ const panelEmpty = computed(() => {
 
     <RecordsCompanyCards :company-name="companyName" :tab="tab" :rows="rows" />
 
-    <RecordsCompanyPanel :tab="tab" :records="data" :dates="dates" :empty="panelEmpty">
+    <RecordsCompanyPanel :tab="tab" :records="data" :dates="dates" :empty="panelEmpty" :empty-note="emptyNote">
       <RecordsEnvTab
         v-if="tab === 'env'"
         :all="periodRows.env"
@@ -83,6 +88,18 @@ const panelEmpty = computed(() => {
         :reports="reports"
         :company-name="companyName"
       />
+      <RecordsJudTab
+        v-else
+        :all="periodRows.jud"
+        :rows="rows.jud"
+        :dates="dates"
+        :company-name="companyName"
+      />
+      <template v-if="tab === 'jud'" #empty>
+        <div class="toolbar">
+          <RecordsJudShowAll />
+        </div>
+      </template>
     </RecordsCompanyPanel>
 
     <RecordsTip />
@@ -118,6 +135,14 @@ const panelEmpty = computed(() => {
 
 .rc-crumb a:hover {
   color: var(--color-green-spring);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+  margin: 0 0 16px;
 }
 
 .rc h1 {

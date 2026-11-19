@@ -37,8 +37,7 @@ const KIND_CHIPS = [
 ]
 
 const state = useCompanyRecordsState()
-const period = useRecordsPeriod()
-const highlight = useRecordsHighlight()
+const focus = useRecordsFocus()
 const f = computed(() => state.value.filters.osh)
 const search = ref<{ focus: () => void } | null>(null)
 
@@ -193,12 +192,7 @@ const fineText = (r: OshRecord): string => {
 const focusRec = (id: string, open = false) => {
   const target = byId.value.get(id)
   if (!target) return
-  const year = Number(target['日期'].slice(0, 4))
-  const { start, end } = period.value
-  if (year < start || year > end) period.value = { start: Math.min(start, year), end: Math.max(end, year) }
-  if (!oshPass(f.value)(target)) clearRecordsFilters(state.value.filters, 'osh')
-  highlight(id)
-  if (open) state.value.detail = id
+  focus('osh', { id, date: target['日期'] }, () => oshPass(f.value)(target), open)
 }
 
 const detail = computed(() => (state.value.detail ? byId.value.get(state.value.detail) : undefined))

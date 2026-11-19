@@ -6,6 +6,7 @@ const props = defineProps<{
   records: CompanyRecords
   dates: RecordsDates
   empty: boolean
+  emptyNote?: string
 }>()
 
 const OSH_REPORT_NOTE = '重大職業災害公開網只提供 2026 年起發生案件的檢查報告，較早的案件沒有報告可連結'
@@ -35,9 +36,12 @@ const source = computed(() => recordsSource(props.tab, props.dates))
       {{ RECORDS_COMPANY_NOTES[tab] }}
     </p>
 
-    <div v-if="empty" class="rcp-empty">
-      <b>{{ formatRecordsPeriod(period) }}查無紀錄</b>
-    </div>
+    <template v-if="empty">
+      <div class="rcp-empty">
+        <b>{{ formatRecordsPeriod(period) }}查無紀錄</b>{{ emptyNote }}
+      </div>
+      <slot name="empty" />
+    </template>
     <slot v-else />
 
     <div class="rcp-src">

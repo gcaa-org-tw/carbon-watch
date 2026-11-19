@@ -56,6 +56,21 @@ export const useRecordsHighlight = () => {
   }
 }
 
+export const useRecordsFocus = () => {
+  const state = useCompanyRecordsState()
+  const period = useRecordsPeriod()
+  const highlight = useRecordsHighlight()
+  return (kind: RecordsKind, target: { id: string, date: string, counted?: boolean }, passes: () => boolean, open: boolean) => {
+    if (kind === 'jud' && !target.counted) state.value.filters.jud.showAll = true
+    const year = Number(target.date.slice(0, 4))
+    const { start, end } = period.value
+    if (year < start || year > end) period.value = { start: Math.min(start, year), end: Math.max(end, year) }
+    if (!passes()) clearRecordsFilters(state.value.filters, kind)
+    highlight(target.id)
+    if (open) state.value.detail = target.id
+  }
+}
+
 const newestFirst = <T>(rows: T[], date: (row: T) => string): T[] =>
   [...rows].sort((a, b) => (date(b) < date(a) ? -1 : 1))
 
@@ -80,7 +95,7 @@ export const useCompanyRecordRows = (records: Ref<CompanyRecords>) => {
   const envRows = computed(() => periodRows.value.env.filter(envPass(state.value.filters.env)))
   const labRows = computed(() => periodRows.value.lab.filter(labPass(state.value.filters.lab)))
   const oshRows = computed(() => periodRows.value.osh.filter(oshPass(state.value.filters.osh)))
-  const judRows = computed(() => periodRows.value.jud)
+  const judRows = computed(() => periodRows.value.jud.filter(judPass(state.value.filters.jud)))
 
   const rows = computed<CompanyRecordRows>(() => ({
     env: envRows.value,
