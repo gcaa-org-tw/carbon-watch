@@ -26,16 +26,7 @@ const coverage = computed(() => [
   ...(props.tab === 'osh' ? [OSH_REPORT_NOTE] : []),
 ].join('；'))
 
-const source = computed(() => {
-  const d = props.dates
-  if (props.tab === 'env') return `資料來源：環境部列管事業污染源裁處資料，擷取於 ${d['環境裁處']['擷取日期']}，裁處時間至 ${d['環境裁處']['最新裁處日期']}`
-  if (props.tab === 'lab') {
-    const latest = [d['勞基法裁處'], d['性平法裁處'], d['職災保險法裁處']].map(x => x['擷取日期']).sort().at(-1)
-    return `資料來源：勞動部開放資料集（勞基法、性平法、職災保險法裁處），擷取於 ${latest}`
-  }
-  if (props.tab === 'osh') return `資料來源：勞動部開放資料集職安法裁處（擷取於 ${d['職安法裁處']['擷取日期']}）、職安署重大職業災害公開網（API ${d['重大職災']['擷取日期']}、網頁 ${d['重大職災網頁']['擷取日期']}）、職場重大災害檢查訊息（${d['職場重大災害檢查']['擷取日期']}）`
-  return `資料來源：司法院裁判書，檢索至 ${d['司法案件']['檢索至']}`
-})
+const source = computed(() => recordsSource(props.tab, props.dates))
 </script>
 
 <template>

@@ -21,8 +21,14 @@ const EMPTY_RECORDS: CompanyRecords = {
 enterCompanyRecords(props.companyName)
 
 const state = useCompanyRecordsState()
+const tip = useRecordsTip()
 const data = computed(() => props.records ?? EMPTY_RECORDS)
 const { periodRows, rows } = useCompanyRecordRows(data)
+
+watch(() => props.tab, () => {
+  state.value.detail = null
+  tip.hide()
+})
 
 const panelEmpty = computed(() => {
   if (props.tab !== 'jud') return !periodRows.value[props.tab].length
@@ -31,7 +37,13 @@ const panelEmpty = computed(() => {
 </script>
 
 <template>
-  <div class="rc">
+  <div
+    class="rc"
+    @mouseover="tip.over"
+    @mousemove="tip.move"
+    @mouseout="tip.out"
+    @click.capture="tip.hide"
+  >
     <div class="rc-head">
       <div>
         <nav class="rc-crumb" aria-label="導覽路徑">
@@ -47,7 +59,17 @@ const panelEmpty = computed(() => {
 
     <RecordsCompanyCards :company-name="companyName" :tab="tab" :rows="rows" />
 
-    <RecordsCompanyPanel :tab="tab" :records="data" :dates="dates" :empty="panelEmpty" />
+    <RecordsCompanyPanel :tab="tab" :records="data" :dates="dates" :empty="panelEmpty">
+      <RecordsEnvTab
+        v-if="tab === 'env'"
+        :all="periodRows.env"
+        :rows="rows.env"
+        :dates="dates"
+        :company-name="companyName"
+      />
+    </RecordsCompanyPanel>
+
+    <RecordsTip />
   </div>
 </template>
 

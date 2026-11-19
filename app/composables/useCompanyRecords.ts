@@ -1,4 +1,4 @@
-import type { CompanyRecordRows, CompanyRecords, CompanyRecordsFilters, CompanyRecordsState } from '~/types/records'
+import type { CompanyRecordRows, CompanyRecords, CompanyRecordsFilters, CompanyRecordsState, RecordsKind } from '~/types/records'
 
 const freshFilters = (): CompanyRecordsFilters => ({
   env: { q: '', law: [], type: [], fac: [], year: [], sort: 'date', dir: -1, sort2: null, dir2: null },
@@ -16,17 +16,68 @@ export const enterCompanyRecords = (company: string) => {
   if (state.value.company !== company) state.value = freshState(company)
 }
 
+export const recordsDefaultSort = (kind: RecordsKind) => {
+  const { sort, dir } = freshFilters()[kind]
+  return { sort, dir }
+}
+
+export const isDefaultRecordsSort = (filters: CompanyRecordsFilters, kind: RecordsKind): boolean => {
+  const f = filters[kind]
+  const d = recordsDefaultSort(kind)
+  return f.sort === d.sort && f.dir === d.dir && !f.sort2
+}
+
+export const resetRecordsSort = (filters: CompanyRecordsFilters, kind: RecordsKind) => {
+  Object.assign(filters[kind], { ...recordsDefaultSort(kind), sort2: null, dir2: null })
+}
+
+export const clearRecordsFilters = (filters: CompanyRecordsFilters, kind: RecordsKind) => {
+  const old = filters[kind]
+  Object.assign(filters[kind], freshFilters()[kind], {
+    sort: old.sort,
+    dir: old.dir,
+    sort2: old.sort2,
+    dir2: old.dir2,
+    ...(kind === 'jud' && { showAll: filters.jud.showAll }),
+  })
+}
+
+export const useRecordsHighlight = () => {
+  const state = useCompanyRecordsState()
+  return (id: string) => {
+    state.value.detail = null
+    state.value.focus = id
+    setTimeout(() => {
+      document.querySelector(`tr[data-rid="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      setTimeout(() => {
+        if (state.value.focus === id) state.value.focus = null
+      }, 3000)
+    }, 60)
+  }
+}
+
+const newestFirst = <T>(rows: T[], date: (row: T) => string): T[] =>
+  [...rows].sort((a, b) => (date(b) < date(a) ? -1 : 1))
+
 export const useCompanyRecordRows = (records: Ref<CompanyRecords>) => {
   const period = useRecordsPeriod()
+  const state = useCompanyRecordsState()
 
-  const periodRows = computed<CompanyRecordRows>(() => ({
-    env: records.value['環境裁罰'].filter(r => inRecordsPeriod(r['裁處時間'], period.value)),
-    lab: records.value['勞動裁罰'].filter(r => inRecordsPeriod(r['處分日期'], period.value)),
-    osh: records.value['工安與職災'].filter(r => inRecordsPeriod(r['日期'], period.value)),
-    jud: records.value['司法案件'].filter(r => inRecordsPeriod(r['最新裁判日'], period.value)),
+  const ordered = computed<CompanyRecordRows>(() => ({
+    env: newestFirst(records.value['環境裁罰'], r => r['裁處時間']),
+    lab: newestFirst(records.value['勞動裁罰'], r => r['處分日期']),
+    osh: newestFirst(records.value['工安與職災'], r => r['日期']),
+    jud: newestFirst(records.value['司法案件'], r => r['最新裁判日']),
   }))
 
-  const envRows = computed(() => periodRows.value.env)
+  const periodRows = computed<CompanyRecordRows>(() => ({
+    env: ordered.value.env.filter(r => inRecordsPeriod(r['裁處時間'], period.value)),
+    lab: ordered.value.lab.filter(r => inRecordsPeriod(r['處分日期'], period.value)),
+    osh: ordered.value.osh.filter(r => inRecordsPeriod(r['日期'], period.value)),
+    jud: ordered.value.jud.filter(r => inRecordsPeriod(r['最新裁判日'], period.value)),
+  }))
+
+  const envRows = computed(() => periodRows.value.env.filter(envPass(state.value.filters.env)))
   const labRows = computed(() => periodRows.value.lab)
   const oshRows = computed(() => periodRows.value.osh)
   const judRows = computed(() => periodRows.value.jud)
