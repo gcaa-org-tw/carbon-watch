@@ -113,7 +113,8 @@ const judgments = computed(() =>
 }
 
 .tipd {
-  text-decoration: underline dotted;
+  justify-self: start;
+  border-bottom: 1px dotted currentColor;
   cursor: help;
 }
 
