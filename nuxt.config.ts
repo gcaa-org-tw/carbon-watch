@@ -96,15 +96,7 @@ export default defineNuxtConfig({
   hooks: {
     'pages:extend'(pages) {
       if (recordsEnabled) {
-        const index = pages.findIndex(page => page.path === '/companies')
-        pages.splice(index, 1, {
-          path: '/companies',
-          file: join(repoDir, 'app/records-pages/companies-shell.vue'),
-          children: [
-            { ...pages[index], path: '' },
-            { name: 'company-records', path: ':slug/records/:tab?', file: join(repoDir, 'app/records-pages/company-records.vue') },
-          ],
-        })
+        pages.push({ name: 'company-records', path: '/companies/:slug()/records/:tab?', file: join(repoDir, 'app/records-pages/company-records.vue') })
         return
       }
       const kept = pages.filter(page => !recordsRoutes.some(route => page.path === route || page.path.startsWith(`${route}/`)))
