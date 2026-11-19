@@ -5,19 +5,9 @@ import type { CompanyData } from '~/types/company'
 
 definePageMeta({
   layout: 'landing',
-  scrollToTop: (to, from) => to.name !== from.name,
+  scrollToTop: (to, from) => to.matched[0] !== from.matched[0],
 })
 
-const route = useRoute()
-
-const currentTab = RECORDS_TABS.find(item => item.slug === (route.params.tab || ''))
-if (!currentTab) {
-  throw createError({
-    statusCode: 404,
-    message: '找不到此頁面',
-  })
-}
-const tab = currentTab.key
 const companies = companyList as CompanyData[]
 
 useSeoMeta({
@@ -28,7 +18,7 @@ useSeoMeta({
 
 <template>
   <div class="rec-page">
-    <RecordsSummaryTable :tab="tab" :summary="summary" :companies="companies" />
+    <NuxtPage :summary="summary" :companies="companies" />
   </div>
 </template>
 
