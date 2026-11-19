@@ -7,7 +7,7 @@ defineProps<{
 
 <template>
   <div class="panel-sec">
-    <h4>{{ title }}<small v-if="note">{{ note }}</small></h4>
+    <h4>{{ title }}<small v-if="note || $slots.note"><slot name="note">{{ note }}</slot></small></h4>
     <slot />
   </div>
 </template>
