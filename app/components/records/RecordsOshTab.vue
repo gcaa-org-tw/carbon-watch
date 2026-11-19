@@ -308,9 +308,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
               :data-id="q['編號']"
               @click.stop="focusRec(q['編號'], true)"
               @keydown.enter.space.prevent.stop="focusRec(q['編號'], true)"
-            >
-              {{ rowRelText(q) }} ›
-            </div>
+            >{{ rowRelText(q) }} ›</div>
           </td>
           <td class="wrap unit">
             <template v-if="isAccident(r)">
