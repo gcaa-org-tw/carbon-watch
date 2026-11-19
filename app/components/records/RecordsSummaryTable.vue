@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CompanyData } from '~/types/company'
-import type { CompanyRecordsSummary, EnvOption, RecordsTab } from '~/types/records'
+import type { CompanyRecordsSummary, EnvOption, RecordsKind, RecordsTab } from '~/types/records'
 
 const props = defineProps<{
   tab: RecordsTab
@@ -72,6 +72,8 @@ const DEFAULT_SORT: Record<RecordsTab, string> = { all: 'env', env: 'envFine', l
 
 const BADGE_TABS = ['env', 'lab', 'osh', 'jud'] as const
 
+const ALL_COLUMN_TABS: Record<string, RecordsKind | undefined> = { env: 'env', envFine: 'env', lab: 'lab', labFine: 'lab', oshPen: 'osh', oshAcc: 'osh' }
+
 const search = useState('records-search', () => '')
 const industry = useState('records-industry', () => ALL_INDUSTRIES)
 const envOff = useState<EnvOption[]>('records-env-off', () => [])
@@ -96,6 +98,22 @@ const setSort = (key: string) => {
 }
 
 const tabPath = (slug: string) => (slug ? `/records/${slug}/` : '/records/')
+
+const rowPath = (name: string) => companyRecordsPath(name, props.tab === 'all' ? 'env' : props.tab)
+
+const openRow = (event: MouseEvent | KeyboardEvent, name: string) => {
+  if ((event.target as Element).closest('a')) return
+  navigateTo(rowPath(name))
+}
+
+const columnTab = (column: VisibleColumn) => (props.tab === 'all' ? ALL_COLUMN_TABS[column.key] : undefined)
+
+const openColumn = (event: MouseEvent, name: string, column: VisibleColumn) => {
+  const kind = columnTab(column)
+  if (!kind) return
+  event.stopPropagation()
+  navigateTo(companyRecordsPath(name, kind))
+}
 
 const industryOptions = computed(() => {
   const counts = new Map<string, number>()
@@ -395,17 +413,29 @@ const tooltipUi = {
                 找不到符合條件的企業
               </td>
             </tr>
-            <tr v-for="row in sortedRows" :key="row.name">
+            <tr
+              v-for="row in sortedRows"
+              :key="row.name"
+              class="row-link"
+              tabindex="0"
+              @click="openRow($event, row.name)"
+              @keydown.enter="openRow($event, row.name)"
+            >
               <template v-for="column in columns" :key="column.key">
                 <td v-if="column.kind === 'name'" class="col-sticky">
-                  <NuxtLink class="td-company" :to="`/companies/${encodeURIComponent(row.name)}`">
+                  <NuxtLink class="td-company" :to="rowPath(row.name)">
                     {{ row.name }}
                   </NuxtLink>
                 </td>
-                <td v-else-if="column.kind === 'fine'" class="r td-num td-fine" :class="{ gl: column.groupStart }">
+                <td
+                  v-else-if="column.kind === 'fine'"
+                  class="r td-num td-fine"
+                  :class="{ gl: column.groupStart }"
+                  @click="openColumn($event, row.name, column)"
+                >
                   {{ value(row, column.key) ? formatMoney(value(row, column.key)) : '-' }}
                 </td>
-                <td v-else class="c" :class="{ gl: column.groupStart }">
+                <td v-else class="c" :class="{ gl: column.groupStart }" @click="openColumn($event, row.name, column)">
                   <span class="td-num" :class="{ 'td-zero': !value(row, column.key) }">{{ value(row, column.key) }}</span>
                 </td>
               </template>
@@ -695,6 +725,15 @@ const tooltipUi = {
 
 .tbl tbody tr:hover {
   background: var(--color-bg-elevated);
+}
+
+.tbl tbody tr.row-link {
+  cursor: pointer;
+}
+
+.tbl tbody tr.row-link:focus-visible {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: -2px;
 }
 
 .tbl-env thead th {
