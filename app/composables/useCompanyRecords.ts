@@ -83,7 +83,7 @@ export const useRecordsFocus = () => {
 }
 
 const newestFirst = <T>(rows: T[], date: (row: T) => string): T[] =>
-  [...rows].sort((a, b) => (date(b) < date(a) ? -1 : 1))
+  [...rows].sort((a, b) => (date(b) < date(a) ? -1 : date(b) > date(a) ? 1 : 0))
 
 export const useCompanyRecordRows = (records: Ref<CompanyRecords>) => {
   const period = useRecordsPeriod()
