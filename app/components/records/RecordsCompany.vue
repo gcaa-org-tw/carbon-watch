@@ -47,7 +47,7 @@ const emptyNote = computed(() => {
     @mouseover="tip.over"
     @mousemove="tip.move"
     @mouseout="tip.out"
-    @click.capture="tip.hide"
+    @click.capture="tip.click"
   >
     <div class="rc-head">
       <div>

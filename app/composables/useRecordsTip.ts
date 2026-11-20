@@ -4,6 +4,8 @@ interface RecordsTipState {
   y: number
 }
 
+const ACTION = 'a[href], button, input, select, textarea, label, [role=button], [role=checkbox], [tabindex="0"], .hrow.act, .ya, .yhit, circle.pt'
+
 const tipTarget = (e: MouseEvent): Element | null =>
   e.target instanceof Element ? e.target.closest('[data-tip]') : null
 
@@ -29,5 +31,9 @@ export const useRecordsTip = () => {
     tip.value = null
   }
 
-  return { tip, over, move, out, hide }
+  const click = (e: MouseEvent) => {
+    if (e.target instanceof Element && e.target.closest(ACTION)) hide()
+  }
+
+  return { tip, over, move, out, click, hide }
 }

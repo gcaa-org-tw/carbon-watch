@@ -50,6 +50,7 @@ const onOpen = (open: boolean) => {
         @mouseover="tip.over"
         @mousemove="tip.move"
         @mouseout="tip.out"
+        @click.capture="tip.click"
       >
         <div class="dh">
           <span><RecordsTag :kind="tagKind">{{ tag }}</RecordsTag><span class="co">{{ companyName }}</span></span>
