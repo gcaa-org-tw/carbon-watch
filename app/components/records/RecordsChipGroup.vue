@@ -1,15 +1,19 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   label: string
   tip?: string
   chips: { key: string, label: string, on: boolean, tip?: string, color?: string }[]
 }>()
 
 defineEmits<{ toggle: [key: string] }>()
+
+const root = ref<HTMLElement | null>(null)
+
+defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.chip', props.chips.findIndex(c => c.key === key)) })
 </script>
 
 <template>
-  <div class="fg">
+  <div ref="root" class="fg">
     <span class="flabel" :data-tip="tip || undefined">{{ label }}</span>
     <div class="chips">
       <RecordsChip

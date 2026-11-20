@@ -77,10 +77,14 @@ const chart = computed(() => {
 
 const isOn = (year: string) => props.selected.includes(year)
 const yearClass = (year: string, extra?: string) => ['ya', extra, { off: props.selected.length > 0 && !isOn(year), on: isOn(year) }]
+
+const root = ref<HTMLElement | null>(null)
+
+defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya', chart.value.columns.findIndex(c => c.year === key)) })
 </script>
 
 <template>
-  <div class="dbars">
+  <div ref="root" class="dbars">
     <svg :viewBox="`0 0 ${W} ${H}`">
       <template v-for="g in chart.grid" :key="g.y">
         <line :x1="L" :x2="W - RM" :y1="g.y" :y2="g.y" :stroke="C.axis" stroke-opacity=".18" stroke-dasharray="3,3" />

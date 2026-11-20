@@ -168,6 +168,12 @@ export const toggleRecordsSort = (sort: RecordsSort, key: string) => {
   sort.dir = -1
 }
 
+export const focusRecordsControl = (root: Element | null, selector: string, index: number): boolean => {
+  const el = index < 0 ? undefined : root?.querySelectorAll<HTMLElement | SVGElement>(selector)[index]
+  el?.focus()
+  return Boolean(el)
+}
+
 export interface RecordsFilterItem<F extends string = string> {
   field: F
   value: string

@@ -25,6 +25,10 @@ const highlight = useRecordsHighlight()
 const f = computed(() => state.value.filters.lab)
 const hoverId = ref<string | null>(null)
 const search = ref<{ focus: () => void } | null>(null)
+const actGroup = ref<{ focus: (key: string) => boolean } | null>(null)
+const typeGroup = ref<{ focus: (key: string) => boolean } | null>(null)
+const artBars = ref<{ focus: (key: string) => boolean } | null>(null)
+const yearBars = ref<{ focus: (key: string) => boolean } | null>(null)
 
 const actTip = dictTip(LAB_ACT_DESCRIPTIONS)
 
@@ -121,7 +125,21 @@ const toggle = (field: LabFilterField, value: string) => {
   f.value[field] = toggleValue(f.value[field], value)
 }
 
-const removeItem = (item: RecordsFilterItem) => toggle(item.field as LabFilterField, item.value)
+const refocus = useRecordsFilterFocus(search, {
+  act: key => actGroup.value?.focus(key),
+  art: key => typeGroup.value?.focus(key) || artBars.value?.focus(key),
+  year: key => yearBars.value?.focus(key),
+})
+
+const removeItem = (item: RecordsFilterItem) => {
+  toggle(item.field as LabFilterField, item.value)
+  refocus.removed(item)
+}
+
+const clearQ = () => {
+  f.value.q = ''
+  refocus.clearedQ()
+}
 
 const clearAll = (e: MouseEvent) => {
   clearRecordsFilters(state.value.filters, 'lab')
@@ -145,6 +163,7 @@ const plainItems = (r: LabourRecord) => !labItems(r).some(item => item.label)
     <div class="grid2">
       <RecordsSection title="歷年裁處次數與罰鍰金額" note="點擊圖表可進行年份篩選">
         <RecordsDualBars
+          ref="yearBars"
           :rows="yearRows"
           :color="C.bar"
           :cover="cover"
@@ -154,6 +173,7 @@ const plainItems = (r: LabourRecord) => !labItems(r).some(item => item.label)
       </RecordsSection>
       <RecordsSection title="裁罰類型（次）" note="一次裁處違反多種類型時各類型分別計。點擊裁罰類型可進行篩選">
         <RecordsHBars
+          ref="artBars"
           :rows="typeRows"
           :selected="f.art"
           :tip="labTypeTip"
@@ -182,8 +202,8 @@ const plainItems = (r: LabourRecord) => !labItems(r).some(item => item.label)
     <RecordsSection title="裁處清單">
       <div class="toolbar">
         <RecordsSearch ref="search" v-model="f.q" placeholder="搜尋違反內容、條文、事業單位" />
-        <RecordsChipGroup label="法規別" :chips="actChips" @toggle="toggle('act', $event)" />
-        <RecordsChipGroup label="裁罰類型" :chips="typeChips" @toggle="toggle('art', $event)" />
+        <RecordsChipGroup ref="actGroup" label="法規別" :chips="actChips" @toggle="toggle('act', $event)" />
+        <RecordsChipGroup ref="typeGroup" label="裁罰類型" :chips="typeChips" @toggle="toggle('art', $event)" />
         <span v-if="!isDefaultRecordsSort(state.filters, 'lab')" class="rsort">
           <RecordsChip @click="resetRecordsSort(state.filters, 'lab')">恢復預設排序</RecordsChip>
         </span>
@@ -195,7 +215,7 @@ const plainItems = (r: LabourRecord) => !labItems(r).some(item => item.label)
         :items="filterItems"
         :q="f.q"
         @remove="removeItem"
-        @clear-q="f.q = ''"
+        @clear-q="clearQ"
         @clear-all="clearAll"
       />
 

@@ -25,6 +25,12 @@ const CODE_NOTE = '整個案件對公司這一方的結果；他人提起的行�
 const state = useCompanyRecordsState()
 const f = computed(() => state.value.filters.jud)
 const search = ref<{ focus: () => void } | null>(null)
+const catGroup = ref<{ focus: (key: string) => boolean } | null>(null)
+const roleGroup = ref<{ focus: (key: string) => boolean } | null>(null)
+const catBars = ref<{ focus: (key: string) => boolean } | null>(null)
+const roleBars = ref<{ focus: (key: string) => boolean } | null>(null)
+const codeBars = ref<{ focus: (key: string) => boolean } | null>(null)
+const yearBars = ref<{ focus: (key: string) => boolean } | null>(null)
 
 const shown = (r: JudRecord) => f.value.showAll || r['計入統計']
 
@@ -101,7 +107,22 @@ const toggle = (field: JudFilterField, value: string) => {
   f.value[field] = toggleValue(f.value[field], value)
 }
 
-const removeItem = (item: RecordsFilterItem) => toggle(item.field as JudFilterField, item.value)
+const refocus = useRecordsFilterFocus(search, {
+  cat: key => catGroup.value?.focus(key) || catBars.value?.focus(key),
+  rg: key => roleGroup.value?.focus(key) || roleBars.value?.focus(key),
+  code: key => codeBars.value?.focus(key),
+  year: key => yearBars.value?.focus(key),
+})
+
+const removeItem = (item: RecordsFilterItem) => {
+  toggle(item.field as JudFilterField, item.value)
+  refocus.removed(item)
+}
+
+const clearQ = () => {
+  f.value.q = ''
+  refocus.clearedQ()
+}
 
 const clearAll = (e: MouseEvent) => {
   clearRecordsFilters(state.value.filters, 'jud')
@@ -118,6 +139,7 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
     <div class="grid2">
       <RecordsSection title="歷年案件（依最新裁判日）" note="點擊圖表可進行年份篩選">
         <RecordsYearBars
+          ref="yearBars"
           :series="yearSeries"
           stacked
           :cover="cover"
@@ -127,6 +149,7 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
       </RecordsSection>
       <RecordsSection title="案件類別" note="點擊圖表可進行篩選">
         <RecordsHBars
+          ref="catBars"
           :rows="catRows"
           :selected="f.cat"
           :tip="catTip"
@@ -140,6 +163,7 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
     <div class="grid2">
       <RecordsSection title="公司角色" note="點擊圖表可進行篩選">
         <RecordsHBars
+          ref="roleBars"
           :rows="roleRows"
           :selected="f.rg"
           :tip="roleTip"
@@ -150,6 +174,7 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
       </RecordsSection>
       <RecordsSection title="裁判結果分類" :note="CODE_NOTE">
         <RecordsHBars
+          ref="codeBars"
           :rows="codeRows"
           :selected="f.code"
           :tip="codeTip"
@@ -167,8 +192,8 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
         <RecordsJudShowAll />
       </div>
       <div class="toolbar">
-        <RecordsChipGroup label="案件類別" :chips="catChips" @toggle="toggle('cat', $event)" />
-        <RecordsChipGroup label="公司角色" :tip="JUD_ROLE_HEAD_TIP" :chips="roleChips" @toggle="toggle('rg', $event)" />
+        <RecordsChipGroup ref="catGroup" label="案件類別" :chips="catChips" @toggle="toggle('cat', $event)" />
+        <RecordsChipGroup ref="roleGroup" label="公司角色" :tip="JUD_ROLE_HEAD_TIP" :chips="roleChips" @toggle="toggle('rg', $event)" />
         <span v-if="!isDefaultRecordsSort(state.filters, 'jud')" class="rsort">
           <RecordsChip @click="resetRecordsSort(state.filters, 'jud')">恢復預設排序</RecordsChip>
         </span>
@@ -180,7 +205,7 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
         :items="filterItems"
         :q="f.q"
         @remove="removeItem"
-        @clear-q="f.q = ''"
+        @clear-q="clearQ"
         @clear-all="clearAll"
       />
 

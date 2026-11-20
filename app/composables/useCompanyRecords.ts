@@ -1,4 +1,5 @@
 import type { CompanyRecordRows, CompanyRecords, CompanyRecordsFilters, CompanyRecordsState, RecordsKind } from '~/types/records'
+import type { RecordsFilterItem } from '~/utils/records'
 
 const freshFilters = (): CompanyRecordsFilters => ({
   env: { q: '', law: [], type: [], fac: [], year: [], sort: 'date', dir: -1, sort2: null, dir2: null },
@@ -41,6 +42,16 @@ export const clearRecordsFilters = (filters: CompanyRecordsFilters, kind: Record
     ...(kind === 'jud' && { showAll: filters.jud.showAll }),
   })
 }
+
+export const useRecordsFilterFocus = (
+  search: Ref<{ focus: () => void } | null>,
+  controls: Record<string, (key: string) => boolean | undefined>,
+) => ({
+  removed: (item: RecordsFilterItem) => nextTick(() => {
+    if (!controls[item.field]?.(item.value)) search.value?.focus()
+  }),
+  clearedQ: () => search.value?.focus(),
+})
 
 export const useRecordsHighlight = () => {
   const state = useCompanyRecordsState()

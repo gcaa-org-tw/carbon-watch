@@ -27,6 +27,10 @@ const highlight = useRecordsHighlight()
 const f = computed(() => state.value.filters.env)
 const hoverId = ref<string | null>(null)
 const search = ref<{ focus: () => void } | null>(null)
+const lawGroup = ref<{ focus: (key: string) => boolean } | null>(null)
+const typeBars = ref<{ focus: (key: string) => boolean } | null>(null)
+const yearBars = ref<{ focus: (key: string) => boolean } | null>(null)
+const facSelect = ref<{ triggerRef: { $el?: HTMLElement } | null } | null>(null)
 
 const lawTip = dictTip(ENV_LAW_DESCRIPTIONS)
 const typeTip = dictTip(ENV_TYPE_DESCRIPTIONS)
@@ -112,7 +116,28 @@ const toggle = (field: EnvFilterField, value: string) => {
   f.value[field] = toggleValue(f.value[field], value)
 }
 
-const removeItem = (item: RecordsFilterItem) => toggle(item.field as EnvFilterField, item.value)
+const focusFacility = () => {
+  const el = facSelect.value?.triggerRef?.$el
+  el?.focus()
+  return Boolean(el)
+}
+
+const refocus = useRecordsFilterFocus(search, {
+  law: key => lawGroup.value?.focus(key),
+  type: key => typeBars.value?.focus(key),
+  fac: focusFacility,
+  year: key => yearBars.value?.focus(key),
+})
+
+const removeItem = (item: RecordsFilterItem) => {
+  toggle(item.field as EnvFilterField, item.value)
+  refocus.removed(item)
+}
+
+const clearQ = () => {
+  f.value.q = ''
+  refocus.clearedQ()
+}
 
 const clearAll = (e: MouseEvent) => {
   clearRecordsFilters(state.value.filters, 'env')
@@ -145,6 +170,7 @@ const selectUi = {
     <div class="grid2">
       <RecordsSection title="歷年裁處次數與罰鍰金額" note="點擊圖表可進行年份篩選">
         <RecordsDualBars
+          ref="yearBars"
           :rows="yearRows"
           :color="C.bar"
           :cover="cover"
@@ -154,6 +180,7 @@ const selectUi = {
       </RecordsSection>
       <RecordsSection title="裁罰類型（次）" note="點擊裁罰類型可進行篩選">
         <RecordsHBars
+          ref="typeBars"
           :rows="typeRows"
           :selected="f.type"
           :tip="typeTip"
@@ -180,10 +207,11 @@ const selectUi = {
     <RecordsSection title="裁處清單">
       <div class="toolbar">
         <RecordsSearch ref="search" v-model="f.q" placeholder="搜尋違反事實、條文、裁罰對象、縣市與字號" />
-        <RecordsChipGroup label="違反法條" :chips="lawChips" @toggle="toggle('law', $event)" />
+        <RecordsChipGroup ref="lawGroup" label="違反法條" :chips="lawChips" @toggle="toggle('law', $event)" />
         <div class="fg">
           <span class="flabel">裁罰對象</span>
           <USelect
+            ref="facSelect"
             v-model="facility"
             :items="facilityItems"
             aria-label="裁罰對象"
@@ -202,7 +230,7 @@ const selectUi = {
         :items="filterItems"
         :q="f.q"
         @remove="removeItem"
-        @clear-q="f.q = ''"
+        @clear-q="clearQ"
         @clear-all="clearAll"
       />
 

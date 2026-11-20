@@ -40,6 +40,10 @@ const state = useCompanyRecordsState()
 const focus = useRecordsFocus()
 const f = computed(() => state.value.filters.osh)
 const search = ref<{ focus: () => void } | null>(null)
+const kindGroup = ref<{ focus: (key: string) => boolean } | null>(null)
+const typeBars = ref<{ focus: (key: string) => boolean } | null>(null)
+const lawBars = ref<{ focus: (key: string) => boolean } | null>(null)
+const yearBars = ref<{ focus: (key: string) => boolean } | null>(null)
 
 const isPenalty = (r: OshRecord): r is OshPenaltyRecord => r['紀錄類型'] === '職安法裁處'
 const isAccident = (r: OshRecord): r is OshAccidentRecord => r['紀錄類型'] === '重大職災'
@@ -167,7 +171,22 @@ const toggle = (field: OshFilterField, value: string) => {
   f.value[field] = toggleValue(f.value[field], value)
 }
 
-const removeItem = (item: RecordsFilterItem) => toggle(item.field as OshFilterField, item.value)
+const refocus = useRecordsFilterFocus(search, {
+  kind: key => kindGroup.value?.focus(key),
+  type: key => typeBars.value?.focus(key),
+  law: key => lawBars.value?.focus(key),
+  year: key => yearBars.value?.focus(key),
+})
+
+const removeItem = (item: RecordsFilterItem) => {
+  toggle(item.field as OshFilterField, item.value)
+  refocus.removed(item)
+}
+
+const clearQ = () => {
+  f.value.q = ''
+  refocus.clearedQ()
+}
 
 const clearAll = (e: MouseEvent) => {
   clearRecordsFilters(state.value.filters, 'osh')
@@ -206,6 +225,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
     <div class="grid2">
       <RecordsSection title="歷年紀錄" note="點擊圖表可進行年份篩選">
         <RecordsYearBars
+          ref="yearBars"
           :series="yearSeries"
           :stacked="false"
           :cover="cover"
@@ -215,6 +235,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
       </RecordsSection>
       <RecordsSection title="重大職災類型（件）" note="點擊圖表可進行篩選">
         <RecordsHBars
+          ref="typeBars"
           :rows="typeRows"
           :selected="f.type"
           :tip="typeTip"
@@ -227,6 +248,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
 
     <RecordsSection title="違反條文" note="職安法裁處。點擊圖表可進行篩選">
       <RecordsHBars
+        ref="lawBars"
         :rows="lawRows"
         :selected="f.law"
         :tip="oshLawTip"
@@ -258,7 +280,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
     <RecordsSection title="紀錄清單">
       <div class="toolbar">
         <RecordsSearch ref="search" v-model="f.q" placeholder="搜尋災害類型、條文、內容、事業單位" />
-        <RecordsChipGroup label="類型" :chips="kindChips" @toggle="toggle('kind', $event)" />
+        <RecordsChipGroup ref="kindGroup" label="類型" :chips="kindChips" @toggle="toggle('kind', $event)" />
         <span v-if="!isDefaultRecordsSort(state.filters, 'osh')" class="rsort">
           <RecordsChip @click="resetRecordsSort(state.filters, 'osh')">恢復預設排序</RecordsChip>
         </span>
@@ -270,7 +292,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
         :items="filterItems"
         :q="f.q"
         @remove="removeItem"
-        @clear-q="f.q = ''"
+        @clear-q="clearQ"
         @clear-all="clearAll"
       />
 

@@ -16,13 +16,17 @@ const dots = computed(() => max.value <= 10 && !props.bars)
 
 const labelTip = (key: string) => props.tip?.(key) || undefined
 const markTip = (row: { key: string, value: number }) => `${escapeHtml(row.key)}：${row.value}${props.unit ? ` ${props.unit}` : ''}`
+
+const root = ref<HTMLElement | null>(null)
+
+defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', props.rows.findIndex(r => r.key === key)) })
 </script>
 
 <template>
   <div v-if="!rows.length" class="empty">
     無
   </div>
-  <div v-else class="hb" :class="{ wide: Boolean(name), mono }">
+  <div v-else ref="root" class="hb" :class="{ wide: Boolean(name), mono }">
     <div
       v-for="row in rows"
       :key="row.key"
