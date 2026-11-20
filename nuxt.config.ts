@@ -92,6 +92,7 @@ export default defineNuxtConfig({
   vite: {
     define: {
       __RECORDS_ENABLED__: JSON.stringify(recordsEnabled),
+      __MIRROR_BUILD__: JSON.stringify(mirrorBuild),
     },
     ...(recordsDataEnv && { server: { fs: { allow: [recordsDataDir] } } }),
     plugins: recordsEnabled

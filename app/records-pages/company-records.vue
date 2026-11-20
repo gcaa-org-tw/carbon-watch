@@ -24,9 +24,14 @@ if (!company) {
   })
 }
 
-const records = await import(`#records-data/companies/${company['事業統編']}.json`)
-  .then((module: { default: CompanyRecords }) => module.default)
-  .catch(() => null)
+const taxId = String(company['事業統編'])
+const records = await (__MIRROR_BUILD__
+  ? import('#records-data/bundles/index.json')
+      .then((module: { default: Record<string, string> }) => import(`#records-data/bundles/${module.default[taxId]}.json`))
+      .then((module: { default: Record<string, CompanyRecords> }) => module.default[taxId] ?? null)
+  : import(`#records-data/companies/${taxId}.json`)
+      .then((module: { default: CompanyRecords }) => module.default)
+).catch(() => null)
 
 const tab = computed(() => COMPANY_RECORDS_TABS[String(route.params.tab ?? '')] ?? 'env')
 
