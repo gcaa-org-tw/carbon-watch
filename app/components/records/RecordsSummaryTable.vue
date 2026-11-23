@@ -358,19 +358,19 @@ const checkboxUi = {
           />
         </div>
 
-        <UCheckbox
-          v-if="tab === 'jud'"
-          v-model="judAll"
-          class="filter-check"
-          label="也計入公司為被害人或無關主要案情的案件"
-          :ui="checkboxUi"
-        />
+        <span v-if="tab === 'jud'" class="chk">
+          <UCheckbox
+            v-model="judAll"
+            label="也計入公司為被害人或無關主要案情的案件"
+            :ui="checkboxUi"
+          />
+        </span>
 
         <RecordsPeriodSelect />
       </div>
 
       <div v-if="tab === 'env'" class="env-options">
-        <span v-for="option in ENV_OPTIONS" :key="option.key" :data-tip="option.description">
+        <span v-for="option in ENV_OPTIONS" :key="option.key" class="chk" :data-tip="option.description">
           <UCheckbox
             :model-value="!envOff.includes(option.key)"
             :disabled="!envOff.includes(option.key) && envOptionsOn.length === 1"
@@ -610,8 +610,11 @@ const checkboxUi = {
   color: var(--color-green-spring);
 }
 
-.filter-check {
-  padding-bottom: 8px;
+.chk {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  white-space: nowrap;
 }
 
 .rec :deep(.rec-check-box) {
