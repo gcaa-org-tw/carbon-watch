@@ -83,6 +83,7 @@ const onOpen = (open: boolean) => {
 <style>
 .rec-drawer-bg {
   z-index: 130;
+  color: var(--color-text-primary);
   background: color-mix(in srgb, var(--color-bg-base) 60%, transparent);
 }
 

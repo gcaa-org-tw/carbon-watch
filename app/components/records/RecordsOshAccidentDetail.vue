@@ -100,6 +100,7 @@ const reportLabel = computed(() => {
 <style scoped>
 .mono {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
+  font-size: 12px;
 }
 
 .muted {

@@ -16,8 +16,7 @@ const fine = computed(() => {
 
 <template>
   <h3>
-    {{ oshLaw(r) }}<template v-if="r['列於職場重大災害檢查']">
-      &#x3000;<RecordsTag kind="accd">職場重大災害檢查</RecordsTag>
+    {{ oshLaw(r) }}<template v-if="r['列於職場重大災害檢查']">&#x3000;<RecordsTag kind="accd">職場重大災害檢查</RecordsTag>
     </template>
   </h3>
   <div class="cnt-row">

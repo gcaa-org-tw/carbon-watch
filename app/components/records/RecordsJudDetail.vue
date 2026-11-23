@@ -98,6 +98,7 @@ const judgments = computed(() =>
 <style scoped>
 .mono {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
+  font-size: 12px;
 }
 
 .muted {
@@ -113,9 +114,7 @@ const judgments = computed(() =>
 }
 
 .tipd {
-  justify-self: start;
-  align-self: start;
-  border-bottom: 1px dotted currentColor;
+  text-decoration: \75nderline dotted;
   cursor: help;
 }
 
