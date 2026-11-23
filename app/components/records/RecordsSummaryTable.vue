@@ -76,6 +76,8 @@ const ALL_COLUMN_TABS: Record<string, RecordsKind | undefined> = { env: 'env', e
 
 const tip = useRecordsTip()
 
+onBeforeUnmount(tip.hide)
+
 const search = useState('records-search', () => '')
 const industry = useState('records-industry', () => ALL_INDUSTRIES)
 const envOff = useState<EnvOption[]>('records-env-off', () => [])
@@ -291,7 +293,6 @@ const arrow = (column: VisibleColumn) => {
     @mouseover="tip.over"
     @mousemove="tip.move"
     @mouseout="tip.out"
-    @click.capture="tip.click"
   >
     <h1>裁罰、工安與司法案件</h1>
     <p class="rec-intro">
@@ -404,8 +405,8 @@ const arrow = (column: VisibleColumn) => {
               </td>
             </tr>
             <tr
-              v-for="row in sortedRows"
-              :key="row.name"
+              v-for="(row, i) in sortedRows"
+              :key="i"
               class="row-link"
               tabindex="0"
               @click="openRow($event, row.name)"
