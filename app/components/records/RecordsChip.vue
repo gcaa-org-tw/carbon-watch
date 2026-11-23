@@ -7,15 +7,16 @@ defineProps<{
 </script>
 
 <template>
-  <button
-    type="button"
+  <UButton
     class="chip"
     :class="{ on }"
+    color="neutral"
+    variant="ghost"
     :data-tip="tip || undefined"
   >
     <i v-if="color" :style="{ background: color }" />
     <slot />
-  </button>
+  </UButton>
 </template>
 
 <style scoped>
@@ -40,6 +41,7 @@ defineProps<{
 .chip:hover {
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
+  background: transparent;
 }
 
 .chip.on {

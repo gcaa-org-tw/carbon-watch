@@ -5,7 +5,9 @@ defineProps<{
 </script>
 
 <template>
-  <span class="cat" :class="kind"><slot /></span>
+  <UBadge class="cat" :class="kind" color="neutral" variant="soft">
+    <slot />
+  </UBadge>
 </template>
 
 <style scoped>
