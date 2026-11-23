@@ -30,7 +30,7 @@ const search = ref<{ focus: () => void } | null>(null)
 const lawGroup = ref<{ focus: (key: string) => boolean } | null>(null)
 const typeBars = ref<{ focus: (key: string) => boolean } | null>(null)
 const yearBars = ref<{ focus: (key: string) => boolean } | null>(null)
-const facSelect = ref<{ triggerRef: { $el?: HTMLElement } | null } | null>(null)
+const facSelect = ref<HTMLSelectElement | null>(null)
 
 const lawTip = dictTip(ENV_LAW_DESCRIPTIONS)
 const typeTip = dictTip(ENV_TYPE_DESCRIPTIONS)
@@ -117,7 +117,7 @@ const toggle = (field: EnvFilterField, value: string) => {
 }
 
 const focusFacility = () => {
-  const el = facSelect.value?.triggerRef?.$el
+  const el = facSelect.value
   el?.focus()
   return Boolean(el)
 }
@@ -154,12 +154,6 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
 const fact = (r: EnvRecord) => {
   const text = r['違反事實'] || r['裁處理由及法令']
   return text.length > 60 ? `${text.slice(0, 60)}…` : text
-}
-
-const selectUi = {
-  base: 'rec-sel',
-  content: 'min-w-fit bg-surface-warm border border-green-deep/40',
-  item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-white',
 }
 </script>
 
@@ -210,14 +204,11 @@ const selectUi = {
         <RecordsChipGroup ref="lawGroup" label="違反法條" :chips="lawChips" @toggle="toggle('law', $event)" />
         <div class="fg">
           <span class="flabel">裁罰對象</span>
-          <USelect
-            ref="facSelect"
-            v-model="facility"
-            :items="facilityItems"
-            aria-label="裁罰對象"
-            trailing-icon="i-heroicons-chevron-down"
-            :ui="selectUi"
-          />
+          <span class="selw">
+            <select ref="facSelect" v-model="facility" class="sel" aria-label="裁罰對象">
+              <option v-for="item in facilityItems" :key="item.value" :value="item.value">{{ item.label }}</option>
+            </select>
+          </span>
         </div>
         <span v-if="!isDefaultRecordsSort(state.filters, 'env')" class="rsort">
           <RecordsChip @click="resetRecordsSort(state.filters, 'env')">恢復預設排序</RecordsChip>
@@ -317,26 +308,57 @@ const selectUi = {
   white-space: nowrap;
 }
 
-.fg :deep(.rec-sel) {
+.selw {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.selw::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  box-sizing: content-box;
+  border-right: 1.5px solid var(--color-text-secondary);
+  border-bottom: 1.5px solid var(--color-text-secondary);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.sel {
+  appearance: none;
   height: 30px;
   min-width: 9.5rem;
   max-width: 100%;
-  color: var(--color-text-primary);
+  padding: 0 32px 0 10px;
   font-size: 13px;
-  background-color: var(--color-bg-elevated);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+  border: 0;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
+  cursor: pointer;
   transition: box-shadow 0.15s;
+  text-overflow: ellipsis;
 }
 
-.fg :deep(.rec-sel:hover) {
+.sel:hover {
   box-shadow: inset 0 0 0 1px var(--color-green-forest);
 }
 
-.fg :deep(.rec-sel:focus),
-.fg :deep(.rec-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-pure);
+.sel:focus-visible {
   outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-green-pure);
+}
+
+.sel option {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
 }
 
 .rsort {
@@ -399,7 +421,8 @@ td.lnk:hover {
     max-width: none;
   }
 
-  .fg :deep(.rec-sel) {
+  .selw,
+  .sel {
     width: 100%;
   }
 }

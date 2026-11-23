@@ -1,44 +1,40 @@
 <script setup lang="ts">
 const state = useCompanyRecordsState()
-
-const ui = {
-  base: 'rec-check-box',
-  indicator: 'rec-check-indicator',
-  label: 'rec-check-label',
-}
 </script>
 
 <template>
-  <span class="chk" :data-tip="JUD_SHOW_ALL_TIP">
-    <UCheckbox
+  <label class="chk" :data-tip="JUD_SHOW_ALL_TIP">
+    <input
       v-model="state.filters.jud.showAll"
-      label="也顯示公司為被害人或無關主要案情的案件"
-      :ui="ui"
-    />
-  </span>
+      type="checkbox"
+      role="checkbox"
+      :aria-checked="state.filters.jud.showAll"
+    > 也顯示公司為被害人或無關主要案情的案件
+  </label>
 </template>
 
 <style scoped>
 .chk {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   height: 30px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
   white-space: nowrap;
+}
+
+.chk input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--color-green-pure);
   cursor: pointer;
 }
 
-.chk :deep(.rec-check-box) {
-  --tw-ring-color: var(--color-text-muted);
-}
-
-.chk :deep(.rec-check-indicator) {
-  background-color: var(--color-green-pure);
-  color: var(--color-text-inverted);
-}
-
-.chk :deep(.rec-check-label) {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--color-text-secondary);
+.chk input:focus-visible {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: 2px;
 }
 </style>

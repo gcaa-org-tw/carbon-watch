@@ -54,14 +54,18 @@ const onOpen = (open: boolean) => {
       >
         <div class="dh">
           <span><RecordsTag :kind="tagKind">{{ tag }}</RecordsTag><span class="co">{{ companyName }}</span></span>
-          <UButton
-            class="x"
-            icon="i-heroicons-x-mark"
-            color="neutral"
-            variant="ghost"
-            aria-label="關閉"
-            @click="emit('close')"
-          />
+          <button type="button" class="x" aria-label="關閉" @click="emit('close')">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            ><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
         </div>
         <slot />
         <div v-if="$slots.related" class="rel">
@@ -114,13 +118,19 @@ const onOpen = (open: boolean) => {
 }
 
 .rec-drawer-in .x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  justify-content: center;
   padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 8px;
   color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
 
 .rec-drawer-in .x:hover {
