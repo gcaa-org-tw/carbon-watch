@@ -920,6 +920,12 @@ const arrow = (column: VisibleColumn) => {
   white-space: normal;
 }
 
+@media (min-width: 1400px) {
+  .tbl.tbl-env td.td-fine {
+    white-space: nowrap;
+  }
+}
+
 .empty-note {
   padding: 32px 0;
   text-align: center;
