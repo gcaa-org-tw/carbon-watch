@@ -15,13 +15,15 @@ watch(tip, (value) => {
 </script>
 
 <template>
-  <!-- eslint-disable vue/no-v-html -->
-  <div
-    v-if="tip"
-    ref="el"
-    class="rec-tip"
-    v-html="tip.html"
-  />
+  <Teleport to="body">
+    <!-- eslint-disable vue/no-v-html -->
+    <div
+      v-if="tip"
+      ref="el"
+      class="rec-tip"
+      v-html="tip.html"
+    />
+  </Teleport>
 </template>
 
 <style scoped>
