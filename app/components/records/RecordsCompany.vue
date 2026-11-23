@@ -59,7 +59,9 @@ const emptyNote = computed(() => {
         </nav>
         <h1>{{ companyName }}&#x3000;裁罰、工安與司法案件</h1>
       </div>
-      <RecordsPeriodSelect />
+      <div class="rc-ctl">
+        <RecordsPeriodSelect />
+      </div>
     </div>
 
     <RecordsCompanyCards :company-name="companyName" :tab="tab" :rows="rows" />
@@ -121,6 +123,13 @@ const emptyNote = computed(() => {
   align-items: flex-end;
   gap: 12px 20px;
   padding-bottom: 24px;
+}
+
+.rc-ctl {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .rc-crumb {
