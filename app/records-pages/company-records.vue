@@ -35,6 +35,8 @@ const records = await (__MIRROR_BUILD__
 
 const tab = computed(() => COMPANY_RECORDS_TABS[String(route.params.tab ?? '')] ?? 'env')
 
+useHead({ htmlAttrs: { style: 'color-scheme: dark' }, bodyAttrs: { style: 'color-scheme: dark' } })
+
 useSeoMeta({
   title: `${companyName} 紀錄`,
   description: `${companyName} 2016 年起的環境裁罰、勞動裁罰、工安與職災及司法案件紀錄`,

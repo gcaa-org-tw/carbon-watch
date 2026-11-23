@@ -244,8 +244,8 @@ export const envPass = (f: EnvFilters, except?: EnvFilterField) => (r: EnvRecord
 export const RECORDS_CHART = {
   bar: 'var(--color-green-300)',
   bar2: 'var(--color-text-secondary)',
-  axis: 'var(--color-text-primary)',
-  label: 'var(--color-text-secondary)',
+  axis: '#D9D7CA',
+  label: '#C4BE9A',
   muted: 'var(--color-text-muted)',
   hatch: 'var(--color-bg-overlay)',
 }

@@ -340,7 +340,7 @@ td.lnk {
   color: var(--color-link);
 }
 
-tr:hover td.lnk {
+td.lnk:hover {
   color: var(--color-link-hover);
 }
 

@@ -129,6 +129,7 @@ const cards = computed<Card[]>(() =>
   bottom: -7px;
   width: 12px;
   height: 12px;
+  box-sizing: content-box;
   background: var(--color-bg-surface);
   border-right: 1px solid var(--color-green-300);
   border-bottom: 1px solid var(--color-green-300);

@@ -111,6 +111,7 @@ const emptyNote = computed(() => {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  color: var(--color-text-primary);
 }
 
 .rc-head {

@@ -34,4 +34,10 @@ defineProps<{
   font-weight: 400;
   color: var(--color-text-muted);
 }
+
+@media (max-width: 640px) {
+  .panel-sec {
+    overflow-x: auto;
+  }
+}
 </style>
