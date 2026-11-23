@@ -39,6 +39,7 @@ const KIND_CHIPS = [
 const state = useCompanyRecordsState()
 const focus = useRecordsFocus()
 const f = computed(() => state.value.filters.osh)
+const hoverId = ref<string | null>(null)
 const search = ref<{ focus: () => void } | null>(null)
 const kindGroup = ref<{ focus: (key: string) => boolean } | null>(null)
 const typeBars = ref<{ focus: (key: string) => boolean } | null>(null)
@@ -214,6 +215,11 @@ const focusRec = (id: string, open = false) => {
   focus('osh', { id, date: target['日期'] }, () => oshPass(f.value)(target), open)
 }
 
+const focusPoint = (id: string) => {
+  hoverId.value = null
+  focusRec(id)
+}
+
 const detail = computed(() => (state.value.detail ? byId.value.get(state.value.detail) : undefined))
 const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? related(detail.value) : null))
 </script>
@@ -271,9 +277,10 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
         :points="points"
         :lanes="LANES"
         :size-max="1"
-        :hover-id="null"
+        :hover-id="hoverId"
         :lane-tip="oshKindTip"
-        @focus="focusRec($event)"
+        @hover="hoverId = $event"
+        @focus="focusPoint"
       />
     </RecordsSection>
 
@@ -301,6 +308,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
         :rows="sorted"
         :sort="f"
         :dim="r => isAccident(r) && r['承攬商事故']"
+        :hover-id="hoverId"
         @sort="toggleRecordsSort(f, $event)"
       >
         <template #row="{ row: r }">
