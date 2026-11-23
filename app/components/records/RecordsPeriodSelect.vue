@@ -14,42 +14,30 @@ watch(() => [period.value.start, period.value.end], () => {
 const reset = () => {
   period.value = { start: RECORDS_DEFAULT_START, end: RECORDS_LAST_YEAR }
 }
-
-const selectUi = {
-  base: 'period-sel',
-  content: 'min-w-fit bg-surface-warm border border-green-deep/40',
-  item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-white',
-}
 </script>
 
 <template>
   <div class="period-group">
     <span class="period-label">期間</span>
     <div class="period">
-      <USelect
-        v-model="period.start"
-        :items="startYears"
-        aria-label="起始年度"
-        trailing-icon="i-heroicons-chevron-down"
-        :ui="selectUi"
-      />
+      <span class="period-selw">
+        <select v-model="period.start" class="period-sel" aria-label="起始年度">
+          <option v-for="year in startYears" :key="year" :value="year">
+            {{ year }}
+          </option>
+        </select>
+      </span>
       <span class="period-to">至</span>
-      <USelect
-        v-model="period.end"
-        :items="endYears"
-        aria-label="結束年度"
-        trailing-icon="i-heroicons-chevron-down"
-        :ui="selectUi"
-      />
-      <UButton
-        v-if="!isDefault"
-        color="neutral"
-        variant="ghost"
-        class="period-reset"
-        @click="reset"
-      >
+      <span class="period-selw">
+        <select v-model="period.end" class="period-sel" aria-label="結束年度">
+          <option v-for="year in endYears" :key="year" :value="year">
+            {{ year }}
+          </option>
+        </select>
+      </span>
+      <button v-if="!isDefault" type="button" class="period-reset" @click="reset">
         回到近五年
-      </UButton>
+      </button>
     </div>
   </div>
 </template>
@@ -82,39 +70,83 @@ const selectUi = {
   color: var(--color-text-muted);
 }
 
-.period :deep(.period-sel) {
-  min-width: 6.5rem;
-  color: var(--color-text-primary);
+.period-selw {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.period-selw::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-right: 1.5px solid var(--color-text-secondary);
+  border-bottom: 1.5px solid var(--color-text-secondary);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.period-sel {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 30px;
+  min-width: 5.5rem;
+  max-width: 100%;
+  padding: 0 32px 0 10px;
   font-size: 13px;
-  background-color: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+  border: 0;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
+  cursor: pointer;
   transition: box-shadow 0.15s;
+  text-overflow: ellipsis;
 }
 
-.period :deep(.period-sel:hover) {
-  box-shadow: inset 0 0 0 1px var(--color-green-forest) !important;
+.period-sel:hover {
+  box-shadow: inset 0 0 0 1px var(--color-green-forest);
 }
 
-.period :deep(.period-sel:focus),
-.period :deep(.period-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
+.period-sel:focus-visible {
   outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-green-pure);
 }
 
-.period :deep(.period-reset) {
+.period-sel option {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+}
+
+.period-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--color-text-muted);
+  background: transparent;
   border: 1px solid var(--color-bg-border);
   border-radius: 8px;
-  font-size: 13px;
-  padding: 8px 14px;
+  cursor: pointer;
+  white-space: nowrap;
   transition: color 0.15s, border-color 0.15s;
 }
 
-.period :deep(.period-reset:hover) {
+.period-reset:hover {
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
-  background: transparent;
+}
+
+.period-reset:focus-visible {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
