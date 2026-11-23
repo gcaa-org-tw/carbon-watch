@@ -139,16 +139,8 @@ const industryOptions = computed(() => {
 
 const envOptionsOn = computed(() => ENV_OPTIONS.filter(option => !envOff.value.includes(option.key)))
 
-const searchInput = useTemplateRef<HTMLInputElement>('searchInput')
-
-const clearSearch = () => {
-  search.value = ''
-  searchInput.value?.focus({ preventScroll: true })
-}
-
-const toggleEnvOption = (key: EnvOption, event: Event) => {
-  const on = (event.target as HTMLInputElement).checked
-  envOff.value = on ? envOff.value.filter(off => off !== key) : [...envOff.value, key]
+const toggleEnvOption = (key: EnvOption, on: boolean | 'indeterminate') => {
+  envOff.value = on === true ? envOff.value.filter(off => off !== key) : [...envOff.value, key]
 }
 
 const columns = computed<VisibleColumn[]>(() => {
@@ -284,6 +276,17 @@ const arrow = (column: VisibleColumn) => {
   return sortDir.value < 0 ? '↓' : '↑'
 }
 
+const selectUi = {
+  base: 'filter-sel',
+  content: 'min-w-fit bg-surface-warm border border-green-deep/40',
+  item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-white',
+}
+
+const checkboxUi = {
+  base: 'rec-check-box',
+  indicator: 'rec-check-indicator',
+  label: 'rec-check-label',
+}
 
 </script>
 
@@ -323,47 +326,59 @@ const arrow = (column: VisibleColumn) => {
       <div class="filter-bar">
         <div class="filter-group filter-group-search">
           <label class="filter-label" for="rec-q">搜尋企業</label>
-          <div class="filter-input">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="16.5" y1="16.5" x2="21" y2="21" />
-            </svg>
-            <input id="rec-q" ref="searchInput" v-model="search" placeholder="搜尋企業名稱" aria-label="搜尋企業名稱">
-            <button v-if="search" type="button" class="filter-clear-q" aria-label="清除搜尋" @click="clearSearch">
-              ×
-            </button>
-          </div>
+          <UInput
+            id="rec-q"
+            v-model="search"
+            icon="i-heroicons-magnifying-glass"
+            placeholder="搜尋企業名稱"
+            :ui="{ base: 'filter-sel', root: 'w-full' }"
+          >
+            <template v-if="search" #trailing>
+              <UButton
+                color="neutral"
+                variant="link"
+                size="sm"
+                icon="i-heroicons-x-mark"
+                aria-label="清除搜尋"
+                class="filter-clear-q"
+                @click="search = ''"
+              />
+            </template>
+          </UInput>
         </div>
 
         <div class="filter-group">
           <label class="filter-label" for="rec-ind">產業</label>
-          <span class="filter-selw">
-            <select id="rec-ind" v-model="industry" class="filter-sel">
-              <option v-for="option in industryOptions" :key="option.value" :value="option.value">
-                {{ option.label }}
-              </option>
-            </select>
-          </span>
+          <USelect
+            id="rec-ind"
+            v-model="industry"
+            :items="industryOptions"
+            trailing-icon="i-heroicons-chevron-down"
+            :ui="selectUi"
+          />
         </div>
 
-        <label v-if="tab === 'jud'" class="filter-check">
-          <input v-model="judAll" type="checkbox">
-          也計入公司為被害人或無關主要案情的案件
-        </label>
+        <UCheckbox
+          v-if="tab === 'jud'"
+          v-model="judAll"
+          class="filter-check"
+          label="也計入公司為被害人或無關主要案情的案件"
+          :ui="checkboxUi"
+        />
 
         <RecordsPeriodSelect />
       </div>
 
       <div v-if="tab === 'env'" class="env-options">
-        <label v-for="option in ENV_OPTIONS" :key="option.key" class="filter-check" :data-tip="option.description">
-          <input
-            type="checkbox"
-            :checked="!envOff.includes(option.key)"
+        <span v-for="option in ENV_OPTIONS" :key="option.key" :data-tip="option.description">
+          <UCheckbox
+            :model-value="!envOff.includes(option.key)"
             :disabled="!envOff.includes(option.key) && envOptionsOn.length === 1"
-            @change="toggleEnvOption(option.key, $event)"
-          >
-          {{ option.key }}
-        </label>
+            :label="option.key"
+            :ui="checkboxUi"
+            @update:model-value="toggleEnvOption(option.key, $event)"
+          />
+        </span>
       </div>
 
       <div class="table-wrap">
@@ -562,153 +577,56 @@ const arrow = (column: VisibleColumn) => {
   white-space: nowrap;
 }
 
-.filter-input {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 30px;
-  width: 100%;
-  max-width: 100%;
-  background: var(--color-bg-elevated);
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--color-bg-border);
-  transition: box-shadow 0.15s;
-  color: var(--color-text-muted);
-}
-
-.filter-input:hover {
-  box-shadow: inset 0 0 0 1px var(--color-green-forest);
-}
-
-.filter-input:focus-within {
-  box-shadow: inset 0 0 0 1px var(--color-green-pure);
-}
-
-.filter-input svg {
-  position: absolute;
-  left: 10px;
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-}
-
-.filter-input input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  background: transparent;
-  border: 0;
-  outline: none;
-  padding: 0 30px 0 34px;
-  font-size: 13px;
-  color: var(--color-text-primary);
-}
-
-.filter-input input::placeholder {
-  color: var(--color-text-muted);
-}
-
-.rec .filter-input input:focus-visible {
-  outline: none;
-}
-
-.filter-clear-q {
-  position: absolute;
-  right: 6px;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 0;
-  border-radius: 4px;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  padding: 0;
-  font-size: 15px;
-  line-height: 1;
-}
-
-.filter-clear-q:hover {
-  color: var(--color-text-primary);
-}
-
-.filter-selw {
-  position: relative;
-  display: inline-flex;
-  max-width: 100%;
-}
-
-.filter-selw::after {
-  content: '';
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -5px;
-  border-right: 1.5px solid var(--color-text-secondary);
-  border-bottom: 1.5px solid var(--color-text-secondary);
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-
-.filter-sel {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 30px;
+.filter-bar :deep(.filter-sel) {
   min-width: 9.5rem;
-  max-width: 100%;
-  padding: 0 32px 0 10px;
-  font-size: 13px;
   color: var(--color-text-primary);
-  background: var(--color-bg-elevated);
-  border: 0;
+  font-size: 13px;
+  background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
-  cursor: pointer;
   transition: box-shadow 0.15s;
-  text-overflow: ellipsis;
 }
 
-.filter-sel:hover {
-  box-shadow: inset 0 0 0 1px var(--color-green-forest);
+.filter-bar :deep(.filter-sel:hover) {
+  box-shadow: inset 0 0 0 1px var(--color-green-forest) !important;
 }
 
-.rec .filter-sel:focus-visible {
+.filter-bar :deep(.filter-sel:focus),
+.filter-bar :deep(.filter-sel:focus-visible),
+.filter-bar :deep(.filter-sel:focus-within) {
+  box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
   outline: none;
-  box-shadow: inset 0 0 0 1px var(--color-green-pure);
 }
 
-.filter-sel option {
-  background: var(--color-bg-elevated);
-  color: var(--color-text-primary);
+.filter-bar :deep(.filter-sel::placeholder) {
+  color: var(--color-text-muted);
+}
+
+.filter-bar :deep(.filter-clear-q) {
+  color: var(--color-text-muted);
+}
+
+.filter-bar :deep(.filter-clear-q:hover) {
+  color: var(--color-green-spring);
 }
 
 .filter-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
+  padding-bottom: 8px;
+}
+
+.rec :deep(.rec-check-box) {
+  --tw-ring-color: var(--color-text-muted);
+}
+
+.rec :deep(.rec-check-indicator) {
+  background-color: var(--color-green-pure);
+  color: var(--color-text-inverted);
+}
+
+.rec :deep(.rec-check-label) {
   font-size: 13px;
+  font-weight: 400;
   color: var(--color-text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.filter-check input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--color-green-pure);
-  cursor: pointer;
-}
-
-.rec button:focus-visible,
-.rec input:focus-visible {
-  outline: 2px solid var(--color-green-pure);
-  outline-offset: 2px;
 }
 
 .env-options {
@@ -937,11 +855,6 @@ const arrow = (column: VisibleColumn) => {
   .filter-group-search {
     flex: 1 1 100%;
     max-width: none;
-  }
-
-  .filter-selw,
-  .filter-sel {
-    width: 100%;
   }
 }
 </style>
