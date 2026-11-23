@@ -17,27 +17,28 @@ defineExpose({ focus })
 </script>
 
 <template>
-  <UInput
-    ref="input"
-    v-model="q"
-    class="input"
-    icon="i-heroicons-magnifying-glass"
-    :placeholder="placeholder"
-    :aria-label="placeholder"
-    :ui="{ base: 'rec-q' }"
-  >
-    <template v-if="q" #trailing>
-      <UButton
-        color="neutral"
-        variant="link"
-        size="sm"
-        icon="i-heroicons-x-mark"
-        aria-label="清除搜尋"
-        class="rec-q-clear"
-        @click="clear"
-      />
-    </template>
-  </UInput>
+  <div class="input">
+    <UInput
+      ref="input"
+      v-model="q"
+      icon="i-heroicons-magnifying-glass"
+      :placeholder="placeholder"
+      :aria-label="placeholder"
+      :ui="{ base: 'filter-sel', root: 'w-full' }"
+    >
+      <template v-if="q" #trailing>
+        <UButton
+          color="neutral"
+          variant="link"
+          size="sm"
+          icon="i-heroicons-x-mark"
+          aria-label="清除搜尋"
+          class="filter-clear-q"
+          @click="clear"
+        />
+      </template>
+    </UInput>
+  </div>
 </template>
 
 <style scoped>
@@ -46,36 +47,36 @@ defineExpose({ focus })
   max-width: 100%;
 }
 
-.input :deep(.rec-q) {
-  height: 30px;
-  font-size: 13px;
+.input :deep(.filter-sel) {
   color: var(--color-text-primary);
+  font-size: 13px;
   background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
   transition: box-shadow 0.15s;
 }
 
-.input :deep(.rec-q:hover) {
-  box-shadow: inset 0 0 0 1px var(--color-green-forest);
+.input :deep(.filter-sel:hover) {
+  box-shadow: inset 0 0 0 1px var(--color-green-forest) !important;
 }
 
-.input :deep(.rec-q:focus),
-.input :deep(.rec-q:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-pure);
+.input :deep(.filter-sel:focus),
+.input :deep(.filter-sel:focus-visible),
+.input :deep(.filter-sel:focus-within) {
+  box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
   outline: none;
 }
 
-.input :deep(.rec-q::placeholder) {
+.input :deep(.filter-sel::placeholder) {
   color: var(--color-text-muted);
 }
 
-.input :deep(.rec-q-clear) {
+.input :deep(.filter-clear-q) {
   color: var(--color-text-muted);
 }
 
-.input :deep(.rec-q-clear:hover) {
-  color: var(--color-text-primary);
+.input :deep(.filter-clear-q:hover) {
+  color: var(--color-green-spring);
 }
 
 @media (max-width: 640px) {

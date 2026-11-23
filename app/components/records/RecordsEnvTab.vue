@@ -157,7 +157,7 @@ const fact = (r: EnvRecord) => {
 }
 
 const selectUi = {
-  base: 'rec-sel',
+  base: 'filter-sel',
   content: 'min-w-fit bg-surface-warm border border-green-deep/40',
   item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-white',
 }
@@ -317,8 +317,7 @@ const selectUi = {
   white-space: nowrap;
 }
 
-.fg :deep(.rec-sel) {
-  height: 30px;
+.fg :deep(.filter-sel) {
   min-width: 9.5rem;
   max-width: 100%;
   color: var(--color-text-primary);
@@ -329,13 +328,13 @@ const selectUi = {
   transition: box-shadow 0.15s;
 }
 
-.fg :deep(.rec-sel:hover) {
-  box-shadow: inset 0 0 0 1px var(--color-green-forest);
+.fg :deep(.filter-sel:hover) {
+  box-shadow: inset 0 0 0 1px var(--color-green-forest) !important;
 }
 
-.fg :deep(.rec-sel:focus),
-.fg :deep(.rec-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-pure);
+.fg :deep(.filter-sel:focus),
+.fg :deep(.filter-sel:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
   outline: none;
 }
 
@@ -399,7 +398,7 @@ td.lnk:hover {
     max-width: none;
   }
 
-  .fg :deep(.rec-sel) {
+  .fg :deep(.filter-sel) {
     width: 100%;
   }
 }
