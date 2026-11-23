@@ -95,6 +95,7 @@ const cards = computed<Card[]>(() =>
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  scroll-margin-top: 112px;
 }
 
 .rcc-card {
