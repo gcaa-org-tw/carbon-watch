@@ -74,6 +74,8 @@ const BADGE_TABS = ['env', 'lab', 'osh', 'jud'] as const
 
 const ALL_COLUMN_TABS: Record<string, RecordsKind | undefined> = { env: 'env', envFine: 'env', lab: 'lab', labFine: 'lab', oshPen: 'osh', oshAcc: 'osh' }
 
+const tip = useRecordsTip()
+
 const search = useState('records-search', () => '')
 const industry = useState('records-industry', () => ALL_INDUSTRIES)
 const envOff = useState<EnvOption[]>('records-env-off', () => [])
@@ -115,9 +117,14 @@ const openColumn = (event: MouseEvent, name: string, column: VisibleColumn) => {
   navigateTo(companyRecordsPath(name, kind))
 }
 
+const emission = (company: CompanyData) =>
+  Number(String(company['溫室氣體排放量（公噸二氧化碳當量）'] ?? '').replace(/,/g, '')) || 0
+
+const rankedCompanies = computed(() => [...props.companies].sort((a, b) => emission(b) - emission(a)))
+
 const industryOptions = computed(() => {
   const counts = new Map<string, number>()
-  for (const company of props.companies) {
+  for (const company of rankedCompanies.value) {
     counts.set(company['產業分類'], (counts.get(company['產業分類']) ?? 0) + 1)
   }
   return [
@@ -157,11 +164,18 @@ const headerTop = computed<HeaderCell[]>(() =>
 
 const groupedColumns = computed(() => columns.value.filter(column => column.group))
 
+const nameWidth = computed(() => {
+  const ems = Math.max(0, ...props.companies.map(company =>
+    [...company['公司']].reduce((sum, char) => sum + (/[\u2E80-\uFFFF]/.test(char) ? 1 : 0.65), 0),
+  ))
+  return `max(7em, ${ems}em + ${props.tab === 'env' ? 18 : 24}px)`
+})
+
 const tableMinWidth = computed(() => {
   const width = props.tab === 'env'
     ? 58
     : Math.ceil(Math.max(...columns.value.slice(1).map(column => column.label.length)) * 12.84 + 40)
-  return `calc(7em + ${(columns.value.length - 1) * width}px)`
+  return `calc(${nameWidth.value} + ${(columns.value.length - 1) * width}px)`
 })
 
 watch(() => columns.value.map(column => column.key), (keys) => {
@@ -222,7 +236,7 @@ const rowValues = (ubn: string | undefined): Record<string, number> => {
 }
 
 const filteredRows = computed<Row[]>(() =>
-  props.companies
+  rankedCompanies.value
     .filter(company =>
       (industry.value === ALL_INDUSTRIES || company['產業分類'] === industry.value)
       && (!search.value || company['公司'].includes(search.value) || (company['公司全名'] ?? '').includes(search.value)),
@@ -272,14 +286,16 @@ const checkboxUi = {
   label: 'rec-check-label',
 }
 
-const tooltipUi = {
-  content: 'rec-tooltip',
-  text: 'rec-tooltip-text',
-}
 </script>
 
 <template>
-  <div class="rec">
+  <div
+    class="rec"
+    @mouseover="tip.over"
+    @mousemove="tip.move"
+    @mouseout="tip.out"
+    @click.capture="tip.click"
+  >
     <h1>裁罰、工安與司法案件</h1>
     <p class="rec-intro">
       資料收錄自 2016 年起；預設顯示近 5 年。點擊各欄位表頭可自訂排序方式。
@@ -293,16 +309,13 @@ const tooltipUi = {
         :class="{ on: item.key === tab }"
         :aria-current="item.key === tab ? 'page' : undefined"
       >
-        {{ item.label }}
-        <UBadge v-if="item.key !== 'all'" class="rec-tab-count" variant="soft" color="neutral" size="sm">
-          {{ tabCounts[item.key] }}
-        </UBadge>
+        {{ item.label }}<span v-if="item.key !== 'all'" class="rec-tab-count">{{ tabCounts[item.key] }}</span>
       </NuxtLink>
     </nav>
 
-    <p class="rec-notice">
+    <div class="rec-notice">
       {{ RECORDS_NOTES[tab] }}
-    </p>
+    </div>
 
     <p v-if="!summary.length" class="empty-note">
       尚未載入紀錄資料
@@ -356,29 +369,21 @@ const tooltipUi = {
       </div>
 
       <div v-if="tab === 'env'" class="env-options">
-        <UTooltip
-          v-for="option in ENV_OPTIONS"
-          :key="option.key"
-          :text="option.description"
-          :delay-duration="0"
-          :ui="tooltipUi"
-        >
-          <span>
-            <UCheckbox
-              :model-value="!envOff.includes(option.key)"
-              :disabled="!envOff.includes(option.key) && envOptionsOn.length === 1"
-              :label="option.key"
-              :ui="checkboxUi"
-              @update:model-value="toggleEnvOption(option.key, $event)"
-            />
-          </span>
-        </UTooltip>
+        <span v-for="option in ENV_OPTIONS" :key="option.key" :data-tip="option.description">
+          <UCheckbox
+            :model-value="!envOff.includes(option.key)"
+            :disabled="!envOff.includes(option.key) && envOptionsOn.length === 1"
+            :label="option.key"
+            :ui="checkboxUi"
+            @update:model-value="toggleEnvOption(option.key, $event)"
+          />
+        </span>
       </div>
 
       <div class="table-wrap">
         <table class="tbl" :class="{ 'tbl-env': tab === 'env' }" :style="{ minWidth: tableMinWidth }">
           <colgroup>
-            <col class="col-name">
+            <col :style="{ width: nameWidth }">
           </colgroup>
           <thead>
             <tr>
@@ -444,14 +449,20 @@ const tooltipUi = {
         </table>
       </div>
     </template>
+
+    <RecordsTip />
   </div>
 </template>
 
 <style scoped>
 .rec {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
+}
+
+.rec a:focus-visible,
+.rec [tabindex]:focus-visible {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: 2px;
 }
 
 .rec h1 {
@@ -459,7 +470,8 @@ const tooltipUi = {
   font-weight: 700;
   color: var(--color-text-primary);
   letter-spacing: -0.015em;
-  margin-bottom: 12px;
+  line-height: 1.5;
+  margin-bottom: 18px;
 }
 
 .rec-intro {
@@ -467,6 +479,7 @@ const tooltipUi = {
   font-size: 14px;
   line-height: 1.9;
   color: var(--color-text-secondary);
+  margin-top: -6px;
 }
 
 .rec-tabs {
@@ -519,6 +532,9 @@ const tooltipUi = {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
   font-size: 11px;
   font-weight: 400;
+  line-height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
   background: var(--color-bg-overlay);
   color: var(--color-text-secondary);
 }
@@ -528,7 +544,7 @@ const tooltipUi = {
   font-size: 12.5px;
   line-height: 1.8;
   color: var(--color-text-secondary);
-  margin-bottom: 16px;
+  margin: 10px 0 12px;
 }
 
 .filter-bar {
@@ -536,13 +552,14 @@ const tooltipUi = {
   gap: 12px 16px;
   align-items: flex-end;
   flex-wrap: wrap;
-  padding-bottom: 16px;
+  margin: 0 0 16px;
 }
 
 .filter-group {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .filter-group-search {
@@ -554,9 +571,9 @@ const tooltipUi = {
 .filter-label {
   font-size: 11px;
   font-weight: 500;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .filter-bar :deep(.filter-sel) {
@@ -614,8 +631,9 @@ const tooltipUi = {
 .env-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  padding-bottom: 16px;
+  gap: 0 18px;
+  align-items: flex-end;
+  margin: 0 0 16px;
 }
 
 .table-wrap {
@@ -645,59 +663,53 @@ const tooltipUi = {
   border-collapse: separate;
   border-spacing: 0;
   font-size: 13px;
-}
-
-.col-name {
-  width: 7em;
-}
-
-.tbl thead {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  color: var(--color-text-secondary);
 }
 
 .tbl thead th {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   background: var(--color-bg-elevated);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
   line-height: 1.5;
-  padding: 9px 10px;
+  padding: 11px 12px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--color-bg-border);
   white-space: nowrap;
 }
 
-.tbl thead th.th-group {
-  background: var(--color-bg-overlay);
-  color: var(--color-green-spring);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-align: center;
-  border-bottom: 2px solid var(--color-green-forest);
+.tbl thead th::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--color-bg-border);
+}
+
+.tbl thead tr:nth-child(2) th {
+  top: 38px;
 }
 
 .tbl .r { text-align: right; }
 .tbl .c { text-align: center; }
 
-.tbl th.gl,
-.tbl td.gl {
-  border-left: 1px solid var(--color-green-forest);
-}
-
-.sortable {
+.tbl th.sortable {
   cursor: pointer;
   transition: color 0.15s;
 }
 
-.sortable:hover {
+.tbl th.sortable:hover {
   color: var(--color-text-secondary);
 }
 
-.sortable.active {
+.tbl th.active {
   color: var(--color-green-spring);
 }
 
@@ -707,16 +719,30 @@ const tooltipUi = {
   font-size: 10px;
 }
 
+.tbl th.th-group {
+  background: var(--color-bg-overlay);
+  color: var(--color-green-spring);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 9px 12px;
+  border-bottom: 2px solid var(--color-green-forest);
+}
+
+.tbl th.gl,
+.tbl td.gl {
+  border-left: 1px solid var(--color-green-forest);
+}
+
 .tbl tbody tr {
   transition: background 0.1s;
 }
 
 .tbl tbody td {
-  padding: 9px 10px;
+  padding: 11px 12px;
   vertical-align: middle;
   white-space: nowrap;
   border-bottom: 1px solid var(--color-bg-border);
-  color: var(--color-text-secondary);
 }
 
 .tbl tbody tr:last-child td {
@@ -727,33 +753,7 @@ const tooltipUi = {
   background: var(--color-bg-elevated);
 }
 
-.tbl tbody tr.row-link {
-  cursor: pointer;
-}
-
-.tbl tbody tr.row-link:focus-visible {
-  outline: 2px solid var(--color-green-pure);
-  outline-offset: -2px;
-}
-
-.tbl-env thead th {
-  white-space: normal;
-  padding-left: 4px;
-  padding-right: 4px;
-  letter-spacing: 0.02em;
-}
-
-.tbl-env tbody td {
-  padding-left: 4px;
-  padding-right: 6px;
-}
-
-.tbl-env td.td-fine {
-  font-size: 12px;
-  white-space: normal;
-}
-
-.col-sticky {
+.tbl .col-sticky {
   position: sticky;
   left: 0;
   z-index: 6;
@@ -769,7 +769,7 @@ const tooltipUi = {
   background: var(--color-bg-elevated);
 }
 
-.col-sticky::before {
+.tbl .col-sticky::before {
   content: '';
   position: absolute;
   top: 0;
@@ -777,14 +777,6 @@ const tooltipUi = {
   right: 0;
   width: 1px;
   background: var(--color-bg-border);
-}
-
-.tbl .col-sticky {
-  white-space: normal;
-}
-
-.tbl-env .col-sticky {
-  padding-left: 12px;
 }
 
 .td-company {
@@ -798,6 +790,7 @@ const tooltipUi = {
 
 .td-num {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
+  font-size: 13.5px;
   color: var(--color-text-primary);
 }
 
@@ -805,7 +798,44 @@ const tooltipUi = {
   color: var(--color-text-muted);
 }
 
-.tbl td.empty-row,
+.tbl tbody tr.row-link {
+  cursor: pointer;
+}
+
+.tbl tbody tr.row-link:focus-visible {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: -2px;
+}
+
+.tbl tbody tr td.empty-row {
+  white-space: normal;
+  text-align: center;
+  padding: 32px 12px;
+  color: var(--color-text-muted);
+}
+
+.tbl.tbl-env thead th,
+.tbl.tbl-env th.th-group {
+  white-space: normal;
+  padding-left: 4px;
+  padding-right: 4px;
+  letter-spacing: 0.02em;
+}
+
+.tbl.tbl-env tbody td {
+  padding-left: 4px;
+  padding-right: 6px;
+}
+
+.tbl.tbl-env .col-sticky {
+  padding-left: 12px;
+}
+
+.tbl.tbl-env td.td-fine {
+  font-size: 12px;
+  white-space: normal;
+}
+
 .empty-note {
   padding: 32px 0;
   text-align: center;
@@ -819,21 +849,5 @@ const tooltipUi = {
     flex: 1 1 100%;
     max-width: none;
   }
-}
-</style>
-
-<style>
-.rec-tooltip {
-  height: auto;
-  max-width: 20rem;
-  padding: 0.5rem 0.75rem;
-  background-color: var(--color-bg-overlay);
-  color: var(--color-text-primary);
-  --tw-ring-color: var(--color-bg-border);
-}
-
-.rec-tooltip-text {
-  white-space: normal;
-  line-height: 1.625;
 }
 </style>

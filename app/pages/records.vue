@@ -14,6 +14,8 @@ useSeoMeta({
   title: '裁罰、工安與司法案件',
   description: '排碳大戶企業 2016 年起的環境裁罰、勞動裁罰、工安與職災及司法案件件數與罰鍰',
 })
+
+useHead({ htmlAttrs: { style: 'color-scheme: dark' } })
 </script>
 
 <template>
@@ -24,7 +26,11 @@ useSeoMeta({
 
 <style scoped>
 .rec-page {
+  width: 100%;
+  max-width: 90.25rem;
+  margin: 0 auto;
   padding: 40px 64px 56px;
+  color: var(--color-text-primary);
 }
 
 @media (max-width: 900px) {

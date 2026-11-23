@@ -59,14 +59,15 @@ const selectUi = {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .period-label {
   font-size: 11px;
   font-weight: 500;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .period {
@@ -78,7 +79,7 @@ const selectUi = {
 
 .period-to {
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
 }
 
 .period :deep(.period-sel) {
@@ -114,5 +115,12 @@ const selectUi = {
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
   background: transparent;
+}
+
+@media (max-width: 640px) {
+  .period-group {
+    flex: 1 1 100%;
+    max-width: none;
+  }
 }
 </style>
