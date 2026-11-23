@@ -642,6 +642,7 @@ const arrow = (column: VisibleColumn) => {
 
 .filter-selw::after {
   content: '';
+  box-sizing: content-box;
   position: absolute;
   right: 12px;
   top: 50%;
