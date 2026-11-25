@@ -4,7 +4,8 @@ import type { TimelineLane, TimelinePoint } from '~/types/records'
 const props = defineProps<{
   points: TimelinePoint[]
   lanes: TimelineLane[]
-  sizeMax: number
+  sizeMax?: number
+  radius?: (size: number) => number
   hoverId: string | null
   laneTip?: (key: string) => string
   labelWidth?: number
@@ -18,6 +19,7 @@ const emit = defineEmits<{
 const LANE_H = 22
 const RM = 24
 const T = 10
+const HIT_R = 5
 const C = RECORDS_CHART
 
 const period = useRecordsPeriod()
@@ -79,7 +81,9 @@ const chart = computed(() => {
     })
   const circles = placed.flatMap(q => q.marks.map((m, n) => {
     const s = q.p.size
-    const r = s === null || s === undefined ? 5 : 5 + Math.sqrt(s / props.sizeMax) * 4.5
+    const r = props.radius
+      ? props.radius(s ?? 0)
+      : s === null || s === undefined ? 5 : 5 + Math.sqrt(s / (props.sizeMax ?? 1)) * 4.5
     return {
       key: `${q.p.id}-${n}`,
       id: q.p.id,
@@ -87,11 +91,13 @@ const chart = computed(() => {
       cx: q.cx,
       cy: laneY(m.li),
       r: r.toFixed(1),
+      hit: r < HIT_R,
       color: props.lanes[m.li]!.color,
       opacity: q.p.dim ? 0.3 : 0.8,
     }
   }))
-  return { W, L, height, lanes, years, ties, circles, bottom: T + LANE_H * props.lanes.length }
+  const hits = circles.filter(c => c.hit)
+  return { W, L, height, lanes, years, ties, circles, hits, bottom: T + LANE_H * props.lanes.length }
 })
 </script>
 
@@ -153,6 +159,20 @@ const chart = computed(() => {
             @mouseleave="emit('hover', null)"
             @click="emit('focus', c.id)"
           />
+          <circle
+            v-for="c in chart.hits"
+            :key="`hit-${c.key}`"
+            class="pt hit"
+            :data-id="c.id"
+            :data-tip="c.tip"
+            :cx="c.cx"
+            :cy="c.cy"
+            :r="HIT_R"
+            fill="transparent"
+            @mouseenter="emit('hover', c.id)"
+            @mouseleave="emit('hover', null)"
+            @click="emit('focus', c.id)"
+          />
         </svg>
       </div>
       <svg class="tlax" :viewBox="`0 0 ${chart.W} 22`" aria-hidden="true">
@@ -210,6 +230,10 @@ const chart = computed(() => {
 .pt.hov {
   stroke: var(--color-text-primary);
   stroke-width: 2;
+}
+
+.pt.hit {
+  stroke: none;
 }
 
 .tie {

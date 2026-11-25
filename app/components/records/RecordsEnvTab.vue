@@ -76,7 +76,7 @@ const hbBars = computed(() => Math.max(0, ...typeRows.value.map(row => row.value
 
 const lanes = computed(() => laws.value.map(([key]) => ({ key, label: key, color: C.bar })))
 
-const sizeMax = computed(() => Math.max(0, ...props.all.map(r => r['裁處金額'] || 0)) || 1)
+const fineRadius = (fine: number) => (fine <= 5000 ? 2 : Math.min(11, 2 + 2.25 * Math.log10(fine / 5000)))
 
 const pointTip = (r: EnvRecord) =>
   `<b>${escapeHtml(r['首項條文'])}</b><span class="d">裁處時間：${r['裁處時間']}\u3000${escapeHtml(r['裁罰對象'])}</span>${escapeHtml(r['主旨'])}`
@@ -200,7 +200,7 @@ const selectUi = {
       <RecordsTimeline
         :points="points"
         :lanes="lanes"
-        :size-max="sizeMax"
+        :radius="fineRadius"
         :hover-id="hoverId"
         :lane-tip="lawTip"
         @hover="hoverId = $event"
