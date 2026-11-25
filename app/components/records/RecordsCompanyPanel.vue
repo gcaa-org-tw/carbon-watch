@@ -61,7 +61,7 @@ const source = computed(() => recordsSource(props.tab, props.dates))
 }
 
 .rcp-notice {
-  max-width: 900px;
+  max-width: 50%;
   font-size: 13px;
   line-height: 1.8;
   color: var(--color-text-secondary);
@@ -94,6 +94,12 @@ const source = computed(() => recordsSource(props.tab, props.dates))
   font-size: 12px;
   line-height: 1.7;
   color: var(--color-text-muted);
+}
+
+@media (max-width: 960px) {
+  .rcp-notice {
+    max-width: none;
+  }
 }
 
 @media (max-width: 640px) {
