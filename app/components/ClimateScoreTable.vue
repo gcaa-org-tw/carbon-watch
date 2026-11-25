@@ -50,6 +50,8 @@ const radarDot = (raw: string): string | null => {
 /* ── 格式化 ───────────────────────────────────────────── */
 const hasReport = (company: CompanyData): boolean => company['有永續報告書'] !== false
 
+const hasNoReportRow = computed(() => props.rows.some(company => !hasReport(company)))
+
 const formatTarget = (raw: string): string => {
   if (raw.endsWith('%')) {
     const n = Number.parseFloat(raw)
@@ -177,6 +179,7 @@ const tableRows = computed(() =>
   sortedRows.value.map(company => ({
     rank: rankByCompany.value.get(company['公司']) ?? 0,
     公司: company['公司'],
+    事業統編: company['事業統編'],
     產業分類: company['產業分類'],
     持股比率: company['持股比率'] || NOT_DISCLOSED,
     燃煤: formatTonnes(company['燃煤使用量（公噸）']),
@@ -303,7 +306,7 @@ const legendItems = [
               {{ row.rank }}
             </td>
             <td class="col-sticky col-sticky-last" :class="showRank ? 'col-sticky-2' : 'col-sticky-1'">
-              <NuxtLink class="td-company" :to="`/companies/${encodeURIComponent(row.公司)}`">
+              <NuxtLink class="td-company" :to="companyPath(row.事業統編)">
                 {{ row.公司 }}
               </NuxtLink>
             </td>
@@ -327,7 +330,9 @@ const legendItems = [
       </table>
     </div>
 
-    <p class="table-note">無法取得資料的部分用 NA 表示</p>
+    <p class="table-note">
+      <template v-if="hasNoReportRow">NA 表示企業無發行永續報告書，</template>— 表示該企業未揭露
+    </p>
 
     <p v-if="tableRows.length === 0" class="empty-note">找不到符合條件的企業</p>
   </div>

@@ -30,7 +30,7 @@ export interface CompanyData {
   '燃煤使用量_2026（公噸）'?: string
   '用煤佔全台製造業比例': string
   '代表縣市'?: string
-  '事業統編'?: string
+  '事業統編': string
   '公司全名'?: string
   '公司代號'?: string
   '節能目標年設定'?: string
@@ -38,6 +38,8 @@ export interface CompanyData {
   '持股比率'?: string
   '有永續報告書': boolean
   '年度變化'?: number | null
+  '碳費_一般費率（元）'?: number | null
+  '碳費_優惠費率（元）'?: number | null
   'regionEmissions'?: Array<{ 縣市: string; 排放量: number; 縣市佔比: number }>
   'factoryCounties'?: string[]
   'factoryCountiesYear'?: number
