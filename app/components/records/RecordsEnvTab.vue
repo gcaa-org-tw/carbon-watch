@@ -98,9 +98,13 @@ const lawChips = computed(() =>
   })),
 )
 
+const facilityCounts = computed(() =>
+  pairsFor(facilities.value, countBy(except('fac'), r => r['裁罰對象'])).filter(([key, n]) => n || f.value.fac.includes(key)),
+)
+
 const facilityItems = computed(() => [
-  { label: `全部裁罰對象（${facilities.value.length}）`, value: ALL_FACILITIES },
-  ...facilities.value.map(([key, n]) => ({ label: `${key}（${n}）`, value: key })),
+  { label: `全部裁罰對象（${facilityCounts.value.filter(([, n]) => n).length}）`, value: ALL_FACILITIES },
+  ...facilityCounts.value.map(([key, n]) => ({ label: `${key}（${n}）`, value: key })),
 ])
 
 const facility = computed({
