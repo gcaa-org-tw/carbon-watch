@@ -35,7 +35,7 @@ export const RECORDS_UNITS: Record<RecordsKind, string> = { env: '次', lab: '�
 
 export const RECORDS_SINCE: Record<RecordsKind, string> = {
   env: '本站收錄 2016 年起的裁處',
-  lab: '本站收錄 2016 年起的裁處；職災保險法 2022 年 5 月施行；勞基法 2020 年以前的裁處多數沒有罰鍰金額',
+  lab: '本站收錄 2016 年起的裁處；職災保險法 2022 年 5 月施行；勞基法 2020 年 6 月以前、性平法 2024 年 3 月以前的裁處，勞動部公開資料中沒有罰鍰金額記錄',
   osh: '本站收錄 2016 年起的紀錄；重大職災 2018 年起，職場重大災害檢查註記 2024 年起',
   jud: '本站收錄最新裁判日 2016 年起的案件',
 }

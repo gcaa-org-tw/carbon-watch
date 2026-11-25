@@ -18,10 +18,11 @@ export const JUD_CATEGORY_DESCRIPTIONS: Record<JudCategory, string> = {
   誠信法遵刑事: '行賄收賄、內線交易、財報不實、詐貸、逃漏稅等刑事案件',
 }
 
-export const JUD_ROLE_GROUPS: JudRoleGroup[] = ['公司自身', '員工承攬商被告', '公司為被害人', '僅提及', '角色不確定']
+export const JUD_ROLE_GROUPS: JudRoleGroup[] = ['公司為被告', '公司為當事人', '員工承攬商被告', '公司為被害人', '僅提及', '角色不確定']
 
 export const JUD_ROLE_COLORS: Record<JudRoleGroup, string> = {
-  公司自身: 'var(--color-green-300)',
+  公司為被告: 'var(--color-heat-4)',
+  公司為當事人: 'var(--color-green-300)',
   員工承攬商被告: 'var(--color-heat-3)',
   公司為被害人: 'var(--color-heat-6)',
   僅提及: 'var(--color-text-secondary)',
@@ -29,7 +30,8 @@ export const JUD_ROLE_COLORS: Record<JudRoleGroup, string> = {
 }
 
 export const JUD_ROLE_DESCRIPTIONS: Record<JudRoleGroup, string> = {
-  公司自身: '行政訴訟中公司為當事人（多為不服處分的原告），或刑事案件中公司法人依兩罰規定被科罰金',
+  公司為被告: '刑事案件中公司法人是被告，多依兩罰規定被起訴',
+  公司為當事人: '行政訴訟中公司為當事人，多為不服處分的原告',
   員工承攬商被告: '被告是公司的員工、負責人，或承攬公司工程的業者及其工人，且案件涉及公司業務或廠場',
   公司為被害人: '公司是受害的一方，例如員工侵占、主管收回扣、營業秘密遭竊',
   僅提及: '公司不是當事人，只出現在他人的案件中',

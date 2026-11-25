@@ -40,7 +40,7 @@ export interface CompanyRecordsSummary {
 
 export type RecordsKind = Exclude<RecordsTab, 'all'>
 
-export type JudRoleGroup = '公司自身' | '員工承攬商被告' | '公司為被害人' | '僅提及' | '角色不確定'
+export type JudRoleGroup = '公司為被告' | '公司為當事人' | '員工承攬商被告' | '公司為被害人' | '僅提及' | '角色不確定'
 
 export interface EnvRecord {
   編號: string
