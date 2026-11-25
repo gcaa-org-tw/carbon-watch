@@ -248,6 +248,8 @@ export const envPass = (f: EnvFilters, except?: EnvFilterField) => (r: EnvRecord
   && (except === 'year' || inFilter(f.year, r['裁處時間'].slice(0, 4)))
   && recordsHit(envSearchFields(r), f.q)
 
+export const recordsFineRadius = (fine: number): number => (fine <= 5000 ? 2 : Math.min(11, 2 + 2.25 * Math.log10(fine / 5000)))
+
 export const RECORDS_CHART = {
   bar: 'var(--color-green-300)',
   bar2: 'var(--color-text-secondary)',

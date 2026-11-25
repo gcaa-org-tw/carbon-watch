@@ -81,8 +81,9 @@ const chart = computed(() => {
     })
   const circles = placed.flatMap(q => q.marks.map((m, n) => {
     const s = q.p.size
+    const hollow = Boolean(props.radius) && (s === null || s === undefined)
     const r = props.radius
-      ? props.radius(s ?? 0)
+      ? hollow ? HIT_R : props.radius(s ?? 0)
       : s === null || s === undefined ? 5 : 5 + Math.sqrt(s / (props.sizeMax ?? 1)) * 4.5
     return {
       key: `${q.p.id}-${n}`,
@@ -91,7 +92,8 @@ const chart = computed(() => {
       cx: q.cx,
       cy: laneY(m.li),
       r: r.toFixed(1),
-      hit: r < HIT_R,
+      hit: hollow || r < HIT_R,
+      hollow,
       color: props.lanes[m.li]!.color,
       opacity: q.p.dim ? 0.3 : 0.8,
     }
@@ -152,7 +154,7 @@ const chart = computed(() => {
             :cx="c.cx"
             :cy="c.cy"
             :r="c.r"
-            :fill="c.color"
+            :fill="c.hollow ? 'none' : c.color"
             :stroke="c.color"
             :fill-opacity="c.opacity"
             @mouseenter="emit('hover', c.id)"

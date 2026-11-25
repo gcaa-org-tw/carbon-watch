@@ -79,8 +79,6 @@ const lanes = computed(() => [
   ...(props.all.some(r => !r['違反條文'].length) ? [{ key: OTHER, label: OTHER, color: C.muted }] : []),
 ])
 
-const sizeMax = computed(() => Math.max(0, ...props.all.map(r => r['罰鍰金額'] || 0)) || 1)
-
 const pointTip = (r: LabourRecord, lane: string, recordTypes: string[]) => {
   const content = r['違反法規內容']
   const fine = r['罰鍰金額']
@@ -187,11 +185,11 @@ const plainItems = (r: LabourRecord) => !labItems(r).some(item => item.label)
       </RecordsSection>
     </div>
 
-    <RecordsSection title="裁罰時間軸" note="一次裁處違反多種類型時，各類型的圓圈以直線相連。罰鍰金額越高圓圈面積越大。點擊圓圈可跳至清單中的該筆紀錄">
+    <RecordsSection title="裁罰時間軸" note="一次裁處違反多種類型時，各類型的圓圈以直線相連。罰鍰金額越高圓圈面積越大，未公布金額的以空心圓表示。點擊圓圈可跳至清單中的該筆紀錄">
       <RecordsTimeline
         :points="points"
         :lanes="lanes"
-        :size-max="sizeMax"
+        :radius="recordsFineRadius"
         :hover-id="hoverId"
         :lane-tip="labTypeTip"
         :label-width="280"
