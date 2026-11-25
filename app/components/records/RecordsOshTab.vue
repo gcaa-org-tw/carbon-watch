@@ -23,9 +23,9 @@ const NO_ACCIDENT = `重大職災資料 2018 年起，這一年沒有事故紀�
 const COLUMNS = [
   { label: '處分／發生日期', sort: 'date', tip: '職安法裁處為處分日期，重大職災為發生日期。' },
   { label: '類型', sort: 'kind' },
-  { label: '內容' },
-  { label: '事業單位' },
-  { label: '罰鍰金額（元）', align: 'r' as const },
+  { label: '內容', sort: 'content' },
+  { label: '事業單位', sort: 'unit' },
+  { label: '罰鍰金額（元）', sort: 'fine', align: 'r' as const },
   { label: '' },
 ]
 const LANES = (['osh', 'toshms', 'own', 'ctr'] as const).map(key => ({ key, label: OSH_KIND_LABELS[key]!, color: COLORS[key] }))
@@ -122,12 +122,15 @@ const hbBars = computed(() => Math.max(0, ...typeRows.value.map(row => row.value
 const typeTip = dictTip(OSH_ACCIDENT_TYPES)
 
 const sortKey = (r: OshRecord, s: string): RecordsSortKey => {
+  if (s === 'content') return isAccident(r) ? r['災害類型'] : oshLaw(r)
+  if (s === 'unit') return isAccident(r) ? r['事業單位'] : r['事業單位名稱或負責人']
+  if (s === 'fine') return isAccident(r) || (r['列於職場重大災害檢查'] && !r['罰鍰金額']) ? null : r['罰鍰金額']
   if (s !== 'kind') return r['日期']
   if (isAccident(r)) return 'a'
   return r['列於職場重大災害檢查'] ? 'b' : 'c'
 }
 
-const sorted = computed(() => sortRecords(props.rows, f.value, recordsDefaultSort('osh'), sortKey))
+const sorted = computed(() => sortRecords(props.rows, f.value, recordsDefaultSort('osh'), sortKey, true))
 
 const laneOf = (r: OshRecord): string => {
   if (isAccident(r)) return r['承攬商事故'] ? 'ctr' : 'own'

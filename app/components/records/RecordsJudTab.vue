@@ -12,8 +12,8 @@ const props = defineProps<{
 
 const COLUMNS = [
   { label: '案件類別', sort: 'cat' },
-  { label: '裁判案由' },
-  { label: '公司角色', tip: JUD_ROLE_HEAD_TIP },
+  { label: '裁判案由', sort: 'cause' },
+  { label: '公司角色', sort: 'role', tip: JUD_ROLE_HEAD_TIP },
   { label: '起始裁判日', sort: 'start' },
   { label: '最新裁判日', sort: 'end' },
   { label: '裁判結果分類', sort: 'code' },
@@ -65,11 +65,13 @@ const sortKey = (r: JudRecord, s: string): RecordsSortKey => {
   if (s === 'n') return r['裁判書數']
   if (s === 'start') return r['起始裁判日']
   if (s === 'cat') return r['案件類別']
+  if (s === 'cause') return r['裁判案由']
+  if (s === 'role') return r['角色分組']
   if (s === 'code') return r['裁判結果分類'] || ''
   return r['最新裁判日']
 }
 
-const sorted = computed(() => sortRecords(listed.value, f.value, recordsDefaultSort('jud'), sortKey))
+const sorted = computed(() => sortRecords(listed.value, f.value, recordsDefaultSort('jud'), sortKey, true))
 
 const kpis = computed(() => {
   const counted = props.rows.filter(r => r['計入統計']).length

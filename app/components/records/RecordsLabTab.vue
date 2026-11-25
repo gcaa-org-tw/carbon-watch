@@ -15,7 +15,7 @@ const C = RECORDS_CHART
 const COLUMNS = [
   { label: '處分日期', sort: 'date' },
   { label: '違反事項', sort: 'law' },
-  { label: '事業單位名稱或負責人' },
+  { label: '事業單位名稱或負責人', sort: 'unit' },
   { label: '罰鍰金額（元）', sort: 'fine', align: 'r' as const },
   { label: '' },
 ]
@@ -40,10 +40,11 @@ const acts = computed(() => countBy(props.all, r => r['法規別']))
 const sortKey = (r: LabourRecord, s: string): RecordsSortKey => {
   if (s === 'fine') return r['罰鍰金額']
   if (s === 'law') return r['違反條文'][0] || ''
+  if (s === 'unit') return r['事業單位名稱或負責人']
   return r['處分日期']
 }
 
-const sorted = computed(() => sortRecords(props.rows, f.value, recordsDefaultSort('lab'), sortKey))
+const sorted = computed(() => sortRecords(props.rows, f.value, recordsDefaultSort('lab'), sortKey, true))
 
 const kpis = computed(() => {
   const rows = props.rows

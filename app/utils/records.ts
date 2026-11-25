@@ -140,7 +140,9 @@ export const recordsHit = (fields: string[], q: string): boolean => !q || fields
 
 export type RecordsSortKey = string | number | null | undefined
 
-export const sortRecords = <T>(rows: T[], sort: RecordsSort, defaults: { sort: string, dir: number }, key: (row: T, sort: string) => RecordsSortKey): T[] => {
+const recordsCollator = new Intl.Collator('zh-Hant-TW-u-co-stroke', { numeric: true })
+
+export const sortRecords = <T>(rows: T[], sort: RecordsSort, defaults: { sort: string, dir: number }, key: (row: T, sort: string) => RecordsSortKey, collate = false): T[] => {
   const levels: [string, number][] = [[sort.sort, sort.dir]]
   if (sort.sort2 && sort.sort2 !== sort.sort) levels.push([sort.sort2, sort.dir2 ?? -1])
   levels.push([defaults.sort, defaults.dir])
@@ -149,8 +151,13 @@ export const sortRecords = <T>(rows: T[], sort: RecordsSort, defaults: { sort: s
       const ka = key(a, s)
       const kb = key(b, s)
       if (ka === kb) continue
-      if (ka === null || ka === undefined) return 1
-      if (kb === null || kb === undefined) return -1
+      if (ka === null || ka === undefined || (collate && ka === '')) return 1
+      if (kb === null || kb === undefined || (collate && kb === '')) return -1
+      if (collate && typeof ka === 'string' && typeof kb === 'string') {
+        const order = recordsCollator.compare(ka, kb)
+        if (order) return order * dir
+        continue
+      }
       return (ka < kb ? -1 : 1) * dir
     }
     return 0
