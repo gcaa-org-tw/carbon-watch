@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ company: string }>()
+const props = defineProps<{ taxId: string }>()
 
 const SECTIONS = [
   { id: 's-radar', label: '氣候績效' },
@@ -10,7 +10,7 @@ const CURRENT_SLACK = 28
 
 const nav = ref<HTMLElement | null>(null)
 const current = ref<string | null>(null)
-const recordsPath = computed(() => companyRecordsPath(props.company, 'env'))
+const recordsPath = computed(() => companyRecordsPath(props.taxId, 'env'))
 
 const sectionTop = (id: string): number => {
   const anchor = document.getElementById(id)

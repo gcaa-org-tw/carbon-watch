@@ -2,7 +2,7 @@
 import type { CompanyRecordRows, JudRecord, RecordsKind } from '~/types/records'
 
 const props = defineProps<{
-  companyName: string
+  taxId: string
   tab: RecordsKind
   rows: CompanyRecordRows
 }>()
@@ -78,7 +78,7 @@ const cards = computed<Card[]>(() =>
     <NuxtLink
       v-for="card in cards"
       :key="card.kind"
-      :to="companyRecordsPath(companyName, card.kind)"
+      :to="companyRecordsPath(taxId, card.kind)"
       class="rcc-card"
       :class="{ on: card.kind === tab }"
       :aria-current="card.kind === tab ? 'page' : undefined"

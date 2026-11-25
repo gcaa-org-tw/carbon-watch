@@ -3,6 +3,7 @@ import type { CompanyRecords, RecordsDates, RecordsKind, RecordsReports } from '
 
 const props = defineProps<{
   companyName: string
+  taxId: string
   tab: RecordsKind
   records: CompanyRecords | null
   dates: RecordsDates
@@ -54,7 +55,7 @@ const emptyNote = computed(() => {
         <nav class="rc-crumb" aria-label="導覽路徑">
           <NuxtLink to="/companies">依企業查詢</NuxtLink>
           ›
-          <NuxtLink :to="`/companies/${encodeURIComponent(companyName)}`">{{ companyName }}</NuxtLink>
+          <NuxtLink :to="companyPath(taxId)">{{ companyName }}</NuxtLink>
           › 紀錄
         </nav>
         <h1>{{ companyName }}&#x3000;裁罰、工安與司法案件</h1>
@@ -64,7 +65,7 @@ const emptyNote = computed(() => {
       </div>
     </div>
 
-    <RecordsCompanyCards :company-name="companyName" :tab="tab" :rows="rows" />
+    <RecordsCompanyCards :tax-id="taxId" :tab="tab" :rows="rows" />
 
     <RecordsCompanyPanel :tab="tab" :records="data" :dates="dates" :empty="panelEmpty" :empty-note="emptyNote">
       <RecordsEnvTab

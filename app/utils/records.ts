@@ -42,8 +42,8 @@ export const RECORDS_SINCE: Record<RecordsKind, string> = {
 
 export const COMPANY_RECORDS_TABS: Record<string, RecordsKind | undefined> = { '': 'env', lab: 'lab', osh: 'osh', jud: 'jud' }
 
-export const companyRecordsPath = (company: string, kind: RecordsKind): string =>
-  `/companies/${encodeURIComponent(company)}/records/${kind === 'env' ? '' : `${kind}/`}`
+export const companyRecordsPath = (taxId: string, kind: RecordsKind): string =>
+  `${companyPath(taxId)}/records/${kind === 'env' ? '' : `${kind}/`}`
 
 export const inRecordsPeriod = (date: string, period: RecordsPeriod): boolean => {
   const year = Number(date.slice(0, 4))

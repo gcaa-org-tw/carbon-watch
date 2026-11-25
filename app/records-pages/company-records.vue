@@ -13,18 +13,18 @@ definePageMeta({
 })
 
 const route = useRoute()
-const companyName = String(route.params.slug)
+const taxId = String(route.params.slug)
 
-const company = (companyList as CompanyData[]).find(c => c['公司'] === companyName)
+const company = (companyList as CompanyData[]).find(c => c['事業統編'] === taxId)
 if (!company) {
   throw createError({
     statusCode: 404,
     statusMessage: '找不到該企業',
-    message: `企業 ${companyName} 不存在`,
+    message: `企業 ${taxId} 不存在`,
   })
 }
 
-const taxId = String(company['事業統編'])
+const companyName = company['公司']
 const records = await (__MIRROR_BUILD__
   ? import('#records-data/bundles/index.json')
       .then((module: { default: Record<string, string> }) => import(`#records-data/bundles/${module.default[taxId]}.json`))
@@ -47,6 +47,7 @@ useSeoMeta({
   <div class="rec-page">
     <RecordsCompany
       :company-name="companyName"
+      :tax-id="taxId"
       :tab="tab"
       :records="records"
       :dates="dates"

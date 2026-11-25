@@ -23,6 +23,7 @@ type HeaderCell = { group: true, label: string, span: number } | { group: false,
 
 interface Row {
   name: string
+  taxId: string
   values: Record<string, number>
 }
 
@@ -103,20 +104,20 @@ const setSort = (key: string) => {
 
 const tabPath = (slug: string) => (slug ? `/records/${slug}/` : '/records/')
 
-const rowPath = (name: string) => companyRecordsPath(name, props.tab === 'all' ? 'env' : props.tab)
+const rowPath = (taxId: string) => companyRecordsPath(taxId, props.tab === 'all' ? 'env' : props.tab)
 
-const openRow = (event: MouseEvent | KeyboardEvent, name: string) => {
+const openRow = (event: MouseEvent | KeyboardEvent, taxId: string) => {
   if ((event.target as Element).closest('a')) return
-  navigateTo(rowPath(name))
+  navigateTo(rowPath(taxId))
 }
 
 const columnTab = (column: VisibleColumn) => (props.tab === 'all' ? ALL_COLUMN_TABS[column.key] : undefined)
 
-const openColumn = (event: MouseEvent, name: string, column: VisibleColumn) => {
+const openColumn = (event: MouseEvent, taxId: string, column: VisibleColumn) => {
   const kind = columnTab(column)
   if (!kind) return
   event.stopPropagation()
-  navigateTo(companyRecordsPath(name, kind))
+  navigateTo(companyRecordsPath(taxId, kind))
 }
 
 const emission = (company: CompanyData) =>
@@ -243,7 +244,7 @@ const filteredRows = computed<Row[]>(() =>
       (industry.value === ALL_INDUSTRIES || company['產業分類'] === industry.value)
       && (!search.value || company['公司'].includes(search.value) || (company['公司全名'] ?? '').includes(search.value)),
     )
-    .map(company => ({ name: company['公司'], values: rowValues(company['事業統編']) })),
+    .map(company => ({ name: company['公司'], taxId: company['事業統編'], values: rowValues(company['事業統編']) })),
 )
 
 const value = (row: Row, key: string): number => row.values[key] ?? 0
@@ -424,12 +425,12 @@ const checkboxUi = {
               :key="i"
               class="row-link"
               tabindex="0"
-              @click="openRow($event, row.name)"
-              @keydown.enter="openRow($event, row.name)"
+              @click="openRow($event, row.taxId)"
+              @keydown.enter="openRow($event, row.taxId)"
             >
               <template v-for="column in columns" :key="column.key">
                 <td v-if="column.kind === 'name'" class="col-sticky">
-                  <NuxtLink class="td-company" :to="rowPath(row.name)">
+                  <NuxtLink class="td-company" :to="rowPath(row.taxId)">
                     {{ row.name }}
                   </NuxtLink>
                 </td>
@@ -437,11 +438,11 @@ const checkboxUi = {
                   v-else-if="column.kind === 'fine'"
                   class="r td-num td-fine"
                   :class="{ gl: column.groupStart }"
-                  @click="openColumn($event, row.name, column)"
+                  @click="openColumn($event, row.taxId, column)"
                 >
                   {{ value(row, column.key) ? formatMoney(value(row, column.key)) : '-' }}
                 </td>
-                <td v-else class="c" :class="{ gl: column.groupStart }" @click="openColumn($event, row.name, column)">
+                <td v-else class="c" :class="{ gl: column.groupStart }" @click="openColumn($event, row.taxId, column)">
                   <span class="td-num" :class="{ 'td-zero': !value(row, column.key) }">{{ value(row, column.key) }}</span>
                 </td>
               </template>
