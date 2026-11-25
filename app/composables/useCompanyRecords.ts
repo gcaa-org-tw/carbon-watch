@@ -53,15 +53,23 @@ export const useRecordsFilterFocus = (
   clearedQ: () => search.value?.focus(),
 })
 
+let highlightSeq = 0
+
 export const useRecordsHighlight = () => {
   const state = useCompanyRecordsState()
-  return (id: string) => {
+  return (id: string, keep = false) => {
+    const seq = ++highlightSeq
     state.value.detail = null
     state.value.focus = id
     setTimeout(() => {
-      document.querySelector(`tr[data-rid="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const row = document.querySelector<HTMLElement>(`tr[data-rid="${CSS.escape(id)}"]`)
+      row?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      if (keep) {
+        row?.focus({ preventScroll: true })
+        return
+      }
       setTimeout(() => {
-        if (state.value.focus === id) state.value.focus = null
+        if (state.value.focus === id && seq === highlightSeq) state.value.focus = null
       }, 3000)
     }, 60)
   }
@@ -71,13 +79,13 @@ export const useRecordsFocus = () => {
   const state = useCompanyRecordsState()
   const period = useRecordsPeriod()
   const highlight = useRecordsHighlight()
-  return (kind: RecordsKind, target: { id: string, date: string, counted?: boolean }, passes: () => boolean, open: boolean) => {
+  return (kind: RecordsKind, target: { id: string, date: string, counted?: boolean }, passes: () => boolean, open: boolean, keep = false) => {
     if (kind === 'jud' && !target.counted) state.value.filters.jud.showAll = true
     const year = Number(target.date.slice(0, 4))
     const { start, end } = period.value
     if (year < start || year > end) period.value = { start: Math.min(start, year), end: Math.max(end, year) }
     if (!passes()) clearRecordsFilters(state.value.filters, kind)
-    highlight(target.id)
+    highlight(target.id, keep)
     if (open) state.value.detail = target.id
   }
 }

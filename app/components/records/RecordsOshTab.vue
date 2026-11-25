@@ -209,10 +209,10 @@ const fineText = (r: OshRecord): string => {
   return fine === null || fine === undefined ? '未載明' : formatMoney(fine)
 }
 
-const focusRec = (id: string, open = false) => {
+const focusRec = (id: string, open = false, keep = false) => {
   const target = byId.value.get(id)
   if (!target) return
-  focus('osh', { id, date: target['日期'] }, () => oshPass(f.value)(target), open)
+  focus('osh', { id, date: target['日期'] }, () => oshPass(f.value)(target), open, keep)
 }
 
 const focusPoint = (id: string) => {
@@ -330,8 +330,8 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
               role="button"
               tabindex="0"
               :data-id="q['編號']"
-              @click.stop="focusRec(q['編號'], true)"
-              @keydown.enter.space.prevent.stop="focusRec(q['編號'], true)"
+              @click.stop="focusRec(q['編號'], false, true)"
+              @keydown.enter.space.prevent.stop="focusRec(q['編號'], false, true)"
             >{{ rowRelText(q) }} ›</div>
           </td>
           <td class="wrap unit">
