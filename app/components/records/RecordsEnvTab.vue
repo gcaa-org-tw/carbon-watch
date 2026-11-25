@@ -50,7 +50,7 @@ const sortKey = (r: EnvRecord, s: string): RecordsSortKey => {
   return r['裁處時間']
 }
 
-const sorted = computed(() => sortRecords(props.rows, f.value, recordsDefaultSort('env'), sortKey))
+const sorted = computed(() => sortRecords(props.rows, f.value, recordsDefaultSort('env'), sortKey, true))
 
 const kpis = computed(() => {
   const daily = props.rows.filter(isDailyPenalty).length
