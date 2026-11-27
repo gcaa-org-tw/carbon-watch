@@ -141,13 +141,19 @@ const handleCardClick = (region: string) => {
     selectRegionOnMobile(region)
     return
   }
-  selectedRegion.value = region
+  selectedRegion.value = selectedRegion.value === region ? null : region
   highlightedRegion.value = region
 }
 
 const handleMapClick = async (regionName: string) => {
   if (isPhone.value) {
     await selectRegionOnMobile(regionName)
+    return
+  }
+
+  if (selectedRegion.value === regionName) {
+    selectedRegion.value = null
+    highlightedRegion.value = null
     return
   }
 
@@ -172,7 +178,7 @@ const handleMapClick = async (regionName: string) => {
 }
 
 const handleCardHover = (regionName: string | null) => {
-  if (!isPhone.value) {
+  if (!isPhone.value && !selectedRegion.value) {
     highlightedRegion.value = regionName
   }
 }
@@ -194,7 +200,7 @@ const handleMapHover = (regionName: string, clientX: number, clientY: number) =>
   hoverPos.value = { x: clientX, y: clientY }
   if (hoveredRegion.value === regionName) return
   hoveredRegion.value = regionName
-  scrollCardIntoView(regionName)
+  if (!selectedRegion.value) scrollCardIntoView(regionName)
 }
 
 const handleMapLeave = () => {
@@ -241,6 +247,8 @@ const heatItems = [
           v-for="(region, index) in mergedRegions"
           :key="region.縣市"
           :data-region-index="index"
+          class="relative"
+          :class="{ pinned: selectedRegion === region.縣市 }"
           v-bind="region.disabled ? {} : {
             onClick: () => handleCardClick(region.縣市),
             onMouseenter: () => handleCardHover(region.縣市),
@@ -253,9 +261,19 @@ const heatItems = [
             :總排放量佔比="region.總排放量佔比"
             :企業數="region.企業數"
             :max-bars="maxBars"
-            :is-active="(hoveredRegion ?? highlightedRegion) === region.縣市"
+            :is-active="(selectedRegion ?? hoveredRegion ?? highlightedRegion) === region.縣市"
             :should-blink="blinkingRegion === region.縣市"
             :disabled="region.disabled"
+          />
+          <UButton
+            v-if="selectedRegion === region.縣市"
+            icon="i-heroicons-x-mark-20-solid"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            aria-label="取消選取"
+            class="absolute right-2 top-1/2 -translate-y-1/2"
+            @click.stop="selectedRegion = null"
           />
         </div>
       </div>
@@ -277,6 +295,7 @@ const heatItems = [
         </div>
         <TaiwanMap
           :highlighted-region="highlightedRegion"
+          :focused-region="selectedRegion"
           :allow-zoom="false"
           :valid-regions="validRegionNames"
           @region-click="handleMapClick"
@@ -427,6 +446,10 @@ const heatItems = [
   overflow-y: auto;
   max-height: 720px;
   background: var(--color-bg-surface);
+}
+
+.pinned :deep(.region-item) {
+  padding-right: 44px;
 }
 
 .region-list::-webkit-scrollbar {
