@@ -562,6 +562,17 @@ const legendItems = [
   box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
 }
 
+.tbl tbody tr[aria-current='true'] td.gs {
+  border-left: none;
+  padding-left: 13px;
+  box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring), inset 1px 0 0 var(--color-bg-border);
+}
+
+.tbl tbody tr[aria-current='true'] .col-sticky-last::before {
+  top: 2px;
+  bottom: 2px;
+}
+
 .tbl tbody tr[aria-current='true'] td:first-child {
   box-shadow: inset 2px 0 0 var(--color-green-spring), inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
 }
