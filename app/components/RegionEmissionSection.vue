@@ -420,16 +420,15 @@ const heatItems = [
       </div>
     </div>
 
-    <Teleport to="body">
-      <div
-        v-if="hoveredRegion"
-        class="fixed z-50 pointer-events-none bg-surface-warm text-earth-brown border border-earth-brown/30 rounded-lg shadow-xl px-3 py-2"
-        :style="{ left: `${hoverPos.x + 14}px`, top: `${hoverPos.y + 14}px` }"
-      >
-        <div class="font-semibold text-green-mint text-sm whitespace-nowrap">{{ hoveredRegion }}</div>
-        <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">{{ hoverShare }}</div>
-      </div>
-    </Teleport>
+    <MapTooltip
+      v-if="hoveredRegion"
+      :x="hoverPos.x"
+      :y="hoverPos.y"
+      class="bg-surface-warm text-earth-brown px-3 py-2"
+    >
+      <div class="font-semibold text-green-mint text-sm whitespace-nowrap">{{ hoveredRegion }}</div>
+      <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">{{ hoverShare }}</div>
+    </MapTooltip>
   </section>
 </template>
 
