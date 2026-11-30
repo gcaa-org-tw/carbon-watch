@@ -152,6 +152,7 @@ const rows = computed(() =>
 .factory-rows {
   max-height: calc(48px * 10);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .factory-list.collapsible .factory-rows {
