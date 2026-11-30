@@ -37,7 +37,7 @@ useSeoMeta({
   align-items: center;
   gap: 6px;
   margin-bottom: 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   transition: color 0.15s;
 }
@@ -112,7 +112,7 @@ useSeoMeta({
 }
 
 .methodology-content :deep(.aspect p) {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.8;
   color: var(--color-text-secondary);
   margin-bottom: 0;
@@ -146,13 +146,13 @@ useSeoMeta({
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   margin-top: 3px;
   border-radius: 50%;
   background: var(--color-bg-overlay);
   color: var(--color-green-spring);
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
-  font-size: 12px;
+  font-size: 14px;
 }
 </style>

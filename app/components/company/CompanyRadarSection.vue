@@ -95,10 +95,10 @@ const industryName = computed(() =>
 
 // Score legend items
 const scoreLegend = [
-  { score: '0分', label: '不符期待/資料不足', color: '--color-gray-400' },
-  { score: '1分', label: '有待加強', color: '--color-accent-yellow' },
-  { score: '2分', label: '合乎標準', color: '--color-green-pure' },
-  { score: '3分', label: '超乎期待', color: '--color-accent-blue' }
+  { score: '0分', label: '遠低於期望', color: '--color-status-bad' },
+  { score: '1分', label: '有待加強', color: '--color-status-warn' },
+  { score: '2分', label: '合乎標準', color: '--color-status-ok' },
+  { score: '3分', label: '超乎期待', color: '--color-status-great' }
 ]
 </script>
 

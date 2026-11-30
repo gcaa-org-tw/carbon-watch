@@ -6,9 +6,11 @@ const props = withDefaults(defineProps<{
   // 基金頁：把燃煤使用量欄移到排放量前，並預設以燃煤用量遞減排序
   coalFirst?: boolean
   showHoldingShare?: boolean
+  highContrast?: boolean
 }>(), {
   coalFirst: false,
   showHoldingShare: false,
+  highContrast: false,
 })
 
 /* ── 欄位定義 ─────────────────────────────────────────── */
@@ -35,23 +37,23 @@ const TARGET_YEAR_KEYS: Partial<Record<keyof CompanyData, keyof CompanyData>> = 
 }
 
 const BASE_COLUMNS: Col[] = [
-  { key: '公司', label: '企業名稱', kind: 'company', sortable: true },
+  { key: '公司', label: '公司簡稱', kind: 'company', sortable: true },
   { key: '產業分類', label: '產業分類', kind: 'badge', sortable: true },
-  { key: '溫室氣體排放量（公噸二氧化碳當量）', label: '2024 年溫室氣體排放量', align: 'r', kind: 'num', sortable: true },
+  { key: '溫室氣體排放量（公噸二氧化碳當量）', label: '2024年溫室氣體排放量', align: 'r', kind: 'num', sortable: true },
   { key: '淨零目標年', label: '淨零目標年', align: 'c', kind: 'text', sortable: true },
-  { key: '2030 年減量目標設定', label: '2030 年減量目標設定', align: 'c', kind: 'text', sortable: true },
+  { key: '2030 年減量目標設定', label: '2030年減量目標設定', align: 'c', kind: 'text', sortable: true },
   { key: 'SBTi 承諾', label: 'SBTi 承諾', align: 'c', kind: 'status', sortable: true },
   { key: '有具體減量策略', label: '有關鍵減量策略', align: 'c', kind: 'status', sortable: true },
   { key: '範疇三揭露', label: '範疇三揭露', align: 'c', kind: 'status', sortable: true },
   { key: '範疇三減量規劃', label: '範疇三減量規劃', align: 'c', kind: 'status', sortable: true },
   { key: '近三年能效進步率', label: '近三年（2022–2024）能源密集度變化率', align: 'c', kind: 'num', sortable: true },
   { key: '節能目標設定', label: '節能目標設定', align: 'c', kind: 'num', sortable: true },
-  { key: '再生能源使用率', label: '2024 年再生能源使用率', align: 'c', kind: 'num', sortable: true },
-  { key: '再生能源設置容量', label: '2024 年再生能源設置容量（kW）', align: 'r', kind: 'num', sortable: true },
+  { key: '再生能源使用率', label: '2024年再生能源使用率', align: 'c', kind: 'num', sortable: true },
+  { key: '再生能源設置容量', label: '2024年再生能源設置容量（kW）', align: 'r', kind: 'num', sortable: true },
   { key: '是否完成用電大戶再生能源設置義務', label: '用電大戶再生能源設置義務', align: 'c', kind: 'status', sortable: true },
   { key: '中期再生能源目標設定', label: '中期再生能源目標設定', align: 'c', kind: 'num', sortable: true },
   { key: 'RE100 承諾', label: 'RE100 承諾', align: 'c', kind: 'status', sortable: true },
-  { key: '燃煤使用量（公噸）', label: '2025 年燃煤使用量（公噸）', align: 'r', kind: 'num', sortable: true },
+  { key: '燃煤使用量（公噸）', label: '2025年燃煤使用量（公噸）', align: 'r', kind: 'num', sortable: true },
 ]
 
 // coalFirst：把燃煤欄移到企業名稱／產業分類之後、排放量之前（基金頁倡議框架）
@@ -270,7 +272,7 @@ const tableRows = computed(() =>
 <template>
   <div class="score-table">
     <div class="table-wrap">
-      <table class="tbl tbl-pro">
+      <table class="tbl tbl-pro" :class="{ 'tbl-hc': highContrast }">
         <thead>
           <tr>
             <th
@@ -348,17 +350,34 @@ const tableRows = computed(() =>
 }
 
 .table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 14px;
+  height: 14px;
 }
 
 .table-wrap::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
 }
 
 .table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.table-wrap::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .table-wrap {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
 }
 
 .tbl {
@@ -434,8 +453,16 @@ const tableRows = computed(() =>
   border-bottom: none;
 }
 
-.tbl tbody tr:hover {
-  background: var(--color-bg-elevated);
+.tbl tbody tr:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
+}
+
+.tbl tbody tr:hover .td-muted {
+  color: var(--color-text-primary);
 }
 
 .tbl tbody td.r { text-align: right; }
@@ -456,7 +483,7 @@ const tableRows = computed(() =>
 }
 
 .tbl tbody tr:hover .col-sticky {
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-hover);
 }
 
 .col-sticky::before {
@@ -528,5 +555,30 @@ const tableRows = computed(() =>
   text-align: center;
   font-size: 14px;
   color: var(--color-text-muted);
+}
+
+.tbl-hc thead th:not(.th-group) {
+  background: var(--color-bg-border);
+}
+
+.tbl-hc thead th:not(.th-group):not(.active) {
+  color: var(--color-text-primary);
+}
+
+.tbl-hc tbody td,
+.tbl-hc .td-rank,
+.tbl-hc .td-num:not(.td-tone-good, .td-tone-bad),
+.tbl-hc .td-muted,
+.tbl-hc .td-sbti,
+.tbl-hc .badge {
+  color: var(--color-text-primary);
+}
+
+.tbl-hc .td-company {
+  color: var(--color-link);
+}
+
+.tbl-hc .td-company:hover {
+  color: var(--color-link-hover);
 }
 </style>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Use shared company filter logic
-const { filters, filteredCompanies } = useCompanyFilter()
+const { filters, filteredCompanies, focusId } = useCompanyFilter({ withFocus: true })
 
 definePageMeta({
   layout: 'landing',
+  scrollToTop: to => typeof to.query.focus !== 'string',
 })
 
 // SEO metadata
@@ -20,7 +21,7 @@ useHead({
     <CompanyListFilter v-model="filters" :result-count="filteredCompanies.length" />
 
     <div class="co-body">
-      <CompanyTable :rows="filteredCompanies" :is-pro="false" />
+      <CompanyTable :rows="filteredCompanies" :is-pro="false" :focus-id="focusId" high-contrast />
     </div>
   </div>
 </template>

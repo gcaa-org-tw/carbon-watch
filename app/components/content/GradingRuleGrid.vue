@@ -62,7 +62,7 @@ const rules = gradingRules as GradingRule[]
   gap: 9px;
   align-items: flex-start;
   padding: 4px 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--color-text-secondary);
 }
