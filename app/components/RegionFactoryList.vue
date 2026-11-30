@@ -12,16 +12,24 @@ interface RegionFactory {
   總排放量: number
 }
 
+interface Point {
+  x: number
+  y: number
+}
+
 interface Props {
   縣市: string
   collapsible?: boolean
+  openingClick?: Point | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
   collapsible: false,
+  openingClick: null,
 })
 
 const COLLAPSED_ROWS = 10
+const GUARD_RADIUS = 4
 
 const yearLabel = `${DATA_YEAR} 年工廠排放量`
 
@@ -54,8 +62,23 @@ const showAll = async () => {
   if (top < 0 || bottom > window.innerHeight) firstRevealed.scrollIntoView({ block: 'nearest' })
 }
 
-const ignoreRepeatClick = (event: MouseEvent) => {
-  if (event.detail > 1) event.preventDefault()
+const guard = ref<Point | null>(props.openingClick)
+
+watch(() => props.openingClick, (point) => {
+  guard.value = point
+})
+
+const atGuard = (event: MouseEvent) =>
+  guard.value !== null
+  && Math.abs(event.clientX - guard.value.x) <= GUARD_RADIUS
+  && Math.abs(event.clientY - guard.value.y) <= GUARD_RADIUS
+
+const releaseGuard = (event: MouseEvent) => {
+  if (guard.value && !atGuard(event)) guard.value = null
+}
+
+const ignoreOpeningClick = (event: MouseEvent) => {
+  if (event.detail > 1 || (event.detail > 0 && atGuard(event))) event.preventDefault()
 }
 
 const rows = computed(() =>
@@ -70,14 +93,14 @@ const rows = computed(() =>
 </script>
 
 <template>
-  <div v-if="factories.length" class="factory-list" :class="{ collapsible }">
+  <div v-if="factories.length" class="factory-list" :class="{ collapsible }" @mousemove="releaseGuard">
     <div class="factory-head">
       <span>{{ yearLabel }}</span>
       <span>{{ factories.length }} 座</span>
     </div>
     <ul ref="rowsRef" class="factory-rows">
       <li v-for="row in rows" :key="row.key">
-        <NuxtLink :to="row.to" class="factory-row" @click.capture="ignoreRepeatClick">
+        <NuxtLink :to="row.to" class="factory-row" @click.capture="ignoreOpeningClick">
           <span class="factory-main">
             <span class="factory-name" :title="row.廠名">{{ row.廠名 }}</span>
             <span class="factory-company">{{ row.公司 }}</span>

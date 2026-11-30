@@ -24,6 +24,9 @@ const hoveredRegion = ref<string | null>(null)
 const hoveredCard = ref<string | null>(null)
 const hoverPos = ref({ x: 0, y: 0 })
 const phoneFactoryListRef = ref<ComponentPublicInstance | null>(null)
+const openingClick = ref<{ x: number, y: number } | null>(null)
+
+const REVEAL_ROWS = 3
 
 const regionSlugMap: Record<string, string> = {
   '台北市': 'taipei',
@@ -161,11 +164,22 @@ const handleCardClick = async (region: string, event: MouseEvent) => {
   }
   const card = event.currentTarget as HTMLElement
   const cardTop = card.getBoundingClientRect().top
+  openingClick.value = { x: event.clientX, y: event.clientY }
   selectedRegion.value = selectedRegion.value === region ? null : region
   highlightedRegion.value = region
   await nextTick()
   const container = cardsContainerRef.value
-  if (container) container.scrollTop += card.getBoundingClientRect().top - cardTop
+  if (!container) return
+  container.scrollTop += card.getBoundingClientRect().top - cardTop
+  if (selectedRegion.value === region) revealFactoryListStart(card, container)
+}
+
+const revealFactoryListStart = (card: HTMLElement, container: HTMLElement) => {
+  const rows = card.querySelectorAll('.factory-row')
+  const lastRow = rows[Math.min(REVEAL_ROWS, rows.length) - 1]
+  if (!lastRow) return
+  const overflow = Math.ceil(lastRow.getBoundingClientRect().bottom - container.getBoundingClientRect().bottom)
+  if (overflow > 0) container.scrollBy({ top: overflow, behavior: 'smooth' })
 }
 
 const handleMapClick = async (regionName: string) => {
@@ -182,6 +196,7 @@ const handleMapClick = async (regionName: string) => {
 
   selectedRegion.value = regionName
   highlightedRegion.value = regionName
+  openingClick.value = null
   nextTick(() => scrollCardIntoView(regionName))
 
   const regionIndex = regions.findIndex(r => r.縣市 === regionName)
@@ -300,6 +315,7 @@ const heatItems = [
           <RegionFactoryList
             v-if="selectedRegion === region.縣市"
             :縣市="region.縣市"
+            :opening-click="openingClick"
             @click.stop
           />
         </div>
