@@ -54,6 +54,10 @@ const showAll = async () => {
   if (top < 0 || bottom > window.innerHeight) firstRevealed.scrollIntoView({ block: 'nearest' })
 }
 
+const ignoreRepeatClick = (event: MouseEvent) => {
+  if (event.detail > 1) event.preventDefault()
+}
+
 const rows = computed(() =>
   visibleFactories.value.map(f => ({
     key: f.管制編號,
@@ -73,7 +77,7 @@ const rows = computed(() =>
     </div>
     <ul ref="rowsRef" class="factory-rows">
       <li v-for="row in rows" :key="row.key">
-        <NuxtLink :to="row.to" class="factory-row">
+        <NuxtLink :to="row.to" class="factory-row" @click.capture="ignoreRepeatClick">
           <span class="factory-main">
             <span class="factory-name" :title="row.廠名">{{ row.廠名 }}</span>
             <span class="factory-company">{{ row.公司 }}</span>
