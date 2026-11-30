@@ -15,10 +15,11 @@
     "transform-fund-data": "tsx tools/transform-fund-data.ts",
     "transform-company-data": "tsx tools/transform-company-data.ts",
     "transform-region-map-data": "tsx tools/transform-region-map-data.ts",
+    "transform-region-factory-data": "tsx tools/transform-region-factory-data.ts",
     "transform-coal-usage-data": "tsx tools/transform-coal-usage-data.ts",
     "transform-trend-data": "tsx tools/transform-trend-data.ts",
     "transform-top-company-region-data": "tsx tools/transform-top-company-region-data.ts",
-    "rebuild-data": "npm run transform-company-data && npm run transform-fund-data && npm run transform-coal-usage-data && npm run transform-trend-data && npm run transform-region-map-data && npm run transform-top-company-region-data && npm run transform-coal-map-data",
+    "rebuild-data": "npm run transform-company-data && npm run transform-fund-data && npm run transform-coal-usage-data && npm run transform-trend-data && npm run transform-region-map-data && npm run transform-region-factory-data && npm run transform-top-company-region-data && npm run transform-coal-map-data",
     "transform-coal-map-data": "tsx tools/transform-coal-map-data.ts"
   },
   "dependencies": {
