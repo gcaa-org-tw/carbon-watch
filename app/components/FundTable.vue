@@ -474,7 +474,7 @@ const fundHref = (key: string): string =>
 
 .coal-tag.coal-bad {
   color: var(--color-text-on-status);
-  background: var(--color-status-bad);
+  background: var(--color-status-bad-strong);
 }
 
 .coal-tag.coal-warn {

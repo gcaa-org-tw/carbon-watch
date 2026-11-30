@@ -32,6 +32,7 @@ const top10Companies = top10CompaniesData as CompanyData[]
       <CompanyTable
         :rows="top10Companies"
         show-rank
+        high-contrast
         :more-link="{ label: '查看更多企業 →', to: '/companies' }"
       />
     </section>

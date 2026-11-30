@@ -20,7 +20,7 @@ useHead({
     <CompanyListFilter v-model="filters" :result-count="filteredCompanies.length" />
 
     <div class="co-body">
-      <CompanyTable :rows="filteredCompanies" :is-pro="true" />
+      <CompanyTable :rows="filteredCompanies" :is-pro="true" high-contrast />
     </div>
   </div>
 </template>

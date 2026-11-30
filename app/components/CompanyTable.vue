@@ -12,15 +12,19 @@ interface Props {
   coalFirst?: boolean
   showHoldingShare?: boolean
   moreLink?: { label: string, to: string }
+  focusId?: string
+  highContrast?: boolean
 }
 
 withDefaults(defineProps<Props>(), {
   isPro: false,
+  highContrast: false,
   showLegend: true,
   showRank: false,
   coalFirst: false,
   showHoldingShare: false,
   moreLink: undefined,
+  focusId: '',
 })
 </script>
 
@@ -34,6 +38,8 @@ withDefaults(defineProps<Props>(), {
     :coal-first="coalFirst"
     :show-holding-share="showHoldingShare"
     :more-link="moreLink"
+    :focus-id="focusId"
+    :high-contrast="highContrast"
   />
 
   <!-- 專業版：同一套 .tbl 表格設計，純數據、無燈號（設計稿 .tbl-pro） -->
@@ -42,5 +48,6 @@ withDefaults(defineProps<Props>(), {
     :rows="rows"
     :coal-first="coalFirst"
     :show-holding-share="showHoldingShare"
+    :high-contrast="highContrast"
   />
 </template>
