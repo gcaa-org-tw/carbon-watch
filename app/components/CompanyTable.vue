@@ -12,6 +12,7 @@ interface Props {
   coalFirst?: boolean
   showHoldingShare?: boolean
   moreLink?: { label: string, to: string }
+  focusId?: string
   highContrast?: boolean
 }
 
@@ -23,6 +24,7 @@ withDefaults(defineProps<Props>(), {
   coalFirst: false,
   showHoldingShare: false,
   moreLink: undefined,
+  focusId: '',
 })
 </script>
 
@@ -36,6 +38,7 @@ withDefaults(defineProps<Props>(), {
     :coal-first="coalFirst"
     :show-holding-share="showHoldingShare"
     :more-link="moreLink"
+    :focus-id="focusId"
     :high-contrast="highContrast"
   />
 

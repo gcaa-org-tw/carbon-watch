@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
   coalFirst?: boolean
   showHoldingShare?: boolean
   moreLink?: { label: string, to: string }
+  focusId?: string
   highContrast?: boolean
 }>(), {
   showRank: false,
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
   coalFirst: false,
   showHoldingShare: false,
   moreLink: undefined,
+  focusId: '',
   highContrast: false,
 })
 
@@ -197,6 +199,23 @@ const tableRows = computed(() =>
   }))
 )
 
+const FOCUS_BOTTOM_GAP = 16
+
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+watch(() => props.focusId, (id) => {
+  const wrap = tableWrapRef.value
+  const row = id ? wrap?.querySelector<HTMLElement>('tbody tr[aria-current="true"]') : null
+  if (!wrap || !row) return
+  const headHeight = wrap.querySelector('thead')?.offsetHeight ?? 0
+  const rowTop = row.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop
+  const visibleHeight = wrap.clientHeight - headHeight
+  wrap.scrollTop = rowTop - headHeight - (visibleHeight - row.offsetHeight) / 2
+  const rowBottom = row.getBoundingClientRect().bottom + window.scrollY
+  const top = Math.max(0, rowBottom + FOCUS_BOTTOM_GAP - window.innerHeight)
+  if (Math.round(top) !== Math.round(window.scrollY)) window.scrollTo({ top })
+}, { flush: 'post' })
+
 const legendItems = [
   { dot: 'great', label: '超乎期待' },
   { dot: 'ok', label: '合乎標準' },
@@ -216,7 +235,7 @@ const legendItems = [
       <NuxtLink v-else to="/methodology" class="legend-link">了解分級標準 →</NuxtLink>
     </div>
 
-    <div class="table-wrap">
+    <div ref="tableWrapRef" class="table-wrap">
       <table class="tbl" :class="{ 'has-rank': showRank, 'tbl-hc': highContrast }">
         <thead>
           <tr>
@@ -298,7 +317,11 @@ const legendItems = [
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in tableRows" :key="row.公司">
+          <tr
+            v-for="row in tableRows"
+            :key="row.公司"
+            :aria-current="row.事業統編 === focusId ? 'true' : undefined"
+          >
             <td v-if="showRank" class="td-rank col-sticky col-sticky-1 col-rank">
               {{ row.rank }}
             </td>
@@ -534,6 +557,29 @@ const legendItems = [
 
 .tbl tbody td.r { text-align: right; }
 .tbl tbody td.c { text-align: center; }
+
+.tbl tbody tr[aria-current='true'] td {
+  box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
+
+.tbl tbody tr[aria-current='true'] td.gs {
+  border-left: none;
+  padding-left: 13px;
+  box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring), inset 1px 0 0 var(--color-bg-border);
+}
+
+.tbl tbody tr[aria-current='true'] .col-sticky-last::before {
+  top: 2px;
+  bottom: 2px;
+}
+
+.tbl tbody tr[aria-current='true'] td:first-child {
+  box-shadow: inset 2px 0 0 var(--color-green-spring), inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
+
+.tbl tbody tr[aria-current='true'] td:last-child {
+  box-shadow: inset -2px 0 0 var(--color-green-spring), inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
 
 /* ── 凍結左側欄位（手機橫向捲動時保持可見）───────────── */
 .col-sticky {
