@@ -20,6 +20,7 @@ const isPhone = ref(false)
 const blinkingRegion = ref<string | null>(null)
 const mapLoaded = ref(false)
 const hoveredRegion = ref<string | null>(null)
+const hoveredCard = ref<string | null>(null)
 const hoverPos = ref({ x: 0, y: 0 })
 
 const regionSlugMap: Record<string, string> = {
@@ -178,9 +179,15 @@ const handleMapClick = async (regionName: string) => {
 }
 
 const handleCardHover = (regionName: string | null) => {
+  hoveredCard.value = regionName
   if (!isPhone.value && !selectedRegion.value) {
     highlightedRegion.value = regionName
   }
+}
+
+const releasePin = () => {
+  selectedRegion.value = null
+  highlightedRegion.value = hoveredCard.value
 }
 
 const scrollCardIntoView = (regionName: string) => {
@@ -272,8 +279,8 @@ const heatItems = [
             variant="ghost"
             size="xs"
             aria-label="取消選取"
-            class="absolute right-2 top-1/2 -translate-y-1/2"
-            @click.stop="selectedRegion = null"
+            class="pin-close absolute right-2 top-1/2 -translate-y-1/2"
+            @click.stop="releasePin"
           />
         </div>
       </div>
@@ -450,6 +457,16 @@ const heatItems = [
 
 .pinned :deep(.region-item) {
   padding-right: 44px;
+}
+
+.pinned :deep(.pin-close) {
+  color: var(--color-text-secondary);
+}
+
+.pinned :deep(.pin-close:hover),
+.pinned :deep(.pin-close:focus-visible) {
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
 }
 
 .region-list::-webkit-scrollbar {
