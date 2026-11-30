@@ -197,23 +197,22 @@ const tableRows = computed(() =>
   }))
 )
 
+const FOCUS_BOTTOM_GAP = 16
+
 const tableWrapRef = ref<HTMLDivElement | null>(null)
 
-watch(() => props.focusId, async (id) => {
-  if (!id) return
-  await nextTick()
+watch(() => props.focusId, (id) => {
   const wrap = tableWrapRef.value
-  const row = wrap?.querySelector<HTMLElement>(`tr[data-ubn="${CSS.escape(id)}"]`)
+  const row = id ? wrap?.querySelector<HTMLElement>('tbody tr[aria-current="true"]') : null
   if (!wrap || !row) return
   const headHeight = wrap.querySelector('thead')?.offsetHeight ?? 0
   const rowTop = row.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop
   const visibleHeight = wrap.clientHeight - headHeight
   wrap.scrollTop = rowTop - headHeight - (visibleHeight - row.offsetHeight) / 2
-  const { top, bottom } = wrap.getBoundingClientRect()
-  if (top < Number.parseFloat(getComputedStyle(wrap).scrollMarginTop) || bottom > window.innerHeight) {
-    wrap.scrollIntoView({ block: 'end' })
-  }
-})
+  const rowBottom = row.getBoundingClientRect().bottom + window.scrollY
+  const top = Math.max(0, rowBottom + FOCUS_BOTTOM_GAP - window.innerHeight)
+  if (Math.round(top) !== Math.round(window.scrollY)) window.scrollTo({ top })
+}, { flush: 'post' })
 
 const legendItems = [
   { dot: 'great', label: '超乎期待' },
@@ -324,7 +323,6 @@ const legendItems = [
           <tr
             v-for="row in tableRows"
             :key="row.公司"
-            :data-ubn="row.事業統編"
             :aria-current="row.事業統編 === focusId ? 'true' : undefined"
           >
             <td v-if="showRank" class="td-rank col-sticky col-sticky-1 col-rank">
@@ -422,7 +420,6 @@ const legendItems = [
   border-radius: 12px;
   overflow: auto;
   max-height: calc(100vh - 190px);
-  scroll-margin: 72px 0 16px;
 }
 
 .table-wrap::-webkit-scrollbar {
