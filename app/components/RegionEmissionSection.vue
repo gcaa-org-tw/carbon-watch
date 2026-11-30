@@ -307,9 +307,10 @@ const factoryPoints = computed<FactoryPoint[]>(() => {
     point.factories.push(f)
     byCoordinate.set(key, point)
   }
+  const total = (p: FactoryPoint) => p.factories.reduce((sum, f) => sum + f.總排放量, 0)
   return [...byCoordinate.values()]
     .map(p => ({ ...p, factories: [...p.factories].sort((a, b) => b.總排放量 - a.總排放量) }))
-    .sort((a, b) => b.factories[0]!.總排放量 - a.factories[0]!.總排放量)
+    .sort((a, b) => total(a) - total(b))
 })
 
 const mapPoints = computed(() =>
@@ -327,6 +328,8 @@ const mapPoints = computed(() =>
 
 const activeTip = computed(() => openTip.value ?? previewTip.value)
 
+const focusRoute = (ubn: string) => ({ path: '/companies/', query: { focus: ubn } })
+
 const tipRows = computed(() => {
   const key = activeTip.value?.key
   const point = factoryPoints.value.find(p => p.key === key)
@@ -335,7 +338,7 @@ const tipRows = computed(() => {
     公司: f.公司,
     廠名: f.廠名,
     排放量: formatEmissions(f.總排放量),
-    to: { path: '/companies', query: { focus: f.事業統編 } },
+    to: focusRoute(f.事業統編),
   }))
 })
 
@@ -378,7 +381,7 @@ const handlePointActivate = async ({ key, input, anchor, pointer }: PointActivat
   }
   const [only] = point.factories
   if (input !== 'touch' && point.factories.length === 1 && only) {
-    await navigateTo({ path: '/companies', query: { focus: only.事業統編 } })
+    await navigateTo(focusRoute(only.事業統編))
     return
   }
   previewTip.value = null

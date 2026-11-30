@@ -379,7 +379,7 @@ const drawMarkers = () => {
     .attr('opacity', 1)
 }
 
-const POINT_HIT_R = 8
+const POINT_HIT_R = 6
 const POINT_FOCUS_R = 7
 
 const pointCenter = (el: Element): ScreenPoint => {
