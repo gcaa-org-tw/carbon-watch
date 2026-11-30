@@ -12,6 +12,7 @@ interface Props {
   coalFirst?: boolean
   showHoldingShare?: boolean
   moreLink?: { label: string, to: string }
+  focusId?: string
 }
 
 withDefaults(defineProps<Props>(), {
@@ -21,6 +22,7 @@ withDefaults(defineProps<Props>(), {
   coalFirst: false,
   showHoldingShare: false,
   moreLink: undefined,
+  focusId: '',
 })
 </script>
 
@@ -34,6 +36,7 @@ withDefaults(defineProps<Props>(), {
     :coal-first="coalFirst"
     :show-holding-share="showHoldingShare"
     :more-link="moreLink"
+    :focus-id="focusId"
   />
 
   <!-- 專業版：同一套 .tbl 表格設計，純數據、無燈號（設計稿 .tbl-pro） -->

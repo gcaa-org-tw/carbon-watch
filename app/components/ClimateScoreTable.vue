@@ -10,12 +10,14 @@ const props = withDefaults(defineProps<{
   coalFirst?: boolean
   showHoldingShare?: boolean
   moreLink?: { label: string, to: string }
+  focusId?: string
 }>(), {
   showRank: false,
   showLegend: true,
   coalFirst: false,
   showHoldingShare: false,
   moreLink: undefined,
+  focusId: '',
 })
 
 /* ── 雷達圖評級 → 燈號 ─────────────────────────────────── */
@@ -195,6 +197,24 @@ const tableRows = computed(() =>
   }))
 )
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+watch(() => props.focusId, async (id) => {
+  if (!id) return
+  await nextTick()
+  const wrap = tableWrapRef.value
+  const row = wrap?.querySelector<HTMLElement>(`tr[data-ubn="${CSS.escape(id)}"]`)
+  if (!wrap || !row) return
+  const headHeight = wrap.querySelector('thead')?.offsetHeight ?? 0
+  const rowTop = row.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop
+  const visibleHeight = wrap.clientHeight - headHeight
+  wrap.scrollTop = rowTop - headHeight - (visibleHeight - row.offsetHeight) / 2
+  const { top, bottom } = wrap.getBoundingClientRect()
+  if (top < Number.parseFloat(getComputedStyle(wrap).scrollMarginTop) || bottom > window.innerHeight) {
+    wrap.scrollIntoView({ block: 'end' })
+  }
+})
+
 const legendItems = [
   { dot: 'great', label: '超乎期待' },
   { dot: 'ok', label: '合乎標準' },
@@ -214,7 +234,7 @@ const legendItems = [
       <NuxtLink v-else to="/methodology" class="legend-link">了解分級標準 →</NuxtLink>
     </div>
 
-    <div class="table-wrap">
+    <div ref="tableWrapRef" class="table-wrap">
       <table class="tbl" :class="{ 'has-rank': showRank }">
         <thead>
           <tr>
@@ -301,7 +321,12 @@ const legendItems = [
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in tableRows" :key="row.公司">
+          <tr
+            v-for="row in tableRows"
+            :key="row.公司"
+            :data-ubn="row.事業統編"
+            :aria-current="row.事業統編 === focusId ? 'true' : undefined"
+          >
             <td v-if="showRank" class="td-rank col-sticky col-sticky-1 col-rank">
               {{ row.rank }}
             </td>
@@ -397,6 +422,7 @@ const legendItems = [
   border-radius: 12px;
   overflow: auto;
   max-height: calc(100vh - 190px);
+  scroll-margin: 72px 0 16px;
 }
 
 .table-wrap::-webkit-scrollbar {
@@ -501,6 +527,18 @@ const legendItems = [
 
 .tbl tbody td.r { text-align: right; }
 .tbl tbody td.c { text-align: center; }
+
+.tbl tbody tr[aria-current='true'] td {
+  box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
+
+.tbl tbody tr[aria-current='true'] td:first-child {
+  box-shadow: inset 2px 0 0 var(--color-green-spring), inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
+
+.tbl tbody tr[aria-current='true'] td:last-child {
+  box-shadow: inset -2px 0 0 var(--color-green-spring), inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
 
 /* ── 凍結左側欄位（手機橫向捲動時保持可見）───────────── */
 .col-sticky {

@@ -3,7 +3,11 @@ import companyListData from '~/assets/data/company-list.json'
 
 export const ALL_REGIONS = '全部縣市'
 
-export const useCompanyFilter = () => {
+interface CompanyFilterOptions {
+  withFocus?: boolean
+}
+
+export const useCompanyFilter = ({ withFocus = false }: CompanyFilterOptions = {}) => {
   const route = useRoute()
   const router = useRouter()
 
@@ -14,12 +18,25 @@ export const useCompanyFilter = () => {
     industry: (route.query.industry as string) || ''
   })
 
+  const isMounted = ref(false)
+  let keepFocus = false
+
+  const focusId = computed(() => {
+    const focus = route.query.focus
+    return withFocus && isMounted.value && typeof focus === 'string' ? focus : ''
+  })
+
   // Watch filters and sync to URL query
   watch(
     filters,
     (newFilters) => {
       const query: Record<string, string> = {}
       
+      if (keepFocus && focusId.value) {
+        query.focus = focusId.value
+      }
+      keepFocus = false
+
       if (newFilters.search) {
         query.search = newFilters.search
       }
@@ -69,8 +86,20 @@ export const useCompanyFilter = () => {
     return companies
   })
 
+  onMounted(() => {
+    isMounted.value = true
+    const id = focusId.value
+    if (!id) return
+    const isKnown = (companyListData as CompanyData[]).some(company => company['事業統編'] === id)
+    const isShown = filteredCompanies.value.some(company => company['事業統編'] === id)
+    if (!isKnown || isShown) return
+    keepFocus = true
+    filters.value = { search: '', region: '', industry: '' }
+  })
+
   return {
     filters,
-    filteredCompanies
+    filteredCompanies,
+    focusId
   }
 }
