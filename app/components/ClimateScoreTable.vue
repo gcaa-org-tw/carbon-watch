@@ -10,22 +10,26 @@ const props = withDefaults(defineProps<{
   coalFirst?: boolean
   showHoldingShare?: boolean
   moreLink?: { label: string, to: string }
+  focusId?: string
+  highContrast?: boolean
 }>(), {
   showRank: false,
   showLegend: true,
   coalFirst: false,
   showHoldingShare: false,
   moreLink: undefined,
+  focusId: '',
+  highContrast: false,
 })
 
 /* ── 雷達圖評級 → 燈號 ─────────────────────────────────── */
-// 承諾「絕對減量目標」＋ 行動 3 項 ＋ 透明度「範疇三減量規劃」
+// 承諾「絕對減量目標」＋ 行動 3 項 ＋ 透明度「再生能源使用率」「範疇三減量規劃」
 const RADAR_FIELDS = [
   '2030年溫室氣體絕對減量目標',
-  '2030年再生能源使用率目標',
-  '2030年能源效率進步目標',
-  '2024年再生能源使用率',
   '2022-2024年能源效率進步率',
+  '2030年能源效率進步目標',
+  '2030年再生能源使用率目標',
+  '2024年再生能源使用率',
   '範疇三及減量策略',
 ] as const
 
@@ -195,6 +199,23 @@ const tableRows = computed(() =>
   }))
 )
 
+const FOCUS_BOTTOM_GAP = 16
+
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+watch(() => props.focusId, (id) => {
+  const wrap = tableWrapRef.value
+  const row = id ? wrap?.querySelector<HTMLElement>('tbody tr[aria-current="true"]') : null
+  if (!wrap || !row) return
+  const headHeight = wrap.querySelector('thead')?.offsetHeight ?? 0
+  const rowTop = row.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop
+  const visibleHeight = wrap.clientHeight - headHeight
+  wrap.scrollTop = rowTop - headHeight - (visibleHeight - row.offsetHeight) / 2
+  const rowBottom = row.getBoundingClientRect().bottom + window.scrollY
+  const top = Math.max(0, rowBottom + FOCUS_BOTTOM_GAP - window.innerHeight)
+  if (Math.round(top) !== Math.round(window.scrollY)) window.scrollTo({ top })
+}, { flush: 'post' })
+
 const legendItems = [
   { dot: 'great', label: '超乎期待' },
   { dot: 'ok', label: '合乎標準' },
@@ -214,8 +235,8 @@ const legendItems = [
       <NuxtLink v-else to="/methodology" class="legend-link">了解分級標準 →</NuxtLink>
     </div>
 
-    <div class="table-wrap">
-      <table class="tbl" :class="{ 'has-rank': showRank }">
+    <div ref="tableWrapRef" class="table-wrap">
+      <table class="tbl" :class="{ 'has-rank': showRank, 'tbl-hc': highContrast }">
         <thead>
           <tr>
             <th v-if="showRank" rowspan="2" class="col-sticky col-sticky-1 col-rank">#</th>
@@ -225,7 +246,7 @@ const legendItems = [
               :class="[showRank ? 'col-sticky-2' : 'col-sticky-1', { active: sortKey === 'company' }]"
               @click="setSort('company')"
             >
-              企業名稱<span class="arrow">{{ arrow('company') }}</span>
+              公司簡稱<span class="arrow">{{ arrow('company') }}</span>
             </th>
             <th
               rowspan="2"
@@ -251,7 +272,7 @@ const legendItems = [
               :class="{ active: sortKey === 'coal' }"
               @click="setSort('coal')"
             >
-              2025 年燃煤<br>使用量（公噸）<span class="arrow">{{ arrow('coal') || '↓' }}</span>
+              2025年<br>燃煤使用量（公噸）<span class="arrow">{{ arrow('coal') || '↓' }}</span>
             </th>
             <th
               rowspan="2"
@@ -259,41 +280,36 @@ const legendItems = [
               :class="{ active: sortKey === 'emission' }"
               @click="setSort('emission')"
             >
-              2024 年溫室氣體<br>排放量<span class="arrow">{{ arrow('emission') || (coalFirst ? '' : '↓') }}</span>
+              2024年<br>溫室氣體排放量<span class="arrow">{{ arrow('emission') || (coalFirst ? '' : '↓') }}</span>
             </th>
-            <th
-              rowspan="2"
-              class="c sortable"
-              :class="{ active: sortKey === 'netZero' }"
-              @click="setSort('netZero')"
-            >
-              淨零<br>目標年<span class="arrow">{{ arrow('netZero') }}</span>
-            </th>
-            <th class="th-group" colspan="2">承諾</th>
-            <th class="th-group" colspan="3">行動</th>
-            <th class="th-group" colspan="3">透明度</th>
+            <th class="th-group gs" colspan="4">承諾</th>
+            <th class="th-group gs" colspan="3">行動</th>
+            <th class="th-group gs" colspan="2">透明度</th>
           </tr>
           <tr>
+            <th class="c sortable gs" :class="{ active: sortKey === 'netZero' }" @click="setSort('netZero')">
+              淨零<br>目標年<span class="arrow">{{ arrow('netZero') }}</span>
+            </th>
             <th class="c sortable" :class="{ active: sortKey === 'target2030' }" @click="setSort('target2030')">
-              2030 年<br>減量目標<span class="arrow">{{ arrow('target2030') }}</span>
+              2030年<br>減量目標<span class="arrow">{{ arrow('target2030') }}</span>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'sbti' }" @click="setSort('sbti')">
               SBTi<br>承諾<span class="arrow">{{ arrow('sbti') }}</span>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd0' }" @click="setSort('d0')">
-              2030 年絕對<br>減量目標<span class="arrow">{{ arrow('d0') }}</span>
+              2030年<br>絕對減量目標<span class="arrow">{{ arrow('d0') }}</span>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd1' }" @click="setSort('d1')">
-              2030 年再生能源<br>使用率目標<span class="arrow">{{ arrow('d1') }}</span>
+            <th class="c sortable gs" :class="{ active: sortKey === 'd4' }" @click="setSort('d4')">
+              近三年（2022–2024）<br>能源密集度變化<span class="arrow">{{ arrow('d4') }}</span>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd2' }" @click="setSort('d2')">
-              2030 年能源效率<br>進步目標<span class="arrow">{{ arrow('d2') }}</span>
+              2030年<br>能源效率進步目標<span class="arrow">{{ arrow('d2') }}</span>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd3' }" @click="setSort('d3')">
-              2024 年<br>再生能源使用率<span class="arrow">{{ arrow('d3') }}</span>
+            <th class="c sortable" :class="{ active: sortKey === 'd1' }" @click="setSort('d1')">
+              2030年<br>再生能源使用率目標<span class="arrow">{{ arrow('d1') }}</span>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd4' }" @click="setSort('d4')">
-              近三年（2022–2024）<br>能源密集度變化<span class="arrow">{{ arrow('d4') }}</span>
+            <th class="c sortable gs" :class="{ active: sortKey === 'd3' }" @click="setSort('d3')">
+              2024年<br>再生能源使用率<span class="arrow">{{ arrow('d3') }}</span>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd5' }" @click="setSort('d5')">
               範疇三<br>減量規劃<span class="arrow">{{ arrow('d5') }}</span>
@@ -301,7 +317,11 @@ const legendItems = [
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in tableRows" :key="row.公司">
+          <tr
+            v-for="row in tableRows"
+            :key="row.公司"
+            :aria-current="row.事業統編 === focusId ? 'true' : undefined"
+          >
             <td v-if="showRank" class="td-rank col-sticky col-sticky-1 col-rank">
               {{ row.rank }}
             </td>
@@ -318,10 +338,10 @@ const legendItems = [
             <td class="r td-num">
               {{ row.排放量 }}<span v-if="row.排放年度" class="td-year-note">（{{ row.排放年度 }} 年）</span>
             </td>
-            <td class="c td-muted">{{ row.淨零目標年 }}</td>
+            <td class="c td-muted gs">{{ row.淨零目標年 }}</td>
             <td class="c td-muted">{{ row.減量目標 }}</td>
             <td class="c td-muted td-sbti">{{ row.SBTi }}</td>
-            <td v-for="(dot, di) in row.dots" :key="di" class="c">
+            <td v-for="(dot, di) in row.dots" :key="di" class="c" :class="{ gs: di === 1 || di === 4 }">
               <span v-if="dot" class="dot" :class="`dot-${dot}`" />
               <span v-else class="dot-empty">—</span>
             </td>
@@ -400,17 +420,34 @@ const legendItems = [
 }
 
 .table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 14px;
+  height: 14px;
 }
 
 .table-wrap::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
 }
 
 .table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.table-wrap::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .table-wrap {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
 }
 
 .tbl {
@@ -474,10 +511,20 @@ const legendItems = [
 
 .th-group {
   background: var(--color-bg-overlay) !important;
-  color: var(--color-green-spring) !important;
-  font-size: 9px !important;
+  color: var(--color-green-50) !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-align: center !important;
-  border-bottom: 2px solid var(--color-green-forest) !important;
+  border-bottom: 2px solid var(--color-green-400) !important;
+  height: 38px;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.tbl th.gs,
+.tbl td.gs {
+  border-left: 1px solid var(--color-bg-border);
 }
 
 .tbl tbody tr {
@@ -495,12 +542,44 @@ const legendItems = [
   border-bottom: none;
 }
 
-.tbl tbody tr:hover {
-  background: var(--color-bg-elevated);
+.tbl tbody tr:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
+}
+
+.tbl tbody tr:hover .td-muted,
+.tbl tbody tr:hover .td-rank {
+  color: var(--color-text-primary);
 }
 
 .tbl tbody td.r { text-align: right; }
 .tbl tbody td.c { text-align: center; }
+
+.tbl tbody tr[aria-current='true'] td {
+  box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
+
+.tbl tbody tr[aria-current='true'] td.gs {
+  border-left: none;
+  padding-left: 13px;
+  box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring), inset 1px 0 0 var(--color-bg-border);
+}
+
+.tbl tbody tr[aria-current='true'] .col-sticky-last::before {
+  top: 2px;
+  bottom: 2px;
+}
+
+.tbl tbody tr[aria-current='true'] td:first-child {
+  box-shadow: inset 2px 0 0 var(--color-green-spring), inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
+
+.tbl tbody tr[aria-current='true'] td:last-child {
+  box-shadow: inset -2px 0 0 var(--color-green-spring), inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring);
+}
 
 /* ── 凍結左側欄位（手機橫向捲動時保持可見）───────────── */
 .col-sticky {
@@ -527,7 +606,7 @@ const legendItems = [
 }
 
 .tbl tbody tr:hover .col-sticky {
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-hover);
 }
 
 .col-sticky-last::before {
@@ -603,5 +682,30 @@ const legendItems = [
   text-align: center;
   font-size: 14px;
   color: var(--color-text-muted);
+}
+
+.tbl-hc thead th:not(.th-group) {
+  background: var(--color-bg-border);
+}
+
+.tbl-hc thead th:not(.th-group):not(.active) {
+  color: var(--color-text-primary);
+}
+
+.tbl-hc tbody td,
+.tbl-hc .td-rank,
+.tbl-hc .td-num,
+.tbl-hc .td-muted,
+.tbl-hc .td-sbti,
+.tbl-hc .badge {
+  color: var(--color-text-primary);
+}
+
+.tbl-hc .td-company {
+  color: var(--color-link);
+}
+
+.tbl-hc .td-company:hover {
+  color: var(--color-link-hover);
 }
 </style>

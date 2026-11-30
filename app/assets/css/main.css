@@ -20,6 +20,7 @@ body {
   --color-bg-elevated:#172019; /* bg2 — hover / secondary surface */
   --color-bg-border:  #1F2D22; /* bgB — dividers, borders */
   --color-bg-overlay: #253528; /* bgS — badge backgrounds, deepest surface */
+  --color-bg-hover:   #2A4632;
 
   /* Aliases used by existing components */
   --color-surface-mint: #0F1511;
@@ -59,16 +60,17 @@ body {
   --color-link-hover: #7FCF98; /* lkH */
 
   /* ── Status / Climate Performance ─────────────────────── */
-  --color-status-great: #3A9A5C; /* st-great — 超乎期待 */
-  --color-status-ok:    #7FB96F; /* st-ok    — 合乎標準 */
-  --color-status-warn:  #D4943A; /* st-warn  — 有待加強 */
-  --color-status-bad:   #C0504A; /* st-bad   — 遠低於期望 */
+  --color-status-great: #2F7BEA; /* st-great — 超乎期待 */
+  --color-status-ok:    #3DDBC2; /* st-ok    — 合乎標準 */
+  --color-status-warn:  #FFC83D; /* st-warn  — 有待加強 */
+  --color-status-bad:   #F24E4E; /* st-bad   — 遠低於期望 */
   --color-status-warn-strong: #946829; /* st-warn-strong — warn as a filled background */
+  --color-status-bad-strong:  #C0504A;
 
   /* Aliases used by existing components */
-  --color-accent-blue:   #7FB96F; /* → status-ok */
-  --color-accent-yellow: #D4943A; /* → status-warn */
-  --color-accent-red:    #C0504A; /* → status-bad */
+  --color-accent-blue:   #3DDBC2; /* → status-ok */
+  --color-accent-yellow: #FFC83D; /* → status-warn */
+  --color-accent-red:    #F24E4E; /* → status-bad */
 
   /* ── Carbon Heat Map (縣市碳排熱度，雨量圖色階) ──────── */
   --color-heat-6: #9B4DCA; /* ≥ 20%       紫 */
@@ -98,6 +100,7 @@ body {
   --color-bg-elevated: var(--color-bg-elevated);
   --color-bg-border:   var(--color-bg-border);
   --color-bg-overlay:  var(--color-bg-overlay);
+  --color-bg-hover:    var(--color-bg-hover);
 
   /* Legacy surface aliases */
   --color-surface-mint: var(--color-surface-mint);
@@ -142,6 +145,7 @@ body {
   --color-status-warn:  var(--color-status-warn);
   --color-status-bad:   var(--color-status-bad);
   --color-status-warn-strong: var(--color-status-warn-strong);
+  --color-status-bad-strong:  var(--color-status-bad-strong);
 
   /* Legacy accent aliases */
   --color-accent-blue:   var(--color-accent-blue);
