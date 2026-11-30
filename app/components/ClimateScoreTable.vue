@@ -10,12 +10,14 @@ const props = withDefaults(defineProps<{
   coalFirst?: boolean
   showHoldingShare?: boolean
   moreLink?: { label: string, to: string }
+  highContrast?: boolean
 }>(), {
   showRank: false,
   showLegend: true,
   coalFirst: false,
   showHoldingShare: false,
   moreLink: undefined,
+  highContrast: false,
 })
 
 /* ── 雷達圖評級 → 燈號 ─────────────────────────────────── */
@@ -215,7 +217,7 @@ const legendItems = [
     </div>
 
     <div class="table-wrap">
-      <table class="tbl" :class="{ 'has-rank': showRank }">
+      <table class="tbl" :class="{ 'has-rank': showRank, 'tbl-hc': highContrast }">
         <thead>
           <tr>
             <th v-if="showRank" rowspan="2" class="col-sticky col-sticky-1 col-rank">#</th>
@@ -269,18 +271,18 @@ const legendItems = [
             >
               淨零<br>目標年<span class="arrow">{{ arrow('netZero') }}</span>
             </th>
-            <th class="th-group" colspan="2">承諾</th>
-            <th class="th-group" colspan="3">行動</th>
-            <th class="th-group" colspan="3">透明度</th>
+            <th class="th-group gs" colspan="2">承諾</th>
+            <th class="th-group gs" colspan="3">行動</th>
+            <th class="th-group gs" colspan="3">透明度</th>
           </tr>
           <tr>
-            <th class="c sortable" :class="{ active: sortKey === 'target2030' }" @click="setSort('target2030')">
+            <th class="c sortable gs" :class="{ active: sortKey === 'target2030' }" @click="setSort('target2030')">
               2030 年<br>減量目標<span class="arrow">{{ arrow('target2030') }}</span>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'sbti' }" @click="setSort('sbti')">
               SBTi<br>承諾<span class="arrow">{{ arrow('sbti') }}</span>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd0' }" @click="setSort('d0')">
+            <th class="c sortable gs" :class="{ active: sortKey === 'd0' }" @click="setSort('d0')">
               2030 年絕對<br>減量目標<span class="arrow">{{ arrow('d0') }}</span>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd1' }" @click="setSort('d1')">
@@ -289,7 +291,7 @@ const legendItems = [
             <th class="c sortable" :class="{ active: sortKey === 'd2' }" @click="setSort('d2')">
               2030 年能源效率<br>進步目標<span class="arrow">{{ arrow('d2') }}</span>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd3' }" @click="setSort('d3')">
+            <th class="c sortable gs" :class="{ active: sortKey === 'd3' }" @click="setSort('d3')">
               2024 年<br>再生能源使用率<span class="arrow">{{ arrow('d3') }}</span>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd4' }" @click="setSort('d4')">
@@ -319,9 +321,9 @@ const legendItems = [
               {{ row.排放量 }}<span v-if="row.排放年度" class="td-year-note">（{{ row.排放年度 }} 年）</span>
             </td>
             <td class="c td-muted">{{ row.淨零目標年 }}</td>
-            <td class="c td-muted">{{ row.減量目標 }}</td>
+            <td class="c td-muted gs">{{ row.減量目標 }}</td>
             <td class="c td-muted td-sbti">{{ row.SBTi }}</td>
-            <td v-for="(dot, di) in row.dots" :key="di" class="c">
+            <td v-for="(dot, di) in row.dots" :key="di" class="c" :class="{ gs: di === 0 || di === 3 }">
               <span v-if="dot" class="dot" :class="`dot-${dot}`" />
               <span v-else class="dot-empty">—</span>
             </td>
@@ -400,17 +402,34 @@ const legendItems = [
 }
 
 .table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 14px;
+  height: 14px;
 }
 
 .table-wrap::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
 }
 
 .table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.table-wrap::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .table-wrap {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
 }
 
 .tbl {
@@ -474,10 +493,20 @@ const legendItems = [
 
 .th-group {
   background: var(--color-bg-overlay) !important;
-  color: var(--color-green-spring) !important;
-  font-size: 9px !important;
+  color: var(--color-green-50) !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-align: center !important;
-  border-bottom: 2px solid var(--color-green-forest) !important;
+  border-bottom: 2px solid var(--color-green-400) !important;
+  height: 38px;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.tbl th.gs,
+.tbl td.gs {
+  border-left: 1px solid var(--color-bg-border);
 }
 
 .tbl tbody tr {
@@ -495,8 +524,17 @@ const legendItems = [
   border-bottom: none;
 }
 
-.tbl tbody tr:hover {
-  background: var(--color-bg-elevated);
+.tbl tbody tr:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
+}
+
+.tbl tbody tr:hover .td-muted,
+.tbl tbody tr:hover .td-rank {
+  color: var(--color-text-primary);
 }
 
 .tbl tbody td.r { text-align: right; }
@@ -527,7 +565,7 @@ const legendItems = [
 }
 
 .tbl tbody tr:hover .col-sticky {
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-hover);
 }
 
 .col-sticky-last::before {
@@ -603,5 +641,30 @@ const legendItems = [
   text-align: center;
   font-size: 14px;
   color: var(--color-text-muted);
+}
+
+.tbl-hc thead th:not(.th-group) {
+  background: var(--color-bg-border);
+}
+
+.tbl-hc thead th:not(.th-group):not(.active) {
+  color: var(--color-text-primary);
+}
+
+.tbl-hc tbody td,
+.tbl-hc .td-rank,
+.tbl-hc .td-num,
+.tbl-hc .td-muted,
+.tbl-hc .td-sbti,
+.tbl-hc .badge {
+  color: var(--color-text-primary);
+}
+
+.tbl-hc .td-company {
+  color: var(--color-link);
+}
+
+.tbl-hc .td-company:hover {
+  color: var(--color-link-hover);
 }
 </style>

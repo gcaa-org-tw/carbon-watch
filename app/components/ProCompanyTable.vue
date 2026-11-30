@@ -6,9 +6,11 @@ const props = withDefaults(defineProps<{
   // 基金頁：把燃煤使用量欄移到排放量前，並預設以燃煤用量遞減排序
   coalFirst?: boolean
   showHoldingShare?: boolean
+  highContrast?: boolean
 }>(), {
   coalFirst: false,
   showHoldingShare: false,
+  highContrast: false,
 })
 
 /* ── 欄位定義 ─────────────────────────────────────────── */
@@ -270,7 +272,7 @@ const tableRows = computed(() =>
 <template>
   <div class="score-table">
     <div class="table-wrap">
-      <table class="tbl tbl-pro">
+      <table class="tbl tbl-pro" :class="{ 'tbl-hc': highContrast }">
         <thead>
           <tr>
             <th
@@ -348,17 +350,34 @@ const tableRows = computed(() =>
 }
 
 .table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 14px;
+  height: 14px;
 }
 
 .table-wrap::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
 }
 
 .table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.table-wrap::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .table-wrap {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
 }
 
 .tbl {
@@ -434,8 +453,16 @@ const tableRows = computed(() =>
   border-bottom: none;
 }
 
-.tbl tbody tr:hover {
-  background: var(--color-bg-elevated);
+.tbl tbody tr:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
+}
+
+.tbl tbody tr:hover .td-muted {
+  color: var(--color-text-primary);
 }
 
 .tbl tbody td.r { text-align: right; }
@@ -456,7 +483,7 @@ const tableRows = computed(() =>
 }
 
 .tbl tbody tr:hover .col-sticky {
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-hover);
 }
 
 .col-sticky::before {
@@ -528,5 +555,30 @@ const tableRows = computed(() =>
   text-align: center;
   font-size: 14px;
   color: var(--color-text-muted);
+}
+
+.tbl-hc thead th:not(.th-group) {
+  background: var(--color-bg-border);
+}
+
+.tbl-hc thead th:not(.th-group):not(.active) {
+  color: var(--color-text-primary);
+}
+
+.tbl-hc tbody td,
+.tbl-hc .td-rank,
+.tbl-hc .td-num:not(.td-tone-good, .td-tone-bad),
+.tbl-hc .td-muted,
+.tbl-hc .td-sbti,
+.tbl-hc .badge {
+  color: var(--color-text-primary);
+}
+
+.tbl-hc .td-company {
+  color: var(--color-link);
+}
+
+.tbl-hc .td-company:hover {
+  color: var(--color-link-hover);
 }
 </style>
