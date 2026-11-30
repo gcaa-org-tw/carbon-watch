@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch, resolveComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import regionEmissionList from '~/assets/data/region-emission-list.json'
+import regionFactoryList from '~/assets/data/region-factory-list.json'
 
 interface RegionEmission {
   縣市: string
@@ -10,7 +11,42 @@ interface RegionEmission {
   企業數: number
 }
 
+interface RegionFactory {
+  管制編號: string
+  廠名: string
+  事業統編: string
+  公司: string
+  縣市: string
+  總排放量: number
+  經度?: number
+  緯度?: number
+}
+
+interface ScreenPoint {
+  x: number
+  y: number
+}
+
+interface FactoryPoint {
+  key: string
+  經度: number
+  緯度: number
+  factories: RegionFactory[]
+}
+
+interface PointTip extends ScreenPoint {
+  key: string
+}
+
+interface PointActivation {
+  key: string
+  input: 'mouse' | 'touch' | 'keyboard'
+  anchor: ScreenPoint
+  pointer: ScreenPoint | null
+}
+
 const regions = regionEmissionList as RegionEmission[]
+const NuxtLink = resolveComponent('NuxtLink')
 
 const activeCardIndex = ref(0)
 const highlightedRegion = ref<string | null>(null)
@@ -27,6 +63,16 @@ const phoneFactoryListRef = ref<ComponentPublicInstance | null>(null)
 const openingClick = ref<{ x: number, y: number } | null>(null)
 
 const REVEAL_ROWS = 3
+const GUARD_RADIUS = 4
+const POINT_TIP_WIDTH = 360
+const POINT_TIP_HEAD = 34
+const POINT_TIP_ROW = 46
+const pointYearLabel = `${DATA_YEAR} 年工廠排放量`
+
+const previewTip = ref<PointTip | null>(null)
+const openTip = ref<PointTip | null>(null)
+const pointTipRef = ref<HTMLElement | null>(null)
+const mapGuard = ref<ScreenPoint | null>(null)
 
 const regionSlugMap: Record<string, string> = {
   '台北市': 'taipei',
@@ -182,7 +228,8 @@ const revealFactoryListStart = (card: HTMLElement, container: HTMLElement) => {
   if (overflow > 0) container.scrollBy({ top: overflow, behavior: 'smooth' })
 }
 
-const handleMapClick = async (regionName: string) => {
+const handleMapClick = async (regionName: string, pointer: ScreenPoint | null = null) => {
+  mapGuard.value = pointer
   if (isPhone.value) {
     await selectRegionOnMobile(regionName)
     return
@@ -248,6 +295,137 @@ const hoverShare = computed(() => {
   const p = regionDataMap[hoveredRegion.value]?.總排放量佔比 ?? 0
   if (p <= 0) return '無製造業排碳大戶'
   return `佔全台製造業排放 ${p < 0.1 ? '<0.1' : p.toFixed(1)}%`
+})
+
+const factoryPoints = computed<FactoryPoint[]>(() => {
+  if (!selectedRegion.value) return []
+  const byCoordinate = new Map<string, FactoryPoint>()
+  for (const f of regionFactoryList as RegionFactory[]) {
+    if (f.縣市 !== selectedRegion.value || f.經度 === undefined || f.緯度 === undefined) continue
+    const key = `${f.經度},${f.緯度}`
+    const point = byCoordinate.get(key) ?? { key, 經度: f.經度, 緯度: f.緯度, factories: [] }
+    point.factories.push(f)
+    byCoordinate.set(key, point)
+  }
+  return [...byCoordinate.values()]
+    .map(p => ({ ...p, factories: [...p.factories].sort((a, b) => b.總排放量 - a.總排放量) }))
+    .sort((a, b) => b.factories[0]!.總排放量 - a.factories[0]!.總排放量)
+})
+
+const mapPoints = computed(() =>
+  factoryPoints.value.map((p) => {
+    const names = p.factories.map(f => `${f.公司} ${f.廠名}`).join('、')
+    return {
+      key: p.key,
+      經度: p.經度,
+      緯度: p.緯度,
+      count: p.factories.length,
+      label: p.factories.length > 1 ? `${p.factories.length} 座工廠：${names}` : names,
+    }
+  })
+)
+
+const activeTip = computed(() => openTip.value ?? previewTip.value)
+
+const tipRows = computed(() => {
+  const key = activeTip.value?.key
+  const point = factoryPoints.value.find(p => p.key === key)
+  return (point?.factories ?? []).map(f => ({
+    key: f.管制編號,
+    公司: f.公司,
+    廠名: f.廠名,
+    排放量: formatEmissions(f.總排放量),
+    to: { path: '/companies', query: { focus: f.事業統編 } },
+  }))
+})
+
+const tipFlipHeight = computed(() => POINT_TIP_HEAD + tipRows.value.length * POINT_TIP_ROW)
+
+const atMapGuard = (pointer: ScreenPoint) =>
+  mapGuard.value !== null
+  && Math.abs(pointer.x - mapGuard.value.x) <= GUARD_RADIUS
+  && Math.abs(pointer.y - mapGuard.value.y) <= GUARD_RADIUS
+
+const releaseMapGuard = (event: MouseEvent) => {
+  if (mapGuard.value && !atMapGuard({ x: event.clientX, y: event.clientY })) mapGuard.value = null
+}
+
+const handlePointHover = (key: string, anchor: ScreenPoint) => {
+  previewTip.value = { key, ...anchor }
+}
+
+const handlePointLeave = (key: string) => {
+  if (previewTip.value?.key === key) previewTip.value = null
+}
+
+const focusPoint = (key: string) => {
+  const el = document.querySelector(`.factory-point[data-point-key="${CSS.escape(key)}"]`)
+  if (el instanceof SVGElement) el.focus()
+}
+
+const closeOpenTip = (refocus = false) => {
+  const key = openTip.value?.key
+  openTip.value = null
+  if (refocus && key) focusPoint(key)
+}
+
+const handlePointActivate = async ({ key, input, anchor, pointer }: PointActivation) => {
+  const point = factoryPoints.value.find(p => p.key === key)
+  if (!point) return
+  if (pointer && atMapGuard(pointer)) {
+    if (selectedRegion.value) handleMapClick(selectedRegion.value, pointer)
+    return
+  }
+  const [only] = point.factories
+  if (input !== 'touch' && point.factories.length === 1 && only) {
+    await navigateTo({ path: '/companies', query: { focus: only.事業統編 } })
+    return
+  }
+  previewTip.value = null
+  openTip.value = { key, ...anchor }
+  if (input !== 'keyboard') return
+  await nextTick()
+  pointTipRef.value?.querySelector('a')?.focus()
+}
+
+const handleTipKeydown = (event: KeyboardEvent) => {
+  if (event.key !== 'Tab' || !openTip.value || !pointTipRef.value) return
+  const links = pointTipRef.value.querySelectorAll('a')
+  const edge = event.shiftKey ? links[0] : links[links.length - 1]
+  if (document.activeElement !== edge) return
+  event.preventDefault()
+  closeOpenTip(true)
+}
+
+const handleDocumentPointerDown = (event: PointerEvent) => {
+  if (!openTip.value || !(event.target instanceof Element)) return
+  if (pointTipRef.value?.contains(event.target) || event.target.closest('.factory-point')) return
+  closeOpenTip()
+}
+
+const handleDocumentKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && openTip.value) closeOpenTip(true)
+}
+
+const clearPointTips = () => {
+  previewTip.value = null
+  openTip.value = null
+}
+
+watch(selectedRegion, clearPointTips)
+
+onMounted(() => {
+  document.addEventListener('pointerdown', handleDocumentPointerDown, true)
+  document.addEventListener('keydown', handleDocumentKeydown)
+  window.addEventListener('scroll', clearPointTips, { passive: true })
+  window.addEventListener('resize', clearPointTips)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
+  document.removeEventListener('keydown', handleDocumentKeydown)
+  window.removeEventListener('scroll', clearPointTips)
+  window.removeEventListener('resize', clearPointTips)
 })
 
 const handleMapLoaded = () => {
@@ -320,7 +498,7 @@ const heatItems = [
           />
         </div>
       </div>
-      <div class="map-container">
+      <div class="map-container" @mousemove="releaseMapGuard">
         <div v-if="selectedRegion" class="region-actions">
           <div class="rname">{{ selectedRegion }}</div>
           <NuxtLink :to="companiesUrl" class="btn-act">
@@ -341,10 +519,14 @@ const heatItems = [
           :focused-region="selectedRegion"
           :allow-zoom="false"
           :valid-regions="validRegionNames"
+          :points="mapPoints"
           @region-click="handleMapClick"
           @region-hover="handleMapHover"
           @region-leave="handleMapLeave"
           @map-loaded="handleMapLoaded"
+          @point-hover="handlePointHover"
+          @point-leave="handlePointLeave"
+          @point-activate="handlePointActivate"
         />
       </div>
     </div>
@@ -371,8 +553,10 @@ const heatItems = [
           :focused-region="focusedRegion"
           :allow-zoom="true"
           :valid-regions="validRegionNames"
+          :points="mapPoints"
           @region-click="handleMapClick"
           @map-loaded="handleMapLoaded"
+          @point-activate="handlePointActivate"
         />
       </div>
       <div
@@ -428,6 +612,40 @@ const heatItems = [
     >
       <div class="font-semibold text-green-mint text-sm whitespace-nowrap">{{ hoveredRegion }}</div>
       <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">{{ hoverShare }}</div>
+    </MapTooltip>
+
+    <MapTooltip
+      v-if="activeTip && tipRows.length"
+      :x="activeTip.x"
+      :y="activeTip.y"
+      :max-width="POINT_TIP_WIDTH"
+      :flip-height="tipFlipHeight"
+      :interactive="openTip !== null"
+      class="bg-surface-warm text-earth-brown"
+      @keydown="handleTipKeydown"
+    >
+      <div ref="pointTipRef" :role="openTip ? 'dialog' : undefined" :aria-label="openTip ? pointYearLabel : undefined">
+        <div class="flex justify-between gap-3 px-3 py-2 bg-surface-mint border-b border-earth-brown/20 rounded-t-lg text-xs whitespace-nowrap">
+          <span>{{ pointYearLabel }}</span>
+          <span v-if="tipRows.length > 1">{{ tipRows.length }} 座</span>
+        </div>
+        <ul>
+          <li v-for="row in tipRows" :key="row.key" class="border-t border-earth-brown/15 first:border-t-0">
+            <component
+              :is="openTip ? NuxtLink : 'div'"
+              v-bind="openTip ? { to: row.to } : {}"
+              class="point-tip-row flex items-center gap-3 px-3 py-1.5"
+            >
+              <span class="flex flex-col flex-1 min-w-0">
+                <span class="font-semibold text-green-mint text-sm">{{ row.公司 }}</span>
+                <span class="text-xs">{{ row.廠名 }}</span>
+              </span>
+              <span class="text-xs tabular-nums font-medium whitespace-nowrap">{{ row.排放量 }}</span>
+              <UIcon v-if="openTip" name="i-heroicons-chevron-right-20-solid" class="shrink-0" aria-hidden="true" />
+            </component>
+          </li>
+        </ul>
+      </div>
     </MapTooltip>
   </section>
 </template>
@@ -581,6 +799,20 @@ const heatItems = [
 .ext {
   width: 0.85em;
   height: 0.85em;
+}
+
+a.point-tip-row {
+  text-decoration: none;
+}
+
+a.point-tip-row:hover,
+a.point-tip-row:focus-visible {
+  background: var(--color-bg-overlay);
+}
+
+a.point-tip-row:focus-visible {
+  outline: 2px solid var(--color-green-spring);
+  outline-offset: -2px;
 }
 
 @media (max-width: 900px) {

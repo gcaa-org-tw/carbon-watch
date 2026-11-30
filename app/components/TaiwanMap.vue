@@ -10,6 +10,26 @@ interface MapMarker {
   緯度: number
 }
 
+interface MapPoint {
+  key: string
+  經度: number
+  緯度: number
+  label: string
+  count: number
+}
+
+interface ScreenPoint {
+  x: number
+  y: number
+}
+
+interface PointActivation {
+  key: string
+  input: 'mouse' | 'touch' | 'keyboard'
+  anchor: ScreenPoint
+  pointer: ScreenPoint | null
+}
+
 interface Props {
   highlightedRegion?: string | null
   highlightedRegions?: string[]
@@ -20,6 +40,7 @@ interface Props {
   hoverHighlight?: boolean
   /** 廠區點位（wgs84），畫在縣市之上、不攔截滑鼠事件 */
   markers?: MapMarker[]
+  points?: MapPoint[]
 }
 
 interface RegionProperties {
@@ -35,13 +56,17 @@ const props = withDefaults(defineProps<Props>(), {
   validRegions: () => [],
   hoverHighlight: true,
   markers: () => [],
+  points: () => [],
 })
 
 const emit = defineEmits<{
-  regionClick: [regionName: string]
+  regionClick: [regionName: string, pointer: ScreenPoint | null]
   regionHover: [regionName: string, clientX: number, clientY: number]
   regionLeave: [regionName: string]
   mapLoaded: []
+  pointHover: [key: string, anchor: ScreenPoint]
+  pointLeave: [key: string]
+  pointActivate: [activation: PointActivation]
 }>()
 
 const svgRef = ref<SVGSVGElement | null>(null)
@@ -51,6 +76,9 @@ let svg: d3.Selection<SVGSVGElement, unknown, null, undefined> | null = null
 let g: d3.Selection<SVGGElement, unknown, null, undefined> | null = null
 let zoom: d3.ZoomBehavior<SVGSVGElement, unknown> | null = null
 let markersG: d3.Selection<SVGGElement, unknown, null, undefined> | null = null
+let pointsG: d3.Selection<SVGGElement, unknown, null, undefined> | null = null
+let zoomScale = 1
+let pointTapOrigin: { x: number, y: number } | null = null
 let mapProjection: d3.GeoProjection | null = null
 let offshoreBounds = new Map<string, [[number, number], [number, number]]>()
 // Timestamp until which synthetic clicks are ignored (set right after a
@@ -74,6 +102,7 @@ const initMap = async () => {
   const height = container.clientHeight
   drawnSize = { width, height }
   const run = ++drawRun
+  zoomScale = 1
 
   // Create SVG
   svg = d3.select(svgRef.value)
@@ -135,7 +164,7 @@ const initMap = async () => {
       const regionName = d.properties?.name
       const isValid = props.validRegions.length === 0 || props.validRegions.includes(regionName)
       if (regionName && isValid) {
-        emit('regionClick', regionName)
+        emit('regionClick', regionName, { x: _event.clientX, y: _event.clientY })
       }
     })
     .on('touchstart', function(event: any) {
@@ -153,7 +182,7 @@ const initMap = async () => {
       const isValid = props.validRegions.length === 0 || props.validRegions.includes(regionName)
       if (regionName && isValid) {
         suppressClickUntil = Date.now() + 700
-        emit('regionClick', regionName)
+        emit('regionClick', regionName, null)
       }
     })
     .on('mouseenter', function(this: SVGPathElement, event: MouseEvent, d: any) {
@@ -192,6 +221,8 @@ const initMap = async () => {
   // Factory dot layer sits above counties; never intercepts county hover
   markersG = g.append('g').attr('pointer-events', 'none')
   drawMarkers()
+  pointsG = g.append('g')
+  drawPoints()
   // 初次載入與 resize 重畫時，props 沒有變化事件、watcher 不會跑，
   // 這裡不套用一次的話 highlight 要等下一次 props 變化（輪播切換）才出現
   updateHighlight()
@@ -200,6 +231,8 @@ const initMap = async () => {
     .scaleExtent([1, 8])
     .on('zoom', (event) => {
       g?.attr('transform', event.transform)
+      zoomScale = event.transform.k
+      sizePoints()
     })
 
   if (props.allowZoom) {
@@ -346,6 +379,99 @@ const drawMarkers = () => {
     .attr('opacity', 1)
 }
 
+const POINT_HIT_R = 8
+const POINT_FOCUS_R = 7
+
+const pointCenter = (el: Element): ScreenPoint => {
+  const box = el.getBoundingClientRect()
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+}
+
+const activatePoint = (el: Element, d: MapPoint, input: PointActivation['input'], pointer: ScreenPoint | null) => {
+  emit('pointActivate', { key: d.key, input, anchor: pointCenter(el), pointer })
+}
+
+const sizePoints = () => {
+  if (!pointsG) return
+  pointsG.selectAll('circle.point-hit').attr('r', POINT_HIT_R / zoomScale)
+  pointsG.selectAll('circle.point-dot').attr('r', MARKER_R / zoomScale)
+  pointsG.selectAll('circle.point-halo, circle.point-focus').attr('r', POINT_FOCUS_R / zoomScale)
+}
+
+const drawPoints = () => {
+  if (!pointsG || !mapProjection) return
+  const points = pointsG
+    .selectAll<SVGGElement, MapPoint>('g.factory-point')
+    .data(props.points, d => d.key)
+
+  points.exit().remove()
+
+  const entered = points.enter()
+    .append('g')
+    .attr('class', 'factory-point')
+    .attr('tabindex', 0)
+    .on('mouseenter', function(this: SVGGElement, _event: MouseEvent, d: MapPoint) {
+      emit('pointHover', d.key, pointCenter(this))
+    })
+    .on('mouseleave', (_event: MouseEvent, d: MapPoint) => emit('pointLeave', d.key))
+    .on('focus', function(this: SVGGElement, _event: FocusEvent, d: MapPoint) {
+      emit('pointHover', d.key, pointCenter(this))
+    })
+    .on('blur', (_event: FocusEvent, d: MapPoint) => emit('pointLeave', d.key))
+    .on('click', function(this: SVGGElement, event: MouseEvent, d: MapPoint) {
+      event.stopPropagation()
+      if (Date.now() < suppressClickUntil) return
+      activatePoint(this, d, event.detail === 0 ? 'keyboard' : 'mouse', event.detail === 0 ? null : { x: event.clientX, y: event.clientY })
+    })
+    .on('keydown', function(this: SVGGElement, event: KeyboardEvent, d: MapPoint) {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      activatePoint(this, d, 'keyboard', null)
+    })
+    .on('touchstart', (event: TouchEvent) => {
+      pointTapOrigin = event.touches.length === 1
+        ? { x: event.touches[0]!.clientX, y: event.touches[0]!.clientY }
+        : null
+    })
+    .on('touchend', function(this: SVGGElement, event: TouchEvent, d: MapPoint) {
+      if (!pointTapOrigin) return
+      const ct = event.changedTouches[0]
+      const moved = ct && Math.hypot(ct.clientX - pointTapOrigin.x, ct.clientY - pointTapOrigin.y) > 12
+      pointTapOrigin = null
+      if (moved) return
+      suppressClickUntil = Date.now() + 700
+      activatePoint(this, d, 'touch', null)
+    })
+
+  for (const ring of ['point-halo', 'point-focus']) {
+    entered.append('circle')
+      .attr('class', ring)
+      .attr('fill', 'none')
+      .attr('vector-effect', 'non-scaling-stroke')
+  }
+  entered.append('circle')
+    .attr('class', 'point-hit')
+    .attr('fill', 'transparent')
+  entered.append('circle')
+    .attr('class', 'point-dot')
+    .attr('fill', 'var(--color-accent-red-light, #FFA0A0)')
+    .attr('stroke', 'var(--color-surface-warm, #213620)')
+    .attr('stroke-width', MARKER_RING)
+    .attr('vector-effect', 'non-scaling-stroke')
+
+  entered.merge(points)
+    .attr('data-point-key', d => d.key)
+    .attr('role', d => (d.count > 1 ? 'button' : 'link'))
+    .attr('aria-label', d => d.label)
+    .attr('transform', (d) => {
+      const p = mapProjection!([d.經度, d.緯度])
+      return p ? `translate(${p[0]}, ${p[1]})` : 'translate(-100, -100)'
+    })
+    .order()
+
+  sizePoints()
+}
+
 const updateHighlight = () => {
   if (!g) return
 
@@ -429,6 +555,10 @@ watch(() => props.markers, () => {
   drawMarkers()
 }, { deep: true })
 
+watch(() => props.points, () => {
+  drawPoints()
+})
+
 watch(() => props.highlightedRegion, async (newRegion) => {
   updateHighlight()
 
@@ -478,5 +608,25 @@ onBeforeUnmount(() => {
 <style scoped>
 svg :deep(.county) {
   transition: fill 0.2s ease, stroke-width 0.2s ease;
+}
+
+svg :deep(.factory-point) {
+  cursor: pointer;
+  outline: none;
+}
+
+svg :deep(.factory-point:hover .point-dot),
+svg :deep(.factory-point:focus-visible .point-dot) {
+  fill: var(--color-pin-active);
+}
+
+svg :deep(.factory-point:focus-visible .point-halo) {
+  stroke: var(--color-bg-surface);
+  stroke-width: 5px;
+}
+
+svg :deep(.factory-point:focus-visible .point-focus) {
+  stroke: var(--color-text-primary);
+  stroke-width: 2px;
 }
 </style>
