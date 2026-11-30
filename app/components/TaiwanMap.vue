@@ -243,7 +243,9 @@ const initMap = async () => {
       svg.call(zoom)
     }
   }
-  
+
+  if (props.highlightedRegion) zoomToRegion(props.highlightedRegion)
+
   // Emit map loaded event
   emit('mapLoaded')
 }
