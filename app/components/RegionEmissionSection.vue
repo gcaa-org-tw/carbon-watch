@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick, watch } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 import regionEmissionList from '~/assets/data/region-emission-list.json'
 
 interface RegionEmission {
@@ -22,6 +23,7 @@ const mapLoaded = ref(false)
 const hoveredRegion = ref<string | null>(null)
 const hoveredCard = ref<string | null>(null)
 const hoverPos = ref({ x: 0, y: 0 })
+const phoneFactoryListRef = ref<ComponentPublicInstance | null>(null)
 
 const regionSlugMap: Record<string, string> = {
   '台北市': 'taipei',
@@ -137,13 +139,33 @@ const selectRegionOnMobile = async (regionName: string) => {
   carouselRef.value?.scrollTo({ left: mergedIndex * cardWidth })
 }
 
-const handleCardClick = (region: string) => {
+const revealPhoneFactoryList = () => {
+  const el: unknown = phoneFactoryListRef.value?.$el
+  if (!(el instanceof HTMLElement)) return
+  const firstRow = el.querySelector('a')
+  if (!firstRow) return
+  const twoRowsBottom = firstRow.getBoundingClientRect().top + 2 * Number.parseFloat(getComputedStyle(firstRow).minHeight)
+  const overflow = twoRowsBottom - window.innerHeight
+  if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'smooth' })
+}
+
+const handleCardClick = async (region: string, event: MouseEvent) => {
   if (isPhone.value) {
-    selectRegionOnMobile(region)
+    if (selectedRegion.value === region) {
+      selectedRegion.value = null
+      return
+    }
+    await selectRegionOnMobile(region)
+    revealPhoneFactoryList()
     return
   }
+  const card = event.currentTarget as HTMLElement
+  const cardTop = card.getBoundingClientRect().top
   selectedRegion.value = selectedRegion.value === region ? null : region
   highlightedRegion.value = region
+  await nextTick()
+  const container = cardsContainerRef.value
+  if (container) container.scrollTop += card.getBoundingClientRect().top - cardTop
 }
 
 const handleMapClick = async (regionName: string) => {
@@ -160,6 +182,7 @@ const handleMapClick = async (regionName: string) => {
 
   selectedRegion.value = regionName
   highlightedRegion.value = regionName
+  nextTick(() => scrollCardIntoView(regionName))
 
   const regionIndex = regions.findIndex(r => r.縣市 === regionName)
   if (regionIndex === -1) return
@@ -192,12 +215,6 @@ const scrollCardIntoView = (regionName: string) => {
   const scrollTop = top - (container.clientHeight / 2) + (cardElement.offsetHeight / 2)
   container.scrollTo({ top: Math.max(0, scrollTop), behavior: 'smooth' })
 }
-
-watch(selectedRegion, async (regionName) => {
-  if (!regionName || isPhone.value) return
-  await nextTick()
-  scrollCardIntoView(regionName)
-})
 
 const handleMapHover = (regionName: string, clientX: number, clientY: number) => {
   if (isPhone.value) return
@@ -253,7 +270,7 @@ const heatItems = [
           :data-region-index="index"
           :class="{ pinned: selectedRegion === region.縣市 }"
           v-bind="region.disabled ? {} : {
-            onClick: () => handleCardClick(region.縣市),
+            onClick: (event: MouseEvent) => handleCardClick(region.縣市, event),
             onMouseenter: () => handleCardHover(region.縣市),
             onMouseleave: () => handleCardHover(null),
           }"
@@ -355,7 +372,7 @@ const heatItems = [
           :data-region-index="index"
           class="flex-none snap-start"
           style="flex: 0 0 70vw;"
-          v-bind="region.disabled ? {} : { onClick: () => handleCardClick(region.縣市) }"
+          v-bind="region.disabled ? {} : { onClick: (event: MouseEvent) => handleCardClick(region.縣市, event) }"
         >
           <RegionEmissionCard
             :縣市="region.縣市"
@@ -372,6 +389,7 @@ const heatItems = [
 
     <RegionFactoryList
       v-if="isPhone && selectedRegion"
+      ref="phoneFactoryListRef"
       :縣市="selectedRegion"
       collapsible
       class="mt-4"

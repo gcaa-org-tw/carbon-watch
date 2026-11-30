@@ -26,6 +26,7 @@ const COLLAPSED_ROWS = 10
 const yearLabel = `${DATA_YEAR} 年工廠排放量`
 
 const expanded = ref(false)
+const rowsRef = ref<HTMLUListElement | null>(null)
 
 watch(() => props.縣市, () => {
   expanded.value = false
@@ -42,6 +43,16 @@ const visibleFactories = computed(() =>
 )
 
 const hiddenCount = computed(() => factories.value.length - visibleFactories.value.length)
+
+const showAll = async () => {
+  expanded.value = true
+  await nextTick()
+  const firstRevealed = rowsRef.value?.querySelectorAll('a')[COLLAPSED_ROWS]
+  if (!firstRevealed) return
+  firstRevealed.focus({ preventScroll: true })
+  const { top, bottom } = firstRevealed.getBoundingClientRect()
+  if (top < 0 || bottom > window.innerHeight) firstRevealed.scrollIntoView({ block: 'nearest' })
+}
 
 const rows = computed(() =>
   visibleFactories.value.map(f => ({
@@ -60,7 +71,7 @@ const rows = computed(() =>
       <span>{{ yearLabel }}</span>
       <span>{{ factories.length }} 座</span>
     </div>
-    <ul class="factory-rows">
+    <ul ref="rowsRef" class="factory-rows">
       <li v-for="row in rows" :key="row.key">
         <NuxtLink :to="row.to" class="factory-row">
           <span class="factory-main">
@@ -77,7 +88,7 @@ const rows = computed(() =>
       variant="ghost"
       block
       class="factory-more"
-      @click="expanded = true"
+      @click="showAll"
     >
       顯示其餘 {{ hiddenCount }} 座
     </UButton>
@@ -146,7 +157,9 @@ const rows = computed(() =>
 }
 
 .factory-list.collapsible .factory-row {
-  padding: 0 16px;
+  height: auto;
+  min-height: 48px;
+  padding: 4px 16px;
 }
 
 .factory-rows li:last-child .factory-row {
@@ -158,7 +171,7 @@ const rows = computed(() =>
 }
 
 .factory-row:focus-visible {
-  outline: 2px solid var(--color-green-pure);
+  outline: 2px solid var(--color-green-spring);
   outline-offset: -2px;
   background: var(--color-bg-overlay);
 }
@@ -176,6 +189,10 @@ const rows = computed(() =>
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.factory-list.collapsible .factory-name {
+  white-space: normal;
 }
 
 .factory-company {
@@ -205,5 +222,10 @@ const rows = computed(() =>
 .factory-list :deep(.factory-more:focus-visible) {
   color: var(--color-text-primary);
   background: var(--color-bg-overlay);
+}
+
+.factory-list :deep(.factory-more:focus-visible) {
+  outline: 2px solid var(--color-green-spring);
+  outline-offset: -2px;
 }
 </style>
