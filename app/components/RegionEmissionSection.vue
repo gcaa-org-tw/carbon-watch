@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick, watch } from 'vue'
 import regionEmissionList from '~/assets/data/region-emission-list.json'
 
 interface RegionEmission {
@@ -166,15 +166,6 @@ const handleMapClick = async (regionName: string) => {
 
   blinkingRegion.value = regionName
 
-  const cardElement = document.querySelector(`[data-region-index="${regionIndex}"]`) as HTMLElement | null
-  const container = cardsContainerRef.value
-  if (cardElement && container) {
-    const containerRect = container.getBoundingClientRect()
-    const cardRect = cardElement.getBoundingClientRect()
-    const scrollTop = cardElement.offsetTop - container.offsetTop - (containerRect.height / 2) + (cardRect.height / 2)
-    container.scrollTo({ top: Math.max(0, scrollTop), behavior: 'smooth' })
-  }
-
   setTimeout(() => { blinkingRegion.value = null }, 3000)
 }
 
@@ -201,6 +192,12 @@ const scrollCardIntoView = (regionName: string) => {
   const scrollTop = top - (container.clientHeight / 2) + (cardElement.offsetHeight / 2)
   container.scrollTo({ top: Math.max(0, scrollTop), behavior: 'smooth' })
 }
+
+watch(selectedRegion, async (regionName) => {
+  if (!regionName || isPhone.value) return
+  await nextTick()
+  scrollCardIntoView(regionName)
+})
 
 const handleMapHover = (regionName: string, clientX: number, clientY: number) => {
   if (isPhone.value) return
@@ -254,7 +251,6 @@ const heatItems = [
           v-for="(region, index) in mergedRegions"
           :key="region.縣市"
           :data-region-index="index"
-          class="relative"
           :class="{ pinned: selectedRegion === region.縣市 }"
           v-bind="region.disabled ? {} : {
             onClick: () => handleCardClick(region.縣市),
@@ -262,25 +258,32 @@ const heatItems = [
             onMouseleave: () => handleCardHover(null),
           }"
         >
-          <RegionEmissionCard
-            :縣市="region.縣市"
-            :總排放量="region.總排放量"
-            :總排放量佔比="region.總排放量佔比"
-            :企業數="region.企業數"
-            :max-bars="maxBars"
-            :is-active="(selectedRegion ?? hoveredRegion ?? highlightedRegion) === region.縣市"
-            :should-blink="blinkingRegion === region.縣市"
-            :disabled="region.disabled"
-          />
-          <UButton
+          <div class="relative">
+            <RegionEmissionCard
+              :縣市="region.縣市"
+              :總排放量="region.總排放量"
+              :總排放量佔比="region.總排放量佔比"
+              :企業數="region.企業數"
+              :max-bars="maxBars"
+              :is-active="(selectedRegion ?? hoveredRegion ?? highlightedRegion) === region.縣市"
+              :should-blink="blinkingRegion === region.縣市"
+              :disabled="region.disabled"
+            />
+            <UButton
+              v-if="selectedRegion === region.縣市"
+              icon="i-heroicons-x-mark-20-solid"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              aria-label="取消選取"
+              class="pin-close absolute right-2 top-1/2 -translate-y-1/2"
+              @click.stop="releasePin"
+            />
+          </div>
+          <RegionFactoryList
             v-if="selectedRegion === region.縣市"
-            icon="i-heroicons-x-mark-20-solid"
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            aria-label="取消選取"
-            class="pin-close absolute right-2 top-1/2 -translate-y-1/2"
-            @click.stop="releasePin"
+            :縣市="region.縣市"
+            @click.stop
           />
         </div>
       </div>
@@ -366,6 +369,13 @@ const heatItems = [
         </div>
       </div>
     </div>
+
+    <RegionFactoryList
+      v-if="isPhone && selectedRegion"
+      :縣市="selectedRegion"
+      collapsible
+      class="mt-4"
+    />
 
     <!-- Heat legend — 放在地圖下方 -->
     <div class="heat-legend">
