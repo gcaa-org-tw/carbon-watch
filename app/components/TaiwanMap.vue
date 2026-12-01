@@ -180,12 +180,7 @@ const initMap = async () => {
     .attr('fill', 'var(--color-surface-warm, #f5f5dc)')
     .attr('stroke', 'var(--color-earth-brown, #8B4513)')
     .attr('stroke-width', 1)
-    .style('cursor', (d: any) => {
-      if (!props.hoverHighlight) return 'default'
-      const regionName = d.properties?.name
-      const isValid = props.validRegions.length === 0 || props.validRegions.includes(regionName)
-      return isValid ? 'pointer' : 'default'
-    })
+    .style('cursor', countyCursor)
     .on('click', function(_event: any, d: any) {
       // On touch devices the tap is handled in `touchend` below (the follow-up
       // synthetic click is suppressed by the svg touch handlers); skip the
@@ -275,6 +270,7 @@ const initMap = async () => {
       zoomK.value = zoomScale
       sizePoints()
       scaleStrokes()
+      g?.selectAll('path.county').style('cursor', countyCursor)
       followPoints()
       emit('viewChange')
     })
@@ -469,6 +465,13 @@ const pointsNear = (clientX: number, clientY: number): string[] => {
 const nearestPoint = (clientX: number, clientY: number): string | null => pointsNear(clientX, clientY)[0] ?? null
 
 const zoomedIn = () => props.pinZoom && !!props.focusedRegion && zoomScale > fitScale * 1.001
+
+const countyCursor = (d: any) => {
+  if (!props.hoverHighlight || zoomedIn()) return 'default'
+  const regionName = d.properties?.name
+  const isValid = props.validRegions.length === 0 || props.validRegions.includes(regionName)
+  return isValid ? 'pointer' : 'default'
+}
 
 const pointElement = (key: string) =>
   pointsG?.select<SVGGElement>(`g.factory-point[data-point-key="${CSS.escape(key)}"]`).node() ?? null
