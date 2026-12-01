@@ -82,6 +82,7 @@ const pointTipRef = ref<HTMLElement | null>(null)
 const mapGuard = ref<ScreenPoint | null>(null)
 let focusTipOnMeasure = false
 let tipFromKeyboard = false
+let cardHoverHold: ScreenPoint | null = null
 
 const regionSlugMap: Record<string, string> = {
   '台北市': 'taipei',
@@ -221,7 +222,8 @@ const handleCardClick = async (region: string, event: MouseEvent) => {
   const cardTop = card.getBoundingClientRect().top
   openingClick.value = { x: event.clientX, y: event.clientY }
   selectedRegion.value = selectedRegion.value === region ? null : region
-  highlightedRegion.value = region
+  highlightedRegion.value = selectedRegion.value
+  if (!selectedRegion.value) holdCardHover(event)
   await nextTick()
   const container = cardsContainerRef.value
   if (!container) return
@@ -264,12 +266,21 @@ const handleMapClick = async (regionName: string, pointer: ScreenPoint | null = 
 }
 
 const handleCardHover = (regionName: string | null) => {
-  if (!isPhone.value && !selectedRegion.value) {
+  if (!isPhone.value && !selectedRegion.value && !cardHoverHold) {
     highlightedRegion.value = regionName
   }
 }
 
-const releasePin = () => {
+const holdCardHover = (event: MouseEvent) => {
+  cardHoverHold = { x: event.clientX, y: event.clientY }
+}
+
+const releaseCardHover = (event: MouseEvent) => {
+  if (cardHoverHold && (event.clientX !== cardHoverHold.x || event.clientY !== cardHoverHold.y)) cardHoverHold = null
+}
+
+const releasePin = (event: MouseEvent) => {
+  holdCardHover(event)
   selectedRegion.value = null
   highlightedRegion.value = null
 }
@@ -524,7 +535,7 @@ const heatItems = [
 
     <!-- Desktop layout -->
     <div v-if="!isPhone" class="map-layout">
-      <div ref="cardsContainerRef" class="region-list">
+      <div ref="cardsContainerRef" class="region-list" @mousemove="releaseCardHover">
         <div
           v-for="(region, index) in mergedRegions"
           :key="region.縣市"
