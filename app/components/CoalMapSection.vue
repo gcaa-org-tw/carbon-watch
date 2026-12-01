@@ -444,12 +444,13 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
                 v-for="col in TEXT_COLUMNS"
                 :key="col.key"
                 rowspan="2"
-                class="px-3 py-2 font-normal whitespace-nowrap cursor-pointer select-none"
+                class="relative px-3 py-2 font-normal whitespace-nowrap cursor-pointer select-none"
                 :class="activeSortKey === col.key ? 'text-green-mint' : ''"
-                :aria-sort="activeSortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'"
-                @click="setSort(col.key)"
+                :aria-sort="activeSortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined"
               >
-                {{ col.label }}<span class="ml-0.5 text-xs">{{ sortArrow(col.key) }}</span>
+                <button type="button" class="sort-btn" @click="setSort(col.key)">
+                  {{ col.label }}<span class="ml-0.5 text-xs">{{ sortArrow(col.key) }}</span>
+                </button>
               </th>
               <th colspan="3" class="px-3 pt-2 pb-1 font-normal text-center whitespace-nowrap">用煤量（公噸）</th>
             </tr>
@@ -457,12 +458,13 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
               <th
                 v-for="y in COAL_YEARS"
                 :key="y"
-                class="px-3 pb-2 font-normal text-right whitespace-nowrap cursor-pointer select-none"
+                class="relative px-3 pb-2 font-normal text-right whitespace-nowrap cursor-pointer select-none"
                 :class="[y === selectedYear ? 'font-semibold' : '', activeSortKey === y || y === selectedYear ? 'text-green-mint' : '']"
-                :aria-sort="activeSortKey === y ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'"
-                @click="setSort(y)"
+                :aria-sort="activeSortKey === y ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined"
               >
-                {{ y }}年<span class="ml-0.5 text-xs">{{ sortArrow(y) }}</span>
+                <button type="button" class="sort-btn" @click="setSort(y)">
+                  {{ y }}年<span class="ml-0.5 text-xs">{{ sortArrow(y) }}</span>
+                </button>
               </th>
             </tr>
           </thead>

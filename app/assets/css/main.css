@@ -242,7 +242,30 @@ body {
   }
 }
 
-.table-wrap a:focus-visible {
-  outline: 2px solid var(--color-green-mint);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-green-mint);
+    outline-offset: 2px;
+  }
+
+  .wide-scrollbar:focus-visible,
+  .wide-scrollbar-mouse:focus-visible,
+  .wide-scrollbar-mouse :focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.table-wrap {
+  scroll-padding: calc(var(--head-h, 0px) + 8px) 8px 8px calc(var(--frozen-w, 0px) + 8px);
+}
+
+.sort-btn {
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.sort-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
 }

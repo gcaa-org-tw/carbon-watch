@@ -271,6 +271,16 @@ const handleCardHover = (regionName: string | null) => {
   }
 }
 
+const handleCardFocus = (regionName: string) => {
+  cardHoverHold = null
+  handleCardHover(regionName)
+}
+
+const handleCardBlur = (event: FocusEvent) => {
+  const item = (event.currentTarget as HTMLElement).closest('[data-region-index]')
+  if (!item?.matches(':hover')) handleCardHover(null)
+}
+
 const holdCardHover = (event: MouseEvent) => {
   cardHoverHold = { x: event.clientX, y: event.clientY }
 }
@@ -559,6 +569,10 @@ const heatItems = [
               :is-active="(selectedRegion ?? hoveredRegion ?? highlightedRegion) === region.縣市"
               :should-blink="blinkingRegion === region.縣市"
               :disabled="region.disabled"
+              v-bind="region.disabled ? {} : { role: 'button', tabindex: 0, 'aria-pressed': selectedRegion === region.縣市 }"
+              @keydown.enter.space.prevent="($event.currentTarget as HTMLElement).click()"
+              @focus="handleCardFocus(region.縣市)"
+              @blur="handleCardBlur"
             />
             <UButton
               v-if="selectedRegion === region.縣市"
@@ -667,6 +681,8 @@ const heatItems = [
             :max-bars="maxBars"
             :is-active="index === activeCardIndex"
             :disabled="region.disabled"
+            v-bind="region.disabled ? {} : { role: 'button', tabindex: 0, 'aria-pressed': selectedRegion === region.縣市 }"
+            @keydown.enter.space.prevent="($event.currentTarget as HTMLElement).click()"
           />
         </div>
       </div>
@@ -722,7 +738,7 @@ const heatItems = [
               variant="ghost"
               size="xs"
               aria-label="關閉"
-              class="-my-1"
+              class="tip-close -my-1"
               @click="closeOpenTip(tipFromKeyboard)"
             />
           </span>
@@ -826,6 +842,18 @@ const heatItems = [
 .pinned :deep(.pin-close:focus-visible) {
   color: var(--color-text-primary);
   background: var(--color-bg-overlay);
+}
+
+.pinned :deep(.pin-close:focus-visible) {
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
+}
+
+:deep(.tip-close:focus-visible) {
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
 }
 
 @media not all and (hover: hover) and (pointer: fine) {

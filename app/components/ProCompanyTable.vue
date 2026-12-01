@@ -190,6 +190,10 @@ const buildCell = (company: CompanyData, col: Col): Cell => {
   }
 }
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+useTableScrollPadding(tableWrapRef)
+
 /* ── 排序 ─────────────────────────────────────────────── */
 const defaultSortKey = (): keyof CompanyData => (props.coalFirst ? COAL_KEY : EMISSION_KEY)
 
@@ -212,6 +216,9 @@ const setSort = (col: Col) => {
     sortDir.value = isTextCol(col) ? 'asc' : 'desc'
   }
 }
+
+const ariaSort = (col: Col): 'ascending' | 'descending' | undefined =>
+  sortKey.value === col.key ? (sortDir.value === 'asc' ? 'ascending' : 'descending') : undefined
 
 const arrow = (col: Col): string => {
   if (sortKey.value === col.key) return sortDir.value === 'desc' ? '↓' : '↑'
@@ -271,7 +278,7 @@ const tableRows = computed(() =>
 
 <template>
   <div class="score-table">
-    <div class="table-wrap wide-scrollbar">
+    <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl tbl-pro" :class="{ 'tbl-hc': highContrast }">
         <thead>
           <tr>
@@ -286,9 +293,14 @@ const tableRows = computed(() =>
                   'col-sticky': col.kind === 'company',
                 },
               ]"
-              @click="setSort(col)"
+              :aria-sort="ariaSort(col)"
             >
-              {{ col.label }}<span v-if="col.sortable" class="arrow">{{ arrow(col) }}</span>
+              <button v-if="col.sortable" type="button" class="sort-btn" @click="setSort(col)">
+                {{ col.label }}<span class="arrow">{{ arrow(col) }}</span>
+              </button>
+              <template v-else>
+                {{ col.label }}
+              </template>
             </th>
           </tr>
         </thead>

@@ -905,7 +905,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="containerRef" class="w-full h-full relative bg-surface-warm rounded-lg overflow-hidden">
     <svg ref="svgRef" class="block touch-none" />
-    <div v-if="showZoomControls" ref="zoomControlsRef" class="absolute bottom-3 right-3 flex flex-col gap-1">
+    <div v-if="showZoomControls" ref="zoomControlsRef" class="zoom-controls absolute bottom-3 right-3 flex flex-col gap-1">
       <UButton
         icon="i-heroicons-plus-20-solid"
         color="neutral"
@@ -951,5 +951,11 @@ svg :deep(.factory-point:focus-visible .point-halo) {
 svg :deep(.factory-point:focus-visible .point-focus) {
   stroke: var(--color-text-primary);
   stroke-width: 2px;
+}
+
+.zoom-controls :deep(button:focus-visible) {
+  --tw-ring-shadow: inset 0 0 0 1px var(--ui-border-accented);
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
 }
 </style>

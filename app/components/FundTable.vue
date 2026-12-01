@@ -59,6 +59,10 @@ const SORT_FIELDS: Record<SortKey, keyof FundData> = {
 }
 const STRING_KEYS = new Set<SortKey>(['code', 'name'])
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+useTableScrollPadding(tableWrapRef)
+
 const sortKey = ref<SortKey>('coal')
 const sortDir = ref<'asc' | 'desc'>('desc')
 
@@ -73,6 +77,9 @@ const setSort = (key: SortKey) => {
 
 const arrow = (key: SortKey): string =>
   sortKey.value === key ? (sortDir.value === 'desc' ? '↓' : '↑') : ''
+
+const ariaSort = (key: SortKey): 'ascending' | 'descending' | undefined =>
+  sortKey.value === key ? (sortDir.value === 'asc' ? 'ascending' : 'descending') : undefined
 
 const sortedRows = computed(() => {
   const key = sortKey.value
@@ -116,58 +123,72 @@ const fundHref = (key: string): string =>
       </p>
     </div>
 
-    <div class="table-wrap wide-scrollbar">
+    <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl tbl-funds">
         <thead>
           <tr>
             <th
               class="col-sticky col-sticky-1 sortable"
               :class="{ active: sortKey === 'code' }"
-              @click="setSort('code')"
+              :aria-sort="ariaSort('code')"
             >
-              證券代號<span class="arrow">{{ arrow('code') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('code')">
+                證券代號<span class="arrow">{{ arrow('code') }}</span>
+              </button>
             </th>
             <th
               class="col-sticky col-sticky-2 col-sticky-last sortable"
               :class="{ active: sortKey === 'name' }"
-              @click="setSort('name')"
+              :aria-sort="ariaSort('name')"
             >
-              基金名稱<span class="arrow">{{ arrow('name') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('name')">
+                基金名稱<span class="arrow">{{ arrow('name') }}</span>
+              </button>
             </th>
             <th
               class="c sortable"
               :class="{ active: sortKey === 'coal' }"
-              @click="setSort('coal')"
+              :aria-sort="ariaSort('coal')"
             >
-              使用燃煤家數<span class="arrow">{{ arrow('coal') || '↓' }}</span>
+              <button type="button" class="sort-btn" @click="setSort('coal')">
+                使用燃煤家數<span class="arrow">{{ arrow('coal') || '↓' }}</span>
+              </button>
             </th>
             <th
               class="r sortable"
               :class="{ active: sortKey === 'mv' }"
-              @click="setSort('mv')"
+              :aria-sort="ariaSort('mv')"
             >
-              總市值（新台幣）<span class="arrow">{{ arrow('mv') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('mv')">
+                總市值（新台幣）<span class="arrow">{{ arrow('mv') }}</span>
+              </button>
             </th>
             <th
               class="c sortable"
               :class="{ active: sortKey === 'cnt' }"
-              @click="setSort('cnt')"
+              :aria-sort="ariaSort('cnt')"
             >
-              排碳大戶家數<span class="arrow">{{ arrow('cnt') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('cnt')">
+                排碳大戶家數<span class="arrow">{{ arrow('cnt') }}</span>
+              </button>
             </th>
             <th
               class="r sortable"
               :class="{ active: sortKey === 'pct' }"
-              @click="setSort('pct')"
+              :aria-sort="ariaSort('pct')"
             >
-              排碳大戶家數佔比<span class="arrow">{{ arrow('pct') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('pct')">
+                排碳大戶家數佔比<span class="arrow">{{ arrow('pct') }}</span>
+              </button>
             </th>
             <th
               class="r sortable"
               :class="{ active: sortKey === 'emis' }"
-              @click="setSort('emis')"
+              :aria-sort="ariaSort('emis')"
             >
-              排碳大戶總碳排量<span class="arrow">{{ arrow('emis') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('emis')">
+                排碳大戶總碳排量<span class="arrow">{{ arrow('emis') }}</span>
+              </button>
             </th>
           </tr>
         </thead>
@@ -282,6 +303,7 @@ const fundHref = (key: string): string =>
   border-radius: 12px;
   overflow: auto;
   max-height: calc(100vh - 190px);
+  container-type: inline-size;
 }
 
 
@@ -521,5 +543,14 @@ const fundHref = (key: string): string =>
   .td-fund-link { font-size: 12.5px; }
   .td-num { font-size: 12.5px; }
   .td-code { font-size: 12px; }
+}
+
+@container (width < 800px) {
+  .tbl-funds th:nth-child(2) { width: 160px; }
+  .tbl-funds th:nth-child(3) { width: 100px; }
+  .tbl-funds th:nth-child(4) { width: 137px; }
+  .tbl-funds th:nth-child(5) { width: 100px; }
+  .tbl-funds th:nth-child(6) { width: 92px; }
+  .tbl-funds th:nth-child(7) { width: 119px; }
 }
 </style>
