@@ -694,7 +694,7 @@ const legendItems = [
 
 .tbl-hc tbody td,
 .tbl-hc .td-rank,
-.tbl-hc .td-num,
+.tbl-hc .td-num:not(.td-coal),
 .tbl-hc .td-muted,
 .tbl-hc .td-sbti,
 .tbl-hc .badge {
