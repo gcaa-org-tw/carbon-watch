@@ -45,6 +45,7 @@ interface Props {
   markers?: MapMarker[]
   points?: MapPoint[]
   pinZoom?: boolean
+  pointsInert?: boolean
 }
 
 interface RegionProperties {
@@ -62,6 +63,7 @@ const props = withDefaults(defineProps<Props>(), {
   markers: () => [],
   points: () => [],
   pinZoom: false,
+  pointsInert: false,
 })
 
 const emit = defineEmits<{
@@ -506,7 +508,7 @@ const followPoints = () => {
 
 const setRoving = (key: string | null) => {
   rovingKey = key
-  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').attr('tabindex', d => (d.key === rovingKey ? 0 : -1))
+  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').attr('tabindex', d => (d.key === rovingKey && !props.pointsInert ? 0 : -1))
 }
 
 const revealPoint = (key: string) => {
@@ -598,6 +600,9 @@ const drawPoints = () => {
     if (p) pointXY.set(d.key, [p[0], p[1]])
   }
   if (hoveredKey && !pointXY.has(hoveredKey)) hoveredKey = null
+  pointsG
+    .attr('pointer-events', props.pointsInert ? 'none' : null)
+    .attr('aria-hidden', props.pointsInert ? 'true' : null)
 
   const points = pointsG
     .selectAll<SVGGElement, MapPoint>('g.factory-point')
@@ -843,7 +848,7 @@ watch(() => props.markers, () => {
   drawMarkers()
 }, { deep: true })
 
-watch(() => props.points, () => {
+watch(() => [props.points, props.pointsInert], () => {
   drawPoints()
 })
 

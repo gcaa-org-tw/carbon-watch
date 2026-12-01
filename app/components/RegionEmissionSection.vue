@@ -338,10 +338,12 @@ const groupSameSites = (factories: LocatedFactory[]) => {
   return groups
 }
 
+const pointRegion = computed(() => selectedRegion.value ?? (isPhone.value ? null : highlightedRegion.value))
+
 const factoryPoints = computed<FactoryPoint[]>(() => {
-  if (!selectedRegion.value) return []
+  if (!pointRegion.value) return []
   const located = (regionFactoryList as RegionFactory[]).filter(
-    (f): f is LocatedFactory => f.縣市 === selectedRegion.value && f.經度 !== undefined && f.緯度 !== undefined,
+    (f): f is LocatedFactory => f.縣市 === pointRegion.value && f.經度 !== undefined && f.緯度 !== undefined,
   )
   const total = (p: FactoryPoint) => p.factories.reduce((sum, f) => sum + f.總排放量, 0)
   return groupSameSites(located)
@@ -600,6 +602,7 @@ const heatItems = [
           :pin-zoom="true"
           :valid-regions="validRegionNames"
           :points="mapPoints"
+          :points-inert="!selectedRegion"
           @region-click="handleMapClick"
           @region-hover="handleMapHover"
           @region-leave="handleMapLeave"
