@@ -97,6 +97,7 @@ let pointXY = new Map<string, [number, number]>()
 let hoveredKey: string | null = null
 let rovingKey: string | null = null
 let pointTapOrigin: { x: number, y: number } | null = null
+let pointerFocus = false
 let pageScroll = { x: 0, y: 0 }
 let mapProjection: d3.GeoProjection | null = null
 let offshoreBounds = new Map<string, [[number, number], [number, number]]>()
@@ -477,7 +478,7 @@ const focusedPointKey = () => {
 
 const followPoints = () => {
   const focused = focusedPointKey()
-  const anchor = focused ? pointScreen(focused) : null
+  const anchor = focused && !pointerFocus ? pointScreen(focused) : null
   if (focused && anchor) emit('pointHover', focused, anchor)
   hoverPoint(null)
 }
@@ -583,6 +584,7 @@ const drawPoints = () => {
     .attr('class', 'factory-point')
     .on('focus', function (this: SVGGElement, _event: FocusEvent, d: MapPoint) {
       if (rovingKey !== d.key) setRoving(d.key)
+      if (pointerFocus) return
       revealPoint(d.key)
       if (window.scrollX !== pageScroll.x || window.scrollY !== pageScroll.y) {
         window.scrollTo(pageScroll.x, pageScroll.y)
@@ -639,6 +641,14 @@ const drawPoints = () => {
 
 const trackPageScroll = () => {
   pageScroll = { x: window.scrollX, y: window.scrollY }
+}
+
+const trackPointerInput = (event: PointerEvent) => {
+  pointerFocus = event.target instanceof Element && !!pointsG?.node()?.contains(event.target)
+}
+
+const trackKeyInput = () => {
+  pointerFocus = false
 }
 
 const updateHighlight = () => {
@@ -811,6 +821,8 @@ onMounted(() => {
   initMap()
   trackPageScroll()
   window.addEventListener('scroll', trackPageScroll, { passive: true })
+  window.addEventListener('pointerdown', trackPointerInput, true)
+  window.addEventListener('keydown', trackKeyInput, true)
 
   // The container can change size without a window resize (e.g. the phone carousel appearing below the map)
   resizeObserver = new ResizeObserver(() => {
@@ -824,6 +836,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   window.removeEventListener('scroll', trackPageScroll)
+  window.removeEventListener('pointerdown', trackPointerInput, true)
+  window.removeEventListener('keydown', trackKeyInput, true)
 })
 </script>
 
