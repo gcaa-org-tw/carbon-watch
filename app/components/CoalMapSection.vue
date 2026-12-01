@@ -340,7 +340,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
         </div>
 
         <!-- Top 10 list -->
-        <div class="top-list bg-surface-warm rounded-lg p-5 flex-1 overflow-y-auto" :class="selected ? 'max-h-[260px]' : 'max-h-[620px]'">
+        <div class="wide-scrollbar-mouse bg-surface-warm rounded-lg p-5 flex-1 overflow-y-auto" :class="selected ? 'max-h-[260px]' : 'max-h-[620px]'">
           <h3 class="text-lg font-bold text-green-mint mb-3">
             前十大{{ selectedIndustriesText }}用煤工廠（{{ selectedYear }}）
           </h3>
@@ -419,7 +419,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
         </UButton>
       </div>
 
-      <div class="coal-carousel relative flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory">
+      <div class="wide-scrollbar-mouse relative flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory">
         <button
           v-for="f in top10"
           :key="f.管制編號"
@@ -449,7 +449,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
       <h2 class="text-2xl font-bold text-green-mint mb-4">
         {{ tableTitle }}（{{ tableRows.length }} 座）
       </h2>
-      <div class="table-wrap relative overflow-x-auto">
+      <div class="table-wrap wide-scrollbar relative overflow-x-auto">
         <table class="tbl w-full text-sm">
           <thead>
             <tr class="bg-bg-border text-text-primary text-left">
@@ -566,49 +566,6 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
 .table-wrap {
   border: 1px solid var(--color-bg-border);
   border-radius: 12px;
-}
-
-.table-wrap::-webkit-scrollbar,
-.top-list::-webkit-scrollbar,
-.coal-carousel::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
-}
-
-.table-wrap::-webkit-scrollbar-track,
-.top-list::-webkit-scrollbar-track,
-.coal-carousel::-webkit-scrollbar-track {
-  background: var(--color-bg-elevated);
-  border-left: 1px solid var(--color-bg-overlay);
-  border-top: 1px solid var(--color-bg-overlay);
-}
-
-.table-wrap::-webkit-scrollbar-thumb,
-.top-list::-webkit-scrollbar-thumb,
-.coal-carousel::-webkit-scrollbar-thumb {
-  background: var(--color-green-300);
-  border-radius: 8px;
-  border: 3px solid var(--color-bg-elevated);
-}
-
-.table-wrap::-webkit-scrollbar-thumb:hover,
-.top-list::-webkit-scrollbar-thumb:hover,
-.coal-carousel::-webkit-scrollbar-thumb:hover {
-  background: var(--color-green-200);
-}
-
-.table-wrap::-webkit-scrollbar-corner,
-.top-list::-webkit-scrollbar-corner,
-.coal-carousel::-webkit-scrollbar-corner {
-  background: var(--color-bg-elevated);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .table-wrap,
-  .top-list,
-  .coal-carousel {
-    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
-  }
 }
 
 .tbl tbody tr:hover td {
