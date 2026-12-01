@@ -537,7 +537,7 @@ const heatItems = [
 
     <!-- Desktop layout -->
     <div v-if="!isPhone" class="map-layout">
-      <div ref="cardsContainerRef" class="region-list" @mousemove="releaseCardHover">
+      <div ref="cardsContainerRef" class="region-list wide-scrollbar-mouse" @mousemove="releaseCardHover">
         <div
           v-for="(region, index) in mergedRegions"
           :key="region.縣市"
@@ -647,7 +647,7 @@ const heatItems = [
       <div
         v-show="showMobileCarousel"
         ref="carouselRef"
-        class="flex-shrink-0 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 pt-2"
+        class="wide-scrollbar-mouse flex-shrink-0 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 pt-2"
         style="-webkit-overflow-scrolling: touch;"
         @scroll="handleScroll"
       >
@@ -706,7 +706,7 @@ const heatItems = [
       :max-width="POINT_TIP_WIDTH"
       measure
       :interactive="openTip !== null"
-      class="bg-surface-warm text-earth-brown"
+      class="wide-scrollbar-mouse bg-surface-warm text-earth-brown"
       @keydown="handleTipKeydown"
       @measured="handleTipMeasured"
     >
@@ -828,17 +828,19 @@ const heatItems = [
   background: var(--color-bg-overlay);
 }
 
-.region-list::-webkit-scrollbar {
-  width: 4px;
-}
+@media not all and (hover: hover) and (pointer: fine) {
+  .region-list::-webkit-scrollbar {
+    width: 4px;
+  }
 
-.region-list::-webkit-scrollbar-track {
-  background: transparent;
-}
+  .region-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-.region-list::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  .region-list::-webkit-scrollbar-thumb {
+    background: var(--color-bg-border);
+    border-radius: 2px;
+  }
 }
 
 .map-container {

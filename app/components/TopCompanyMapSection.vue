@@ -159,7 +159,7 @@ onUnmounted(() => {
 
     <!-- Desktop layout -->
     <div class="map-layout hidden md:grid">
-      <div class="co-list">
+      <div class="co-list wide-scrollbar-mouse">
         <TopCompanyCard
           v-for="(company, i) in companies"
           :key="company.公司全名"
@@ -201,7 +201,7 @@ onUnmounted(() => {
           @region-leave="handleRegionLeave"
         />
       </div>
-      <div class="co-list mobile-co-list">
+      <div class="co-list mobile-co-list wide-scrollbar-mouse">
         <TopCompanyCard
           v-for="(company, i) in companies"
           :key="company.公司全名"

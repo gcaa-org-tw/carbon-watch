@@ -343,10 +343,16 @@ const selectUi = {
   transition: color 0.15s, border-color 0.15s;
 }
 
-.filter-bar :deep(.filter-clear:hover) {
+.filter-bar :deep(.filter-clear:hover),
+.filter-bar :deep(.filter-clear:focus-visible) {
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
   background: transparent;
+}
+
+.filter-bar :deep(.filter-clear:focus-visible) {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: 2px;
 }
 
 .filter-note {

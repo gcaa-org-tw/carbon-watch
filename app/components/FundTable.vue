@@ -116,7 +116,7 @@ const fundHref = (key: string): string =>
       </p>
     </div>
 
-    <div class="table-wrap">
+    <div class="table-wrap wide-scrollbar">
       <table class="tbl tbl-funds">
         <thead>
           <tr>
@@ -284,19 +284,6 @@ const fundHref = (key: string): string =>
   max-height: calc(100vh - 190px);
 }
 
-.table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.table-wrap::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
-}
 
 .tbl {
   width: 100%;
@@ -311,8 +298,8 @@ const fundHref = (key: string): string =>
 }
 
 .tbl thead th {
-  background: var(--color-bg-elevated);
-  color: var(--color-text-muted);
+  background: var(--color-bg-border);
+  color: var(--color-text-primary);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -355,10 +342,6 @@ const fundHref = (key: string): string =>
   transition: color 0.15s;
 }
 
-.sortable:hover {
-  color: var(--color-text-secondary);
-}
-
 .sortable.active {
   color: var(--color-green-spring);
 }
@@ -383,8 +366,12 @@ const fundHref = (key: string): string =>
   border-bottom: none;
 }
 
-.tbl tbody tr:hover {
-  background: var(--color-bg-elevated);
+.tbl tbody tr:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
 }
 
 .tbl tbody td.r { text-align: right; }
@@ -399,14 +386,14 @@ const fundHref = (key: string): string =>
 
 .tbl thead .col-sticky {
   z-index: 30;
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-border);
 }
 
 .col-sticky-1 { left: 0; }
 .col-sticky-2 { left: 92px; }
 
 .tbl tbody tr:hover .col-sticky {
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-hover);
 }
 
 .col-sticky-last::before {
@@ -460,6 +447,16 @@ const fundHref = (key: string): string =>
 
 .td-dash {
   color: var(--color-text-muted);
+}
+
+.tbl tbody tr:hover .td-code {
+  color: var(--color-link-hover);
+}
+
+.tbl tbody tr:hover .td-static,
+.tbl tbody tr:hover .td-dash,
+.tbl tbody tr:hover .coal-none {
+  color: var(--color-text-primary);
 }
 
 .coal-tag {

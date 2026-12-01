@@ -271,7 +271,7 @@ const tableRows = computed(() =>
 
 <template>
   <div class="score-table">
-    <div class="table-wrap">
+    <div class="table-wrap wide-scrollbar">
       <table class="tbl tbl-pro" :class="{ 'tbl-hc': highContrast }">
         <thead>
           <tr>
@@ -349,36 +349,6 @@ const tableRows = computed(() =>
   max-height: calc(100vh - 190px);
 }
 
-.table-wrap::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
-}
-
-.table-wrap::-webkit-scrollbar-track {
-  background: var(--color-bg-elevated);
-  border-left: 1px solid var(--color-bg-overlay);
-  border-top: 1px solid var(--color-bg-overlay);
-}
-
-.table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-green-300);
-  border-radius: 8px;
-  border: 3px solid var(--color-bg-elevated);
-}
-
-.table-wrap::-webkit-scrollbar-thumb:hover {
-  background: var(--color-green-200);
-}
-
-.table-wrap::-webkit-scrollbar-corner {
-  background: var(--color-bg-elevated);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .table-wrap {
-    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
-  }
-}
 
 .tbl {
   width: 100%;
@@ -461,8 +431,18 @@ const tableRows = computed(() =>
   box-shadow: inset 3px 0 0 var(--color-green-300);
 }
 
-.tbl tbody tr:hover .td-muted {
+.tbl tbody tr:hover .td-muted,
+.tbl tbody tr:hover .td-year-note {
   color: var(--color-text-primary);
+}
+
+.tbl tbody tr:hover .td-company,
+.tbl tbody tr:hover .td-tone-good {
+  color: var(--color-link-hover);
+}
+
+.tbl tbody tr:hover .td-tone-bad {
+  color: var(--color-status-bad-on-hover);
 }
 
 .tbl tbody td.r { text-align: right; }
