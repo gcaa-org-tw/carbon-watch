@@ -169,7 +169,7 @@ const initMap = async () => {
     .enter()
     .append('path')
     .attr('d', (d: any) => (insetPaths.get(d.properties?.name) ?? path)(d))
-    .attr('class', 'county')
+    .attr('class', (d: any) => (insetPaths.has(d.properties?.name) ? 'county inset' : 'county'))
     .attr('data-name', (d: any) => d.properties?.name || '')
     .attr('fill', 'var(--color-surface-warm, #f5f5dc)')
     .attr('stroke', 'var(--color-earth-brown, #8B4513)')
@@ -357,6 +357,7 @@ const drawOffshoreFrames = (
     const top = stackTop + i * (frameH + gap)
 
     g!.append('rect')
+      .attr('class', 'inset')
       .attr('x', left)
       .attr('y', top)
       .attr('width', frameW)
@@ -369,6 +370,7 @@ const drawOffshoreFrames = (
       .attr('pointer-events', 'none')
 
     g!.append('text')
+      .attr('class', 'inset')
       .attr('x', left + inner)
       .attr('y', top + inner)
       .attr('dominant-baseline', 'hanging')
@@ -700,6 +702,8 @@ const zoomToRegion = async (regionName: string) => {
   fitScale = scale
   fitBounds = bounds
   setZoomLimits()
+  const showInsets = OFFSHORE_ORDER.includes(regionName)
+  g.selectAll('.inset').style('display', () => (showInsets ? null : 'none'))
 
   // Animate zoom
   svg.transition()
@@ -719,6 +723,7 @@ const resetZoom = () => {
   svg.transition()
     .duration(750)
     .call(zoom.transform as any, d3.zoomIdentity)
+    .on('end', () => g?.selectAll('.inset').style('display', null))
 }
 
 const setZoomLimits = () => {
@@ -747,7 +752,7 @@ const setZoomLimits = () => {
 const scaleStrokes = () => {
   if (!g) return
   const ratio = Math.min(1, fitScale / zoomScale)
-  g.selectAll<SVGElement, unknown>('path.county').style('stroke-width', function () {
+  g.selectAll<SVGElement, unknown>('path.county, rect.inset').style('stroke-width', function () {
     return ratio < 1 ? `${Number(this.getAttribute('stroke-width')) * ratio}` : null
   })
 }
