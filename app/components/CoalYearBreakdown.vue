@@ -12,7 +12,7 @@ defineProps<Props>()
 <template>
   <table class="w-full text-sm">
     <thead>
-      <tr class="text-earth-brown/70 text-left">
+      <tr class="text-text-muted text-left">
         <th class="py-1 font-normal">年度</th>
         <th class="py-1 font-normal text-right">用煤量（公噸）</th>
       </tr>

@@ -252,7 +252,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
           ? 'border-green-mint/70 text-green-mint bg-surface-warm ring-1 ring-green-mint/40'
           : isHighlighted(industry)
             ? 'border-earth-brown/40 text-earth-brown bg-surface-warm'
-            : 'border-earth-brown/20 text-earth-brown/40 opacity-60'"
+            : 'border-earth-brown/20 text-text-muted'"
         @click="toggleIndustry(industry)"
       >
         <span
@@ -260,7 +260,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
           :style="{ backgroundColor: colorByIndustry[industry], opacity: isHighlighted(industry) ? 1 : 0.35 }"
         />
         {{ industry }}
-        <span class="text-xs opacity-70">{{ industryCounts[industry] ?? 0 }}</span>
+        <span class="text-xs" :class="isHighlighted(industry) ? 'opacity-70' : ''">{{ industryCounts[industry] ?? 0 }}</span>
       </button>
       <button
         v-if="selectedIndustries.size > 0"
@@ -305,7 +305,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
             </div>
             <button
               type="button"
-              class="text-earth-brown/60 hover:text-earth-brown text-sm shrink-0"
+              class="text-text-muted hover:text-earth-brown text-sm shrink-0"
               @click="selected = null"
             >
               關閉
@@ -324,7 +324,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
 
           <CoalYearBreakdown :factory="selected" :year="selectedYear" class="mt-4" />
 
-          <div v-if="isStreetLevel(selected)" class="text-xs text-earth-brown/60 mt-3">
+          <div v-if="isStreetLevel(selected)" class="text-xs text-text-muted mt-3">
             此廠位置為登記地址街道級定位，非精確廠址座標。
           </div>
 
@@ -352,14 +352,14 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
                 :class="selected?.管制編號 === f.管制編號 ? 'bg-white/10' : ''"
                 @click="handleSelect(f)"
               >
-                <span class="text-earth-brown/50 text-sm w-5 text-right shrink-0 tabular-nums">{{ i + 1 }}</span>
+                <span class="text-text-secondary text-sm w-5 text-right shrink-0 tabular-nums">{{ i + 1 }}</span>
                 <span
                   class="inline-block w-2.5 h-2.5 rounded-full shrink-0"
                   :style="{ backgroundColor: colorByIndustry[f.業別] }"
                 />
                 <span class="flex-1 min-w-0">
                   <span class="block text-sm text-earth-brown truncate">{{ f.廠名 }}</span>
-                  <span class="block text-xs text-earth-brown/60">{{ f.縣市 }}</span>
+                  <span class="block text-xs text-text-secondary">{{ f.縣市 }}</span>
                 </span>
                 <span class="text-sm text-earth-brown tabular-nums shrink-0">{{ formatApproxWithUnit(coalValueOf(f, selectedYear), '公噸') }}<CoalTrend
                   :current="coalValueOf(f, selectedYear)"
@@ -405,7 +405,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
           />
         </div>
         <CoalYearBreakdown :factory="selected" :year="selectedYear" class="mt-3" />
-        <div v-if="isStreetLevel(selected)" class="text-xs text-earth-brown/60 mt-2">
+        <div v-if="isStreetLevel(selected)" class="text-xs text-text-muted mt-2">
           此廠位置為登記地址街道級定位，非精確廠址座標。
         </div>
         <UButton
@@ -449,16 +449,16 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
       <h2 class="text-2xl font-bold text-green-mint mb-4">
         {{ tableTitle }}（{{ tableRows.length }} 座）
       </h2>
-      <div class="relative overflow-x-auto rounded-lg border border-earth-brown/20">
-        <table class="w-full text-sm">
+      <div class="table-wrap relative overflow-x-auto rounded-lg border border-earth-brown/20">
+        <table class="tbl w-full text-sm">
           <thead>
-            <tr class="bg-surface-warm text-earth-brown/80 text-left">
+            <tr class="bg-bg-border text-text-primary text-left">
               <th rowspan="2" class="px-3 py-2 font-normal w-10 text-right">#</th>
               <th
                 v-for="col in TEXT_COLUMNS"
                 :key="col.key"
                 rowspan="2"
-                class="px-3 py-2 font-normal whitespace-nowrap cursor-pointer select-none hover:text-earth-brown"
+                class="px-3 py-2 font-normal whitespace-nowrap cursor-pointer select-none"
                 :class="activeSortKey === col.key ? 'text-green-mint' : ''"
                 :aria-sort="activeSortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'"
                 @click="setSort(col.key)"
@@ -467,11 +467,11 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
               </th>
               <th colspan="3" class="px-3 pt-2 pb-1 font-normal text-center whitespace-nowrap">用煤量（公噸）</th>
             </tr>
-            <tr class="bg-surface-warm text-earth-brown/80 text-left">
+            <tr class="bg-bg-border text-text-primary text-left">
               <th
                 v-for="y in COAL_YEARS"
                 :key="y"
-                class="px-3 pb-2 font-normal text-right whitespace-nowrap cursor-pointer select-none hover:text-earth-brown"
+                class="px-3 pb-2 font-normal text-right whitespace-nowrap cursor-pointer select-none"
                 :class="[y === selectedYear ? 'font-semibold' : '', activeSortKey === y || y === selectedYear ? 'text-green-mint' : '']"
                 :aria-sort="activeSortKey === y ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'"
                 @click="setSort(y)"
@@ -484,11 +484,11 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
             <tr
               v-for="(f, i) in tableRows"
               :key="f.管制編號"
-              class="border-t border-earth-brown/10 hover:bg-white/5"
+              class="border-t border-earth-brown/10"
             >
-              <td class="px-3 py-2 text-right text-earth-brown/50 tabular-nums whitespace-nowrap">{{ i + 1 }}</td>
-              <td class="px-3 py-2 text-earth-brown whitespace-nowrap">
-                {{ f.廠名 }}<span v-if="isStreetLevel(f)" class="text-earth-brown/50">＊</span>
+              <td class="td-dim px-3 py-2 text-right text-text-muted tabular-nums whitespace-nowrap">{{ i + 1 }}</td>
+              <td class="px-3 py-2 text-text-primary whitespace-nowrap">
+                {{ f.廠名 }}<span v-if="isStreetLevel(f)" class="td-dim text-text-muted">＊</span>
               </td>
               <td class="px-3 py-2 whitespace-nowrap">
                 <NuxtLink
@@ -499,7 +499,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
                 </NuxtLink>
               </td>
               <td class="px-3 py-2">
-                <span class="inline-flex items-center gap-1.5 text-earth-brown whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 text-text-primary whitespace-nowrap">
                   <span
                     class="inline-block w-2.5 h-2.5 rounded-full"
                     :style="{ backgroundColor: colorByIndustry[f.業別] }"
@@ -507,11 +507,11 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
                   {{ f.業別 }}
                 </span>
               </td>
-              <td class="px-3 py-2 text-earth-brown whitespace-nowrap">{{ f.縣市 }}</td>
+              <td class="px-3 py-2 text-text-primary whitespace-nowrap">{{ f.縣市 }}</td>
               <td
                 v-for="y in COAL_YEARS"
                 :key="y"
-                class="px-3 py-2 text-right text-earth-brown tabular-nums whitespace-nowrap"
+                class="px-3 py-2 text-right text-text-primary tabular-nums whitespace-nowrap"
                 :class="y === selectedYear ? 'font-semibold' : ''"
               >
                 {{ coalValueOf(f, y) > 0 ? formatApprox(coalValueOf(f, y)) : '—' }}<CoalTrend
@@ -561,3 +561,52 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
     </Teleport>
   </div>
 </template>
+
+<style scoped>
+.table-wrap::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+.table-wrap::-webkit-scrollbar-track {
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
+}
+
+.table-wrap::-webkit-scrollbar-thumb {
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.table-wrap::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .table-wrap {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
+}
+
+.tbl tbody tr:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
+}
+
+.tbl tbody tr:hover .td-dim {
+  color: var(--color-text-primary);
+}
+
+.tbl tbody tr:hover a {
+  color: var(--color-link-hover);
+}
+</style>
