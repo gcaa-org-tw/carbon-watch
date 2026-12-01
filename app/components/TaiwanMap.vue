@@ -517,6 +517,7 @@ const revealPoint = (key: string) => {
   const my = box.height / 4
   if (p.x >= box.left + mx && p.x <= box.right - mx && p.y >= box.top + my && p.y <= box.bottom - my) return
   const xy = pointXY.get(key)!
+  zoomAnchor = null
   zoom.translateTo(svg, xy[0], xy[1])
 }
 
