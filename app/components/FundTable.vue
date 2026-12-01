@@ -59,6 +59,10 @@ const SORT_FIELDS: Record<SortKey, keyof FundData> = {
 }
 const STRING_KEYS = new Set<SortKey>(['code', 'name'])
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+useTableScrollPadding(tableWrapRef)
+
 const sortKey = ref<SortKey>('coal')
 const sortDir = ref<'asc' | 'desc'>('desc')
 
@@ -119,7 +123,7 @@ const fundHref = (key: string): string =>
       </p>
     </div>
 
-    <div class="table-wrap wide-scrollbar">
+    <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl tbl-funds">
         <thead>
           <tr>
@@ -299,6 +303,7 @@ const fundHref = (key: string): string =>
   border-radius: 12px;
   overflow: auto;
   max-height: calc(100vh - 190px);
+  container-type: inline-size;
 }
 
 
@@ -538,5 +543,14 @@ const fundHref = (key: string): string =>
   .td-fund-link { font-size: 12.5px; }
   .td-num { font-size: 12.5px; }
   .td-code { font-size: 12px; }
+}
+
+@container (width < 800px) {
+  .tbl-funds th:nth-child(2) { width: 203px; }
+  .tbl-funds th:nth-child(3) { width: 93px; }
+  .tbl-funds th:nth-child(4) { width: 126px; }
+  .tbl-funds th:nth-child(5) { width: 93px; }
+  .tbl-funds th:nth-child(6) { width: 84px; }
+  .tbl-funds th:nth-child(7) { width: 109px; }
 }
 </style>

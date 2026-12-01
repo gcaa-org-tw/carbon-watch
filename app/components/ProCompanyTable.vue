@@ -190,6 +190,10 @@ const buildCell = (company: CompanyData, col: Col): Cell => {
   }
 }
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+useTableScrollPadding(tableWrapRef)
+
 /* ── 排序 ─────────────────────────────────────────────── */
 const defaultSortKey = (): keyof CompanyData => (props.coalFirst ? COAL_KEY : EMISSION_KEY)
 
@@ -274,7 +278,7 @@ const tableRows = computed(() =>
 
 <template>
   <div class="score-table">
-    <div class="table-wrap wide-scrollbar">
+    <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl tbl-pro" :class="{ 'tbl-hc': highContrast }">
         <thead>
           <tr>

@@ -206,6 +206,8 @@ const FOCUS_BOTTOM_GAP = 16
 
 const tableWrapRef = ref<HTMLDivElement | null>(null)
 
+useTableScrollPadding(tableWrapRef)
+
 watch(() => props.focusId, (id) => {
   const wrap = tableWrapRef.value
   const row = id ? wrap?.querySelector<HTMLElement>('tbody tr[aria-current="true"]') : null
