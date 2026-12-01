@@ -670,7 +670,10 @@ const trackPointerInput = (event: PointerEvent) => {
   pointerFocus = event.target instanceof Element && !!pointsG?.node()?.contains(event.target)
 }
 
-const trackKeyInput = () => {
+const MODALITY_KEYS = new Set(['Tab', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End', 'Enter', ' ', 'Escape'])
+
+const trackKeyInput = (event: KeyboardEvent) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || !MODALITY_KEYS.has(event.key)) return
   pointerFocus = false
 }
 
