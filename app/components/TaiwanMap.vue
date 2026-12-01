@@ -100,6 +100,7 @@ let hoveredKey: string | null = null
 let rovingKey: string | null = null
 let pointTapOrigin: { x: number, y: number } | null = null
 let pointerFocus = false
+let panning = false
 let zoomRun = 0
 let zoomAnchor: [number, number] | null = null
 let pageScroll = { x: 0, y: 0 }
@@ -260,6 +261,12 @@ const initMap = async () => {
   zoom = d3.zoom<SVGSVGElement, unknown>()
     .scaleExtent([1, maxScale])
     .clickDistance(GUARD_PX)
+    .on('start', (event) => {
+      panning = event.sourceEvent?.type === 'mousedown'
+    })
+    .on('end', () => {
+      panning = false
+    })
     .on('zoom', (event) => {
       if (event.sourceEvent) zoomAnchor = null
       g?.attr('transform', event.transform)
@@ -488,8 +495,9 @@ const focusedPointKey = () => {
 
 const followPoints = () => {
   const focused = focusedPointKey()
-  const anchor = focused && !pointerFocus ? pointScreen(focused) : null
+  const anchor = focused && !panning && !pointerFocus ? pointScreen(focused) : null
   if (focused && anchor) emit('pointHover', focused, anchor)
+  else if (focused) emit('pointLeave', focused)
   hoverPoint(null)
 }
 
@@ -535,7 +543,9 @@ const MOVE_KEYS: Record<string, 'next' | 'prev' | 'first' | 'last'> = {
 const bindPointLayer = () => {
   if (!pointsG) return
   pointsG
-    .on('mousemove', (event: MouseEvent) => hoverPoint(nearestPoint(event.clientX, event.clientY)))
+    .on('mousemove', (event: MouseEvent) => {
+      if (!panning) hoverPoint(nearestPoint(event.clientX, event.clientY))
+    })
     .on('mouseleave', () => hoverPoint(null))
     .on('click', (event: MouseEvent) => {
       event.stopPropagation()
