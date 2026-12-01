@@ -213,6 +213,9 @@ const setSort = (col: Col) => {
   }
 }
 
+const ariaSort = (col: Col): 'ascending' | 'descending' | undefined =>
+  sortKey.value === col.key ? (sortDir.value === 'asc' ? 'ascending' : 'descending') : undefined
+
 const arrow = (col: Col): string => {
   if (sortKey.value === col.key) return sortDir.value === 'desc' ? '↓' : '↑'
   return col.key === defaultSortKey() ? '↓' : ''
@@ -286,9 +289,14 @@ const tableRows = computed(() =>
                   'col-sticky': col.kind === 'company',
                 },
               ]"
-              @click="setSort(col)"
+              :aria-sort="ariaSort(col)"
             >
-              {{ col.label }}<span v-if="col.sortable" class="arrow">{{ arrow(col) }}</span>
+              <button v-if="col.sortable" type="button" class="sort-btn" @click="setSort(col)">
+                {{ col.label }}<span class="arrow">{{ arrow(col) }}</span>
+              </button>
+              <template v-else>
+                {{ col.label }}
+              </template>
             </th>
           </tr>
         </thead>

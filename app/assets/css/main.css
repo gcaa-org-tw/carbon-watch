@@ -246,3 +246,14 @@ body {
   outline: 2px solid var(--color-green-mint);
   outline-offset: 2px;
 }
+
+.sort-btn {
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.sort-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
