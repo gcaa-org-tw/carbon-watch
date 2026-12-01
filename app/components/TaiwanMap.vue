@@ -737,7 +737,9 @@ const resetZoom = () => {
   svg.transition()
     .duration(750)
     .call(zoom.transform as any, d3.zoomIdentity)
-    .on('end', () => g?.selectAll('.inset').style('display', null))
+    .on('end interrupt', () => {
+      if (run === zoomRun) g?.selectAll('.inset').style('display', null)
+    })
 }
 
 const setZoomLimits = () => {
