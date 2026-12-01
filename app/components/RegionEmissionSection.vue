@@ -70,8 +70,6 @@ const openingClick = ref<{ x: number, y: number } | null>(null)
 const REVEAL_ROWS = 3
 const GUARD_RADIUS = 4
 const POINT_TIP_WIDTH = 360
-const POINT_TIP_HEAD = 34
-const POINT_TIP_ROW = 46
 const SAME_SITE_M = 30
 const EARTH_RADIUS_M = 6371008.8
 const pointYearLabel = `${DATA_YEAR} 年工廠排放量`
@@ -370,8 +368,6 @@ const tipRows = computed(() => {
   }))
 })
 
-const tipFlipHeight = computed(() => POINT_TIP_HEAD + tipRows.value.length * POINT_TIP_ROW)
-
 const atMapGuard = (pointer: ScreenPoint) =>
   mapGuard.value !== null
   && Math.abs(pointer.x - mapGuard.value.x) <= GUARD_RADIUS
@@ -405,6 +401,10 @@ const handlePointActivate = async ({ key, input, anchor, pointer }: PointActivat
   if (!point) return
   if (pointer && atMapGuard(pointer)) {
     if (selectedRegion.value) handleMapClick(selectedRegion.value, pointer)
+    return
+  }
+  if (openTip.value?.key === key) {
+    closeOpenTip(input === 'keyboard')
     return
   }
   const [only] = point.factories
@@ -650,7 +650,7 @@ const heatItems = [
       :x="activeTip.x"
       :y="activeTip.y"
       :max-width="POINT_TIP_WIDTH"
-      :flip-height="tipFlipHeight"
+      measure
       :interactive="openTip !== null"
       class="bg-surface-warm text-earth-brown"
       @keydown="handleTipKeydown"
