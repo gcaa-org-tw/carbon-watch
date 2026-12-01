@@ -278,7 +278,7 @@ const heatItems = [
 
     <!-- Desktop layout -->
     <div v-if="!isPhone" class="map-layout">
-      <div ref="cardsContainerRef" class="region-list">
+      <div ref="cardsContainerRef" class="region-list wide-scrollbar-mouse">
         <div
           v-for="(region, index) in mergedRegions"
           :key="region.縣市"
@@ -378,7 +378,7 @@ const heatItems = [
       <div
         v-show="showMobileCarousel"
         ref="carouselRef"
-        class="region-carousel flex-shrink-0 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 pt-2"
+        class="wide-scrollbar-mouse flex-shrink-0 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 pt-2"
         style="-webkit-overflow-scrolling: touch;"
         @scroll="handleScroll"
       >
@@ -513,40 +513,18 @@ const heatItems = [
   background: var(--color-bg-overlay);
 }
 
-.region-list::-webkit-scrollbar,
-.region-carousel::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
-}
+@media not all and (hover: hover) and (pointer: fine) {
+  .region-list::-webkit-scrollbar {
+    width: 4px;
+  }
 
-.region-list::-webkit-scrollbar-track,
-.region-carousel::-webkit-scrollbar-track {
-  background: var(--color-bg-elevated);
-  border-left: 1px solid var(--color-bg-overlay);
-  border-top: 1px solid var(--color-bg-overlay);
-}
+  .region-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-.region-list::-webkit-scrollbar-thumb,
-.region-carousel::-webkit-scrollbar-thumb {
-  background: var(--color-green-300);
-  border-radius: 8px;
-  border: 3px solid var(--color-bg-elevated);
-}
-
-.region-list::-webkit-scrollbar-thumb:hover,
-.region-carousel::-webkit-scrollbar-thumb:hover {
-  background: var(--color-green-200);
-}
-
-.region-list::-webkit-scrollbar-corner,
-.region-carousel::-webkit-scrollbar-corner {
-  background: var(--color-bg-elevated);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .region-list,
-  .region-carousel {
-    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  .region-list::-webkit-scrollbar-thumb {
+    background: var(--color-bg-border);
+    border-radius: 2px;
   }
 }
 
