@@ -738,7 +738,7 @@ const heatItems = [
               variant="ghost"
               size="xs"
               aria-label="關閉"
-              class="-my-1"
+              class="tip-close -my-1"
               @click="closeOpenTip(tipFromKeyboard)"
             />
           </span>
@@ -845,6 +845,13 @@ const heatItems = [
 }
 
 .pinned :deep(.pin-close:focus-visible) {
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
+}
+
+:deep(.tip-close:focus-visible) {
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
   outline: 2px solid var(--color-green-mint);
   outline-offset: 2px;
 }
