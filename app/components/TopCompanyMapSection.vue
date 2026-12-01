@@ -323,6 +323,37 @@ onUnmounted(() => {
   max-height: 340px;
 }
 
+.co-list::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+.co-list::-webkit-scrollbar-track {
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
+}
+
+.co-list::-webkit-scrollbar-thumb {
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.co-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.co-list::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .co-list {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
+}
+
 .map-container {
   background: var(--color-bg-surface);
   position: relative;

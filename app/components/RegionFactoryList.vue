@@ -160,16 +160,34 @@ const rows = computed(() =>
 }
 
 .factory-rows::-webkit-scrollbar {
-  width: 4px;
+  width: 14px;
+  height: 14px;
 }
 
 .factory-rows::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
 }
 
 .factory-rows::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.factory-rows::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.factory-rows::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .factory-rows {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
 }
 
 .factory-row {
