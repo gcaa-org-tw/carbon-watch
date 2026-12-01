@@ -22,6 +22,11 @@ interface RegionFactory {
   緯度?: number
 }
 
+interface LocatedFactory extends RegionFactory {
+  經度: number
+  緯度: number
+}
+
 interface ScreenPoint {
   x: number
   y: number
@@ -31,7 +36,7 @@ interface FactoryPoint {
   key: string
   經度: number
   緯度: number
-  factories: RegionFactory[]
+  factories: LocatedFactory[]
 }
 
 interface PointTip extends ScreenPoint {
@@ -67,6 +72,8 @@ const GUARD_RADIUS = 4
 const POINT_TIP_WIDTH = 360
 const POINT_TIP_HEAD = 34
 const POINT_TIP_ROW = 46
+const SAME_SITE_M = 30
+const EARTH_RADIUS_M = 6371008.8
 const pointYearLabel = `${DATA_YEAR} 年工廠排放量`
 
 const previewTip = ref<PointTip | null>(null)
@@ -297,19 +304,40 @@ const hoverShare = computed(() => {
   return `佔全台製造業排放 ${p < 0.1 ? '<0.1' : p.toFixed(1)}%`
 })
 
+const metersApart = (a: LocatedFactory, b: LocatedFactory) => {
+  const toRad = Math.PI / 180
+  const dx = (b.經度 - a.經度) * toRad * Math.cos((a.緯度 + b.緯度) / 2 * toRad)
+  const dy = (b.緯度 - a.緯度) * toRad
+  return Math.hypot(dx, dy) * EARTH_RADIUS_M
+}
+
+const groupSameSites = (factories: LocatedFactory[]) => {
+  const groups: LocatedFactory[][] = []
+  const rest = [...factories]
+  while (rest.length) {
+    const group = rest.splice(0, 1)
+    for (let i = 0; i < group.length; i++) {
+      for (let j = rest.length - 1; j >= 0; j--) {
+        if (metersApart(group[i]!, rest[j]!) <= SAME_SITE_M) group.push(...rest.splice(j, 1))
+      }
+    }
+    groups.push(group)
+  }
+  return groups
+}
+
 const factoryPoints = computed<FactoryPoint[]>(() => {
   if (!selectedRegion.value) return []
-  const byCoordinate = new Map<string, FactoryPoint>()
-  for (const f of regionFactoryList as RegionFactory[]) {
-    if (f.縣市 !== selectedRegion.value || f.經度 === undefined || f.緯度 === undefined) continue
-    const key = `${f.經度},${f.緯度}`
-    const point = byCoordinate.get(key) ?? { key, 經度: f.經度, 緯度: f.緯度, factories: [] }
-    point.factories.push(f)
-    byCoordinate.set(key, point)
-  }
+  const located = (regionFactoryList as RegionFactory[]).filter(
+    (f): f is LocatedFactory => f.縣市 === selectedRegion.value && f.經度 !== undefined && f.緯度 !== undefined,
+  )
   const total = (p: FactoryPoint) => p.factories.reduce((sum, f) => sum + f.總排放量, 0)
-  return [...byCoordinate.values()]
-    .map(p => ({ ...p, factories: [...p.factories].sort((a, b) => b.總排放量 - a.總排放量) }))
+  return groupSameSites(located)
+    .map((group) => {
+      const factories = [...group].sort((a, b) => b.總排放量 - a.總排放量)
+      const lead = factories[0]!
+      return { key: `${lead.經度},${lead.緯度}`, 經度: lead.經度, 緯度: lead.緯度, factories }
+    })
     .sort((a, b) => total(a) - total(b))
 })
 
