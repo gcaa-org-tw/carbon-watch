@@ -101,6 +101,7 @@ let rovingKey: string | null = null
 let pointTapOrigin: { x: number, y: number } | null = null
 let pointerFocus = false
 let zoomRun = 0
+let zoomAnchor: [number, number] | null = null
 let pageScroll = { x: 0, y: 0 }
 let mapProjection: d3.GeoProjection | null = null
 let offshoreBounds = new Map<string, [[number, number], [number, number]]>()
@@ -260,6 +261,7 @@ const initMap = async () => {
     .scaleExtent([1, maxScale])
     .clickDistance(GUARD_PX)
     .on('zoom', (event) => {
+      if (event.sourceEvent) zoomAnchor = null
       g?.attr('transform', event.transform)
       viewTransform = event.transform
       zoomScale = event.transform.k
@@ -690,6 +692,7 @@ const zoomToRegion = async (regionName: string) => {
   const height = container.clientHeight
 
   const run = ++zoomRun
+  zoomAnchor = null
   // Load TopoJSON data again for bounds calculation
   const topoData = await import('~/assets/tw-counties.json')
   if (run !== zoomRun) return
@@ -738,6 +741,7 @@ const resetZoom = () => {
   if (!svg || !zoom) return
 
   const run = ++zoomRun
+  zoomAnchor = null
   fitScale = 1
   fitBounds = null
   setZoomLimits()
@@ -780,11 +784,30 @@ const scaleStrokes = () => {
   })
 }
 
+const centralPoint = (): [number, number] | null => {
+  const xy = [...pointXY.values()]
+  if (!xy.length) return null
+  const xs = xy.map(p => p[0])
+  const ys = xy.map(p => p[1])
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2
+  return xy.reduce((best, p) => (Math.hypot(p[0] - cx, p[1] - cy) < Math.hypot(best[0] - cx, best[1] - cy) ? p : best))
+}
+
 const zoomBy = (factor: number) => {
   if (!svg || !zoom) return
   const hadFocus = !!zoomControlsRef.value?.contains(document.activeElement)
   const run = svg.transition().duration(250)
-  zoom.scaleBy(run, factor)
+  if (factor > 1 && zoomScale <= fitScale * 1.001) zoomAnchor = centralPoint()
+  if (zoomAnchor) {
+    const { width, height } = drawnSize
+    const k = Math.max(zoomMin.value, Math.min(zoomMax.value, zoomScale * factor))
+    const target = d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-zoomAnchor[0], -zoomAnchor[1])
+    zoom.transform(run, zoom.constrain()(target, [[0, 0], [width, height]], zoom.translateExtent()))
+  }
+  else {
+    zoom.scaleBy(run, factor)
+  }
   run.on('end', () => nextTick(() => {
     const active = document.activeElement
     if (!hadFocus || (zoomControlsRef.value?.contains(active) && !(active as HTMLButtonElement).disabled)) return
