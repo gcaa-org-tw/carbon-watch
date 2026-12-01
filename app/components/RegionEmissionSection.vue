@@ -80,6 +80,7 @@ const previewTip = ref<PointTip | null>(null)
 const openTip = ref<PointTip | null>(null)
 const pointTipRef = ref<HTMLElement | null>(null)
 const mapGuard = ref<ScreenPoint | null>(null)
+let focusTipOnMeasure = false
 
 const regionSlugMap: Record<string, string> = {
   '台北市': 'taipei',
@@ -400,6 +401,19 @@ const closeOpenTip = (refocus = false) => {
   previewTip.value = null
 }
 
+const focusTipLink = () => {
+  const link = pointTipRef.value?.querySelector('a')
+  link?.focus({ preventScroll: true })
+  return !!link && document.activeElement === link
+}
+
+const handleTipMeasured = async () => {
+  if (!focusTipOnMeasure) return
+  focusTipOnMeasure = false
+  await nextTick()
+  focusTipLink()
+}
+
 const handlePointActivate = async ({ key, keys, input, anchor, pointer, zoomed }: PointActivation) => {
   const point = factoryPoints.value.find(p => p.key === key)
   if (!point) return
@@ -420,7 +434,7 @@ const handlePointActivate = async ({ key, keys, input, anchor, pointer, zoomed }
   openTip.value = { key, keys, ...anchor }
   if (input !== 'keyboard') return
   await nextTick()
-  pointTipRef.value?.querySelector('a')?.focus()
+  focusTipOnMeasure = !focusTipLink()
 }
 
 const handleTipKeydown = (event: KeyboardEvent) => {
@@ -678,6 +692,7 @@ const heatItems = [
       :interactive="openTip !== null"
       class="bg-surface-warm text-earth-brown"
       @keydown="handleTipKeydown"
+      @measured="handleTipMeasured"
     >
       <div ref="pointTipRef" :role="openTip ? 'dialog' : undefined" :aria-label="openTip ? pointYearLabel : undefined">
         <div class="flex justify-between gap-3 px-3 py-2 bg-surface-mint border-b border-earth-brown/20 rounded-t-lg text-xs whitespace-nowrap">

@@ -10,6 +10,8 @@ interface Props {
 
 defineOptions({ inheritAttrs: false })
 
+const emit = defineEmits<{ measured: [] }>()
+
 const props = withDefaults(defineProps<Props>(), {
   maxWidth: undefined,
   flipHeight: undefined,
@@ -28,7 +30,9 @@ onMounted(() => {
   if (!props.measure || !boxRef.value) return
   observer = new ResizeObserver(() => {
     const el = boxRef.value
-    if (el) size.value = { width: el.offsetWidth, height: el.offsetHeight }
+    if (!el) return
+    size.value = { width: el.offsetWidth, height: el.offsetHeight }
+    emit('measured')
   })
   observer.observe(boxRef.value)
 })
