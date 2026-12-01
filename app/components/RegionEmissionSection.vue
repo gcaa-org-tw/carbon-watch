@@ -81,6 +81,7 @@ const openTip = ref<PointTip | null>(null)
 const pointTipRef = ref<HTMLElement | null>(null)
 const mapGuard = ref<ScreenPoint | null>(null)
 let focusTipOnMeasure = false
+let tipFromKeyboard = false
 
 const regionSlugMap: Record<string, string> = {
   '台北市': 'taipei',
@@ -432,6 +433,7 @@ const handlePointActivate = async ({ key, keys, input, anchor, pointer, zoomed }
   }
   previewTip.value = null
   openTip.value = { key, keys, ...anchor }
+  tipFromKeyboard = input === 'keyboard'
   if (input !== 'keyboard') return
   await nextTick()
   focusTipOnMeasure = !focusTipLink()
@@ -439,7 +441,7 @@ const handlePointActivate = async ({ key, keys, input, anchor, pointer, zoomed }
 
 const handleTipKeydown = (event: KeyboardEvent) => {
   if (event.key !== 'Tab' || !openTip.value || !pointTipRef.value) return
-  const links = pointTipRef.value.querySelectorAll('a')
+  const links = pointTipRef.value.querySelectorAll('a, button')
   const edge = event.shiftKey ? links[0] : links[links.length - 1]
   if (document.activeElement !== edge) return
   event.preventDefault()
@@ -695,9 +697,21 @@ const heatItems = [
       @measured="handleTipMeasured"
     >
       <div ref="pointTipRef" :role="openTip ? 'dialog' : undefined" :aria-label="openTip ? pointYearLabel : undefined">
-        <div class="flex justify-between gap-3 px-3 py-2 bg-surface-mint border-b border-earth-brown/20 rounded-t-lg text-xs whitespace-nowrap">
+        <div class="sticky top-0 z-10 flex items-center justify-between gap-3 px-3 py-2 bg-surface-mint border-b border-earth-brown/20 rounded-t-lg text-xs whitespace-nowrap">
           <span>{{ pointYearLabel }}</span>
-          <span v-if="tipRows.length > 1">{{ tipRows.length }} 座</span>
+          <span class="flex items-center gap-2">
+            <span v-if="tipRows.length > 1">{{ tipRows.length }} 座</span>
+            <UButton
+              v-if="openTip"
+              icon="i-heroicons-x-mark-20-solid"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              aria-label="關閉"
+              class="-my-1"
+              @click="closeOpenTip(tipFromKeyboard)"
+            />
+          </span>
         </div>
         <ul>
           <li v-for="row in tipRows" :key="row.key" class="border-t border-earth-brown/15 first:border-t-0">
