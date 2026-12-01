@@ -66,6 +66,7 @@ body {
   --color-status-bad:   #F24E4E; /* st-bad   — 遠低於期望 */
   --color-status-warn-strong: #946829; /* st-warn-strong — warn as a filled background */
   --color-status-bad-strong:  #C0504A;
+  --color-status-bad-on-hover: #FF8F8F;
 
   /* Aliases used by existing components */
   --color-accent-blue:   #3DDBC2; /* → status-ok */
@@ -146,6 +147,7 @@ body {
   --color-status-bad:   var(--color-status-bad);
   --color-status-warn-strong: var(--color-status-warn-strong);
   --color-status-bad-strong:  var(--color-status-bad-strong);
+  --color-status-bad-on-hover: var(--color-status-bad-on-hover);
 
   /* Legacy accent aliases */
   --color-accent-blue:   var(--color-accent-blue);

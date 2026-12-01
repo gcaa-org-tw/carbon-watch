@@ -462,6 +462,16 @@ const fundHref = (key: string): string =>
   color: var(--color-text-muted);
 }
 
+.tbl tbody tr:hover .td-code {
+  color: var(--color-link-hover);
+}
+
+.tbl tbody tr:hover .td-static,
+.tbl tbody tr:hover .td-dash,
+.tbl tbody tr:hover .coal-none {
+  color: var(--color-text-primary);
+}
+
 .coal-tag {
   display: inline-block;
   min-width: 26px;

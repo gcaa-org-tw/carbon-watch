@@ -551,8 +551,18 @@ const legendItems = [
 }
 
 .tbl tbody tr:hover .td-muted,
-.tbl tbody tr:hover .td-rank {
+.tbl tbody tr:hover .td-rank,
+.tbl tbody tr:hover .td-year-note,
+.tbl tbody tr:hover .dot-empty {
   color: var(--color-text-primary);
+}
+
+.tbl tbody tr:hover .td-company {
+  color: var(--color-link-hover);
+}
+
+.tbl tbody tr:hover .td-coal {
+  color: var(--color-status-bad-on-hover);
 }
 
 .tbl tbody td.r { text-align: right; }

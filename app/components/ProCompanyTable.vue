@@ -461,8 +461,18 @@ const tableRows = computed(() =>
   box-shadow: inset 3px 0 0 var(--color-green-300);
 }
 
-.tbl tbody tr:hover .td-muted {
+.tbl tbody tr:hover .td-muted,
+.tbl tbody tr:hover .td-year-note {
   color: var(--color-text-primary);
+}
+
+.tbl tbody tr:hover .td-company,
+.tbl tbody tr:hover .td-tone-good {
+  color: var(--color-link-hover);
+}
+
+.tbl tbody tr:hover .td-tone-bad {
+  color: var(--color-status-bad-on-hover);
 }
 
 .tbl tbody td.r { text-align: right; }
