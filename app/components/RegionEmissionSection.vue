@@ -41,10 +41,12 @@ interface FactoryPoint {
 
 interface PointTip extends ScreenPoint {
   key: string
+  keys: string[]
 }
 
 interface PointActivation {
   key: string
+  keys: string[]
   input: 'mouse' | 'touch' | 'keyboard'
   anchor: ScreenPoint
   pointer: ScreenPoint | null
@@ -356,9 +358,9 @@ const activeTip = computed(() => openTip.value ?? previewTip.value)
 const focusRoute = (ubn: string) => ({ path: '/companies/', query: { focus: ubn } })
 
 const tipRows = computed(() => {
-  const key = activeTip.value?.key
-  const point = factoryPoints.value.find(p => p.key === key)
-  return (point?.factories ?? []).map(f => ({
+  const keys = activeTip.value?.keys ?? []
+  const factories = factoryPoints.value.filter(p => keys.includes(p.key)).flatMap(p => p.factories)
+  return factories.sort((a, b) => b.總排放量 - a.總排放量).map(f => ({
     key: f.管制編號,
     公司: f.公司,
     廠名: f.廠名,
@@ -377,7 +379,7 @@ const releaseMapGuard = (event: MouseEvent) => {
 }
 
 const handlePointHover = (key: string, anchor: ScreenPoint) => {
-  previewTip.value = { key, ...anchor }
+  previewTip.value = { key, keys: [key], ...anchor }
 }
 
 const handlePointLeave = (key: string) => {
@@ -397,7 +399,7 @@ const closeOpenTip = (refocus = false) => {
   previewTip.value = null
 }
 
-const handlePointActivate = async ({ key, input, anchor, pointer }: PointActivation) => {
+const handlePointActivate = async ({ key, keys, input, anchor, pointer }: PointActivation) => {
   const point = factoryPoints.value.find(p => p.key === key)
   if (!point) return
   if (pointer && atMapGuard(pointer)) {
@@ -409,12 +411,12 @@ const handlePointActivate = async ({ key, input, anchor, pointer }: PointActivat
     return
   }
   const [only] = point.factories
-  if (input !== 'touch' && point.factories.length === 1 && only) {
+  if (input !== 'touch' && keys.length === 1 && point.factories.length === 1 && only) {
     await navigateTo(focusRoute(only.事業統編))
     return
   }
   previewTip.value = null
-  openTip.value = { key, ...anchor }
+  openTip.value = { key, keys, ...anchor }
   if (input !== 'keyboard') return
   await nextTick()
   pointTipRef.value?.querySelector('a')?.focus()
@@ -451,7 +453,7 @@ const handleWindowScroll = () => {
   const key = previewTip.value?.key
   if (!openTip.value && key && active instanceof SVGElement && active.getAttribute('data-point-key') === key) {
     const box = active.getBoundingClientRect()
-    previewTip.value = { key, x: box.left + box.width / 2, y: box.top + box.height / 2 }
+    previewTip.value = { key, keys: [key], x: box.left + box.width / 2, y: box.top + box.height / 2 }
     return
   }
   clearPointTips()

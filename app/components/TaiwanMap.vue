@@ -26,6 +26,7 @@ interface ScreenPoint {
 
 interface PointActivation {
   key: string
+  keys: string[]
   input: 'mouse' | 'touch' | 'keyboard'
   anchor: ScreenPoint
   pointer: ScreenPoint | null
@@ -441,27 +442,26 @@ const pointScreen = (key: string): ScreenPoint | null => {
   return { x: box.left + viewTransform.applyX(xy[0]), y: box.top + viewTransform.applyY(xy[1]) }
 }
 
-const nearestPoint = (clientX: number, clientY: number): string | null => {
-  let best: string | null = null
-  let bestDist = POINT_HIT_R + 0.5
+const pointsNear = (clientX: number, clientY: number): string[] => {
+  const near: [string, number][] = []
   for (const key of pointXY.keys()) {
     const p = pointScreen(key)
     if (!p) continue
     const dist = Math.hypot(p.x - clientX, p.y - clientY)
-    if (dist < bestDist) {
-      best = key
-      bestDist = dist
-    }
+    if (dist < POINT_HIT_R + 0.5) near.push([key, dist])
   }
-  return best
+  return near.sort((a, b) => a[1] - b[1]).map(([key]) => key)
 }
+
+const nearestPoint = (clientX: number, clientY: number): string | null => pointsNear(clientX, clientY)[0] ?? null
 
 const pointElement = (key: string) =>
   pointsG?.select<SVGGElement>(`g.factory-point[data-point-key="${CSS.escape(key)}"]`).node() ?? null
 
-const activatePoint = (key: string, input: PointActivation['input'], pointer: ScreenPoint | null) => {
-  const anchor = pointScreen(key)
-  if (anchor) emit('pointActivate', { key, input, anchor, pointer })
+const activatePoint = (keys: string[], input: PointActivation['input'], pointer: ScreenPoint | null) => {
+  const [key] = keys
+  const anchor = key ? pointScreen(key) : null
+  if (key && anchor) emit('pointActivate', { key, keys, input, anchor, pointer })
 }
 
 const hoverPoint = (key: string | null) => {
@@ -534,11 +534,12 @@ const bindPointLayer = () => {
       if (Date.now() < suppressClickUntil) return
       const own = (event.target as Element).closest('g.factory-point')?.getAttribute('data-point-key') ?? null
       if (event.detail === 0) {
-        if (own) activatePoint(own, 'keyboard', null)
+        if (own) activatePoint([own], 'keyboard', null)
         return
       }
-      const key = nearestPoint(event.clientX, event.clientY) ?? own
-      if (key) activatePoint(key, 'mouse', { x: event.clientX, y: event.clientY })
+      const near = pointsNear(event.clientX, event.clientY)
+      const keys = near.length ? near : own ? [own] : []
+      activatePoint(keys, 'mouse', { x: event.clientX, y: event.clientY })
     })
     .on('touchstart', (event: TouchEvent) => {
       pointTapOrigin = event.touches.length === 1
@@ -551,11 +552,12 @@ const bindPointLayer = () => {
       const moved = !ct || Math.hypot(ct.clientX - pointTapOrigin.x, ct.clientY - pointTapOrigin.y) > 12
       pointTapOrigin = null
       if (moved) return
-      const key = nearestPoint(ct.clientX, ct.clientY)
-        ?? (event.target as Element).closest('g.factory-point')?.getAttribute('data-point-key')
-      if (!key) return
+      const near = pointsNear(ct.clientX, ct.clientY)
+      const own = (event.target as Element).closest('g.factory-point')?.getAttribute('data-point-key')
+      const keys = near.length ? near : own ? [own] : []
+      if (!keys.length) return
       suppressClickUntil = Date.now() + 700
-      activatePoint(key, 'touch', null)
+      activatePoint(keys, 'touch', null)
     })
 }
 
@@ -605,7 +607,7 @@ const drawPoints = () => {
       }
       if (event.key !== 'Enter' && event.key !== ' ') return
       event.preventDefault()
-      activatePoint(d.key, 'keyboard', null)
+      activatePoint([d.key], 'keyboard', null)
     })
 
   for (const ring of ['point-halo', 'point-focus']) {
