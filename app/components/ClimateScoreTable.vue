@@ -235,7 +235,7 @@ const legendItems = [
       <NuxtLink v-else to="/methodology" class="legend-link">了解分級標準 →</NuxtLink>
     </div>
 
-    <div ref="tableWrapRef" class="table-wrap">
+    <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl" :class="{ 'has-rank': showRank, 'tbl-hc': highContrast }">
         <thead>
           <tr>
@@ -419,36 +419,6 @@ const legendItems = [
   max-height: calc(100vh - 190px);
 }
 
-.table-wrap::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
-}
-
-.table-wrap::-webkit-scrollbar-track {
-  background: var(--color-bg-elevated);
-  border-left: 1px solid var(--color-bg-overlay);
-  border-top: 1px solid var(--color-bg-overlay);
-}
-
-.table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-green-300);
-  border-radius: 8px;
-  border: 3px solid var(--color-bg-elevated);
-}
-
-.table-wrap::-webkit-scrollbar-thumb:hover {
-  background: var(--color-green-200);
-}
-
-.table-wrap::-webkit-scrollbar-corner {
-  background: var(--color-bg-elevated);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .table-wrap {
-    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
-  }
-}
 
 .tbl {
   width: 100%;
