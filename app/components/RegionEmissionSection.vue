@@ -564,7 +564,7 @@ const heatItems = [
 
     <!-- Mobile layout -->
     <div v-else class="flex flex-col gap-4" style="height: calc(80vh - 6rem);">
-      <div class="mobile-map" :class="showMobileCarousel ? 'flex-1 min-h-0' : 'flex-1'">
+      <div class="mobile-map" :class="showMobileCarousel ? 'flex-1 min-h-0' : 'flex-1'" @mousemove="releaseMapGuard">
         <div v-if="selectedRegion" class="region-actions">
           <div class="rname">{{ selectedRegion }}</div>
           <NuxtLink :to="companiesUrl" class="btn-act">
