@@ -68,6 +68,7 @@ const style = computed(() => {
     left: `${left}px`,
     top: `${top}px`,
     ...(props.maxWidth === undefined ? {} : { maxWidth: `${props.maxWidth}px` }),
+    ...(props.measure ? { maxHeight: `calc(100vh - ${2 * EDGE}px)`, overflowY: 'auto' as const } : {}),
     ...(props.measure && !size.value ? { visibility: 'hidden' as const } : {}),
   }
 })
