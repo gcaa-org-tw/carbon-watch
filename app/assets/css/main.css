@@ -242,9 +242,17 @@ body {
   }
 }
 
-.table-wrap a:focus-visible {
-  outline: 2px solid var(--color-green-mint);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-green-mint);
+    outline-offset: 2px;
+  }
+
+  .wide-scrollbar:focus-visible,
+  .wide-scrollbar-mouse:focus-visible,
+  .wide-scrollbar-mouse :focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 .sort-btn {
