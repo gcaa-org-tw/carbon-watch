@@ -162,8 +162,8 @@ const handleSelect = (factory: CoalMapFactory) => {
 }
 
 // Hover tooltip
-const TOOLTIP_OFFSET = 14
 const TOOLTIP_MAX_WIDTH = 300
+const TOOLTIP_FLIP_HEIGHT = 120
 const hovered = ref<CoalMapFactory | null>(null)
 const mousePos = ref<{ x: number, y: number }>({ x: 0, y: 0 })
 
@@ -178,20 +178,6 @@ const handleLeave = () => {
 
 watch(selectedYear, () => {
   hovered.value = null
-})
-
-const tooltipStyle = computed(() => {
-  let x = mousePos.value.x + TOOLTIP_OFFSET
-  let y = mousePos.value.y + TOOLTIP_OFFSET
-  if (typeof window !== 'undefined') {
-    if (x + TOOLTIP_MAX_WIDTH > window.innerWidth) {
-      x = Math.max(8, mousePos.value.x - TOOLTIP_MAX_WIDTH - TOOLTIP_OFFSET)
-    }
-    if (y + 120 > window.innerHeight) {
-      y = Math.max(8, mousePos.value.y - 120 - TOOLTIP_OFFSET)
-    }
-  }
-  return { left: `${x}px`, top: `${y}px` }
 })
 
 const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
@@ -545,20 +531,21 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
     </div>
 
     <!-- Hover tooltip -->
-    <Teleport to="body">
-      <div
-        v-if="hovered"
-        class="fixed z-50 pointer-events-none bg-surface-mint border border-earth-brown/30 rounded-lg shadow-xl px-3 py-2"
-        :style="{ ...tooltipStyle, maxWidth: `${TOOLTIP_MAX_WIDTH}px` }"
-      >
-        <div class="font-semibold text-green-mint text-sm whitespace-nowrap">
-          {{ hovered.廠名 }}
-        </div>
-        <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">
-          {{ hovered.業別 }} · {{ hovered.縣市 }} · {{ formatApproxWithUnit(coalValueOf(hovered, selectedYear), '公噸') }}
-        </div>
+    <MapTooltip
+      v-if="hovered"
+      :x="mousePos.x"
+      :y="mousePos.y"
+      :max-width="TOOLTIP_MAX_WIDTH"
+      :flip-height="TOOLTIP_FLIP_HEIGHT"
+      class="bg-surface-mint px-3 py-2"
+    >
+      <div class="font-semibold text-green-mint text-sm whitespace-nowrap">
+        {{ hovered.廠名 }}
       </div>
-    </Teleport>
+      <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">
+        {{ hovered.業別 }} · {{ hovered.縣市 }} · {{ formatApproxWithUnit(coalValueOf(hovered, selectedYear), '公噸') }}
+      </div>
+    </MapTooltip>
   </div>
 </template>
 

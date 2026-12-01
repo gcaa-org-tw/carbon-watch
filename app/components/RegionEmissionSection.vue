@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch, resolveComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import regionEmissionList from '~/assets/data/region-emission-list.json'
+import regionFactoryList from '~/assets/data/region-factory-list.json'
 
 interface RegionEmission {
   縣市: string
@@ -10,7 +11,50 @@ interface RegionEmission {
   企業數: number
 }
 
+interface RegionFactory {
+  管制編號: string
+  廠名: string
+  事業統編: string
+  公司: string
+  縣市: string
+  總排放量: number
+  經度?: number
+  緯度?: number
+}
+
+interface LocatedFactory extends RegionFactory {
+  經度: number
+  緯度: number
+}
+
+interface ScreenPoint {
+  x: number
+  y: number
+}
+
+interface FactoryPoint {
+  key: string
+  經度: number
+  緯度: number
+  factories: LocatedFactory[]
+}
+
+interface PointTip extends ScreenPoint {
+  key: string
+  keys: string[]
+}
+
+interface PointActivation {
+  key: string
+  keys: string[]
+  input: 'mouse' | 'touch' | 'keyboard'
+  anchor: ScreenPoint
+  pointer: ScreenPoint | null
+  zoomed: boolean
+}
+
 const regions = regionEmissionList as RegionEmission[]
+const NuxtLink = resolveComponent('NuxtLink')
 
 const activeCardIndex = ref(0)
 const highlightedRegion = ref<string | null>(null)
@@ -21,12 +65,22 @@ const isPhone = ref(false)
 const blinkingRegion = ref<string | null>(null)
 const mapLoaded = ref(false)
 const hoveredRegion = ref<string | null>(null)
-const hoveredCard = ref<string | null>(null)
 const hoverPos = ref({ x: 0, y: 0 })
 const phoneFactoryListRef = ref<ComponentPublicInstance | null>(null)
 const openingClick = ref<{ x: number, y: number } | null>(null)
 
 const REVEAL_ROWS = 3
+const GUARD_RADIUS = 4
+const POINT_TIP_WIDTH = 360
+const SAME_SITE_M = 30
+const EARTH_RADIUS_M = 6371008.8
+const pointYearLabel = `${DATA_YEAR} 年工廠排放量`
+
+const previewTip = ref<PointTip | null>(null)
+const openTip = ref<PointTip | null>(null)
+const pointTipRef = ref<HTMLElement | null>(null)
+const mapGuard = ref<ScreenPoint | null>(null)
+let focusTipOnMeasure = false
 
 const regionSlugMap: Record<string, string> = {
   '台北市': 'taipei',
@@ -182,7 +236,8 @@ const revealFactoryListStart = (card: HTMLElement, container: HTMLElement) => {
   if (overflow > 0) container.scrollBy({ top: overflow, behavior: 'smooth' })
 }
 
-const handleMapClick = async (regionName: string) => {
+const handleMapClick = async (regionName: string, pointer: ScreenPoint | null = null) => {
+  mapGuard.value = pointer
   if (isPhone.value) {
     await selectRegionOnMobile(regionName)
     return
@@ -208,7 +263,6 @@ const handleMapClick = async (regionName: string) => {
 }
 
 const handleCardHover = (regionName: string | null) => {
-  hoveredCard.value = regionName
   if (!isPhone.value && !selectedRegion.value) {
     highlightedRegion.value = regionName
   }
@@ -216,7 +270,7 @@ const handleCardHover = (regionName: string | null) => {
 
 const releasePin = () => {
   selectedRegion.value = null
-  highlightedRegion.value = hoveredCard.value
+  highlightedRegion.value = null
 }
 
 const scrollCardIntoView = (regionName: string) => {
@@ -248,6 +302,196 @@ const hoverShare = computed(() => {
   const p = regionDataMap[hoveredRegion.value]?.總排放量佔比 ?? 0
   if (p <= 0) return '無製造業排碳大戶'
   return `佔全台製造業排放 ${p < 0.1 ? '<0.1' : p.toFixed(1)}%`
+})
+
+const metersApart = (a: LocatedFactory, b: LocatedFactory) => {
+  const toRad = Math.PI / 180
+  const dx = (b.經度 - a.經度) * toRad * Math.cos((a.緯度 + b.緯度) / 2 * toRad)
+  const dy = (b.緯度 - a.緯度) * toRad
+  return Math.hypot(dx, dy) * EARTH_RADIUS_M
+}
+
+const groupSameSites = (factories: LocatedFactory[]) => {
+  const groups: LocatedFactory[][] = []
+  const rest = [...factories]
+  while (rest.length) {
+    const group = rest.splice(0, 1)
+    for (let i = 0; i < group.length; i++) {
+      for (let j = rest.length - 1; j >= 0; j--) {
+        if (metersApart(group[i]!, rest[j]!) <= SAME_SITE_M) group.push(...rest.splice(j, 1))
+      }
+    }
+    groups.push(group)
+  }
+  return groups
+}
+
+const factoryPoints = computed<FactoryPoint[]>(() => {
+  if (!selectedRegion.value) return []
+  const located = (regionFactoryList as RegionFactory[]).filter(
+    (f): f is LocatedFactory => f.縣市 === selectedRegion.value && f.經度 !== undefined && f.緯度 !== undefined,
+  )
+  const total = (p: FactoryPoint) => p.factories.reduce((sum, f) => sum + f.總排放量, 0)
+  return groupSameSites(located)
+    .map((group) => {
+      const factories = [...group].sort((a, b) => b.總排放量 - a.總排放量)
+      const lead = factories[0]!
+      return { key: `${lead.經度},${lead.緯度}`, 經度: lead.經度, 緯度: lead.緯度, factories }
+    })
+    .sort((a, b) => total(b) - total(a))
+})
+
+const mapPoints = computed(() =>
+  factoryPoints.value.map((p) => {
+    const names = p.factories.map(f => `${f.公司} ${f.廠名} ${formatEmissions(f.總排放量)}`).join('、')
+    return {
+      key: p.key,
+      經度: p.經度,
+      緯度: p.緯度,
+      count: p.factories.length,
+      label: p.factories.length > 1 ? `${p.factories.length} 座工廠：${names}` : names,
+      expanded: openTip.value?.key === p.key,
+    }
+  })
+)
+
+const activeTip = computed(() => openTip.value ?? previewTip.value)
+
+const focusRoute = (ubn: string) => ({ path: '/companies/', query: { focus: ubn } })
+
+const tipRows = computed(() => {
+  const keys = activeTip.value?.keys ?? []
+  const factories = factoryPoints.value.filter(p => keys.includes(p.key)).flatMap(p => p.factories)
+  return factories.sort((a, b) => b.總排放量 - a.總排放量).map(f => ({
+    key: f.管制編號,
+    公司: f.公司,
+    廠名: f.廠名,
+    排放量: formatEmissions(f.總排放量),
+    to: focusRoute(f.事業統編),
+  }))
+})
+
+const atMapGuard = (pointer: ScreenPoint) =>
+  mapGuard.value !== null
+  && Math.abs(pointer.x - mapGuard.value.x) <= GUARD_RADIUS
+  && Math.abs(pointer.y - mapGuard.value.y) <= GUARD_RADIUS
+
+const releaseMapGuard = (event: MouseEvent) => {
+  if (mapGuard.value && !atMapGuard({ x: event.clientX, y: event.clientY })) mapGuard.value = null
+}
+
+const handlePointHover = (key: string, anchor: ScreenPoint) => {
+  previewTip.value = { key, keys: [key], ...anchor }
+}
+
+const handlePointLeave = (key: string) => {
+  if (previewTip.value?.key === key) previewTip.value = null
+}
+
+const focusPoint = (key: string) => {
+  const el = document.querySelector(`.factory-point[data-point-key="${CSS.escape(key)}"]`)
+  if (el instanceof SVGElement) el.focus({ preventScroll: true })
+}
+
+const closeOpenTip = (refocus = false) => {
+  const key = openTip.value?.key
+  openTip.value = null
+  if (!refocus || !key) return
+  focusPoint(key)
+  previewTip.value = null
+}
+
+const focusTipLink = () => {
+  const link = pointTipRef.value?.querySelector('a')
+  link?.focus({ preventScroll: true })
+  return !!link && document.activeElement === link
+}
+
+const handleTipMeasured = async () => {
+  if (!focusTipOnMeasure) return
+  focusTipOnMeasure = false
+  await nextTick()
+  focusTipLink()
+}
+
+const handlePointActivate = async ({ key, keys, input, anchor, pointer, zoomed }: PointActivation) => {
+  const point = factoryPoints.value.find(p => p.key === key)
+  if (!point) return
+  if (pointer && !zoomed && atMapGuard(pointer)) {
+    if (selectedRegion.value) handleMapClick(selectedRegion.value, pointer)
+    return
+  }
+  if (openTip.value?.key === key) {
+    closeOpenTip(input === 'keyboard')
+    return
+  }
+  const [only] = point.factories
+  if (input !== 'touch' && keys.length === 1 && point.factories.length === 1 && only) {
+    await navigateTo(focusRoute(only.事業統編))
+    return
+  }
+  previewTip.value = null
+  openTip.value = { key, keys, ...anchor }
+  if (input !== 'keyboard') return
+  await nextTick()
+  focusTipOnMeasure = !focusTipLink()
+}
+
+const handleTipKeydown = (event: KeyboardEvent) => {
+  if (event.key !== 'Tab' || !openTip.value || !pointTipRef.value) return
+  const links = pointTipRef.value.querySelectorAll('a')
+  const edge = event.shiftKey ? links[0] : links[links.length - 1]
+  if (document.activeElement !== edge) return
+  event.preventDefault()
+  closeOpenTip(true)
+}
+
+const handleDocumentPointerDown = (event: PointerEvent) => {
+  if (!openTip.value || !(event.target instanceof Element)) return
+  if (pointTipRef.value?.contains(event.target) || event.target.closest('.factory-point')) return
+  closeOpenTip()
+}
+
+const handleDocumentKeydown = (event: KeyboardEvent) => {
+  if (event.key !== 'Escape') return
+  if (openTip.value) closeOpenTip(true)
+  else previewTip.value = null
+}
+
+const clearPointTips = () => {
+  previewTip.value = null
+  openTip.value = null
+}
+
+const handleWindowScroll = () => {
+  const active = document.activeElement
+  const key = previewTip.value?.key
+  if (!openTip.value && key && active instanceof SVGElement && active.getAttribute('data-point-key') === key) {
+    const box = active.getBoundingClientRect()
+    previewTip.value = { key, keys: [key], x: box.left + box.width / 2, y: box.top + box.height / 2 }
+    return
+  }
+  clearPointTips()
+}
+
+const handleViewChange = () => {
+  openTip.value = null
+}
+
+watch(selectedRegion, clearPointTips)
+
+onMounted(() => {
+  document.addEventListener('pointerdown', handleDocumentPointerDown, true)
+  document.addEventListener('keydown', handleDocumentKeydown)
+  window.addEventListener('scroll', handleWindowScroll, { passive: true })
+  window.addEventListener('resize', clearPointTips)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
+  document.removeEventListener('keydown', handleDocumentKeydown)
+  window.removeEventListener('scroll', handleWindowScroll)
+  window.removeEventListener('resize', clearPointTips)
 })
 
 const handleMapLoaded = () => {
@@ -320,7 +564,7 @@ const heatItems = [
           />
         </div>
       </div>
-      <div class="map-container">
+      <div class="map-container" @mousemove="releaseMapGuard">
         <div v-if="selectedRegion" class="region-actions">
           <div class="rname">{{ selectedRegion }}</div>
           <NuxtLink :to="companiesUrl" class="btn-act">
@@ -340,18 +584,24 @@ const heatItems = [
           :highlighted-region="highlightedRegion"
           :focused-region="selectedRegion"
           :allow-zoom="false"
+          :pin-zoom="true"
           :valid-regions="validRegionNames"
+          :points="mapPoints"
           @region-click="handleMapClick"
           @region-hover="handleMapHover"
           @region-leave="handleMapLeave"
           @map-loaded="handleMapLoaded"
+          @point-hover="handlePointHover"
+          @point-leave="handlePointLeave"
+          @point-activate="handlePointActivate"
+          @view-change="handleViewChange"
         />
       </div>
     </div>
 
     <!-- Mobile layout -->
     <div v-else class="flex flex-col gap-4" style="height: calc(80vh - 6rem);">
-      <div class="mobile-map" :class="showMobileCarousel ? 'flex-1 min-h-0' : 'flex-1'">
+      <div class="mobile-map" :class="showMobileCarousel ? 'flex-1 min-h-0' : 'flex-1'" @mousemove="releaseMapGuard">
         <div v-if="selectedRegion" class="region-actions">
           <div class="rname">{{ selectedRegion }}</div>
           <NuxtLink :to="companiesUrl" class="btn-act">
@@ -371,8 +621,11 @@ const heatItems = [
           :focused-region="focusedRegion"
           :allow-zoom="true"
           :valid-regions="validRegionNames"
+          :points="mapPoints"
           @region-click="handleMapClick"
           @map-loaded="handleMapLoaded"
+          @point-activate="handlePointActivate"
+          @view-change="handleViewChange"
         />
       </div>
       <div
@@ -420,16 +673,50 @@ const heatItems = [
       </div>
     </div>
 
-    <Teleport to="body">
-      <div
-        v-if="hoveredRegion"
-        class="fixed z-50 pointer-events-none bg-surface-warm text-earth-brown border border-earth-brown/30 rounded-lg shadow-xl px-3 py-2"
-        :style="{ left: `${hoverPos.x + 14}px`, top: `${hoverPos.y + 14}px` }"
-      >
-        <div class="font-semibold text-green-mint text-sm whitespace-nowrap">{{ hoveredRegion }}</div>
-        <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">{{ hoverShare }}</div>
+    <MapTooltip
+      v-if="hoveredRegion"
+      :x="hoverPos.x"
+      :y="hoverPos.y"
+      class="bg-surface-warm text-earth-brown px-3 py-2"
+    >
+      <div class="font-semibold text-green-mint text-sm whitespace-nowrap">{{ hoveredRegion }}</div>
+      <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">{{ hoverShare }}</div>
+    </MapTooltip>
+
+    <MapTooltip
+      v-if="activeTip && tipRows.length"
+      :x="activeTip.x"
+      :y="activeTip.y"
+      :max-width="POINT_TIP_WIDTH"
+      measure
+      :interactive="openTip !== null"
+      class="bg-surface-warm text-earth-brown"
+      @keydown="handleTipKeydown"
+      @measured="handleTipMeasured"
+    >
+      <div ref="pointTipRef" :role="openTip ? 'dialog' : undefined" :aria-label="openTip ? pointYearLabel : undefined">
+        <div class="flex justify-between gap-3 px-3 py-2 bg-surface-mint border-b border-earth-brown/20 rounded-t-lg text-xs whitespace-nowrap">
+          <span>{{ pointYearLabel }}</span>
+          <span v-if="tipRows.length > 1">{{ tipRows.length }} 座</span>
+        </div>
+        <ul>
+          <li v-for="row in tipRows" :key="row.key" class="border-t border-earth-brown/15 first:border-t-0">
+            <component
+              :is="openTip ? NuxtLink : 'div'"
+              v-bind="openTip ? { to: row.to } : {}"
+              class="point-tip-row flex items-center gap-3 px-3 py-1.5"
+            >
+              <span class="flex flex-col flex-1 min-w-0">
+                <span class="font-semibold text-green-mint text-sm">{{ row.公司 }}</span>
+                <span class="text-xs">{{ row.廠名 }}</span>
+              </span>
+              <span class="text-xs tabular-nums font-medium whitespace-nowrap">{{ row.排放量 }}</span>
+              <UIcon v-if="openTip" name="i-heroicons-chevron-right-20-solid" class="shrink-0" aria-hidden="true" />
+            </component>
+          </li>
+        </ul>
       </div>
-    </Teleport>
+    </MapTooltip>
   </section>
 </template>
 
@@ -584,6 +871,20 @@ const heatItems = [
 .ext {
   width: 0.85em;
   height: 0.85em;
+}
+
+a.point-tip-row {
+  text-decoration: none;
+}
+
+a.point-tip-row:hover,
+a.point-tip-row:focus-visible {
+  background: var(--color-bg-overlay);
+}
+
+a.point-tip-row:focus-visible {
+  outline: 2px solid var(--color-green-spring);
+  outline-offset: -2px;
 }
 
 @media (max-width: 900px) {
