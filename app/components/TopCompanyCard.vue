@@ -53,7 +53,7 @@ defineEmits<{ click: [] }>()
   border-radius: 4px;
   flex-shrink: 0;
   background: var(--color-bg-overlay);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
   font-weight: 500;
@@ -65,7 +65,7 @@ defineEmits<{ click: [] }>()
 
 .co-card.active .co-rank {
   background: var(--color-pin);
-  color: #fff;
+  color: var(--color-text-inverted);
 }
 
 .co-name {

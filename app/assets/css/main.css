@@ -29,7 +29,7 @@ body {
   /* ── Text Colors ───────────────────────────────────────── */
   --color-text-primary:  #DDE8DF; /* tx1 — headings, key values */
   --color-text-secondary:#9eb8a2; /* tx2 — body text, descriptions */
-  --color-text-muted:    #556A58; /* tx3 — labels, placeholder, de-emphasis */
+  --color-text-muted:    #788E7B; /* tx3 — labels, placeholder, de-emphasis */
   --color-text-inverted: #090D0A; /* txI — dark text on bright buttons */
   --color-text-on-status:#FFFFFF; /* txS — text on filled status backgrounds */
 
