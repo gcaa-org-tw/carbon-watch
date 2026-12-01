@@ -98,6 +98,7 @@ let hoveredKey: string | null = null
 let rovingKey: string | null = null
 let pointTapOrigin: { x: number, y: number } | null = null
 let pointerFocus = false
+let zoomRun = 0
 let pageScroll = { x: 0, y: 0 }
 let mapProjection: d3.GeoProjection | null = null
 let offshoreBounds = new Map<string, [[number, number], [number, number]]>()
@@ -681,8 +682,10 @@ const zoomToRegion = async (regionName: string) => {
   const width = container.clientWidth
   const height = container.clientHeight
 
+  const run = ++zoomRun
   // Load TopoJSON data again for bounds calculation
   const topoData = await import('~/assets/tw-counties.json')
+  if (run !== zoomRun) return
   const geoData = feature(
     topoData as unknown as Topology,
     (topoData as any).objects.map as GeometryCollection
@@ -727,6 +730,7 @@ const zoomToRegion = async (regionName: string) => {
 const resetZoom = () => {
   if (!svg || !zoom) return
 
+  const run = ++zoomRun
   fitScale = 1
   fitBounds = null
   setZoomLimits()

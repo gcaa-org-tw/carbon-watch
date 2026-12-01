@@ -62,7 +62,6 @@ const isPhone = ref(false)
 const blinkingRegion = ref<string | null>(null)
 const mapLoaded = ref(false)
 const hoveredRegion = ref<string | null>(null)
-const hoveredCard = ref<string | null>(null)
 const hoverPos = ref({ x: 0, y: 0 })
 const phoneFactoryListRef = ref<ComponentPublicInstance | null>(null)
 const openingClick = ref<{ x: number, y: number } | null>(null)
@@ -260,7 +259,6 @@ const handleMapClick = async (regionName: string, pointer: ScreenPoint | null = 
 }
 
 const handleCardHover = (regionName: string | null) => {
-  hoveredCard.value = regionName
   if (!isPhone.value && !selectedRegion.value) {
     highlightedRegion.value = regionName
   }
@@ -268,7 +266,7 @@ const handleCardHover = (regionName: string | null) => {
 
 const releasePin = () => {
   selectedRegion.value = null
-  highlightedRegion.value = hoveredCard.value
+  highlightedRegion.value = null
 }
 
 const scrollCardIntoView = (regionName: string) => {
