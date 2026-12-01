@@ -283,6 +283,9 @@ const initMap = async () => {
       return false
     }))
     svg.on('dblclick.zoom', null)
+    svg.on('wheel.limit', (event: WheelEvent) => {
+      if (props.focusedRegion && event.ctrlKey) event.preventDefault()
+    }, { passive: false })
   } else if (props.allowZoom) {
     // For mobile, require 2 fingers for zoom/pan
     if ('ontouchstart' in window) {
