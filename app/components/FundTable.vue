@@ -546,11 +546,11 @@ const fundHref = (key: string): string =>
 }
 
 @container (width < 800px) {
-  .tbl-funds th:nth-child(2) { width: 203px; }
-  .tbl-funds th:nth-child(3) { width: 93px; }
-  .tbl-funds th:nth-child(4) { width: 126px; }
-  .tbl-funds th:nth-child(5) { width: 93px; }
-  .tbl-funds th:nth-child(6) { width: 84px; }
-  .tbl-funds th:nth-child(7) { width: 109px; }
+  .tbl-funds th:nth-child(2) { width: 160px; }
+  .tbl-funds th:nth-child(3) { width: 100px; }
+  .tbl-funds th:nth-child(4) { width: 137px; }
+  .tbl-funds th:nth-child(5) { width: 100px; }
+  .tbl-funds th:nth-child(6) { width: 92px; }
+  .tbl-funds th:nth-child(7) { width: 119px; }
 }
 </style>
