@@ -30,6 +30,7 @@ interface PointActivation {
   input: 'mouse' | 'touch' | 'keyboard'
   anchor: ScreenPoint
   pointer: ScreenPoint | null
+  zoomed: boolean
 }
 
 interface Props {
@@ -187,7 +188,7 @@ const initMap = async () => {
       // On touch devices the tap is handled in `touchend` below (the follow-up
       // synthetic click is suppressed by the svg touch handlers); skip the
       // ghost click that may still slip through.
-      if (Date.now() < suppressClickUntil) return
+      if (Date.now() < suppressClickUntil || zoomedIn()) return
       const regionName = d.properties?.name
       const isValid = props.validRegions.length === 0 || props.validRegions.includes(regionName)
       if (regionName && isValid) {
@@ -204,7 +205,7 @@ const initMap = async () => {
       const ct = event.changedTouches?.[0]
       const moved = ct && Math.hypot(ct.clientX - tapOrigin.x, ct.clientY - tapOrigin.y) > 12
       tapOrigin = null
-      if (moved) return
+      if (moved || zoomedIn()) return
       const regionName = d.properties?.name
       const isValid = props.validRegions.length === 0 || props.validRegions.includes(regionName)
       if (regionName && isValid) {
@@ -455,13 +456,15 @@ const pointsNear = (clientX: number, clientY: number): string[] => {
 
 const nearestPoint = (clientX: number, clientY: number): string | null => pointsNear(clientX, clientY)[0] ?? null
 
+const zoomedIn = () => props.pinZoom && !!props.focusedRegion && zoomScale > fitScale * 1.001
+
 const pointElement = (key: string) =>
   pointsG?.select<SVGGElement>(`g.factory-point[data-point-key="${CSS.escape(key)}"]`).node() ?? null
 
 const activatePoint = (keys: string[], input: PointActivation['input'], pointer: ScreenPoint | null) => {
   const [key] = keys
   const anchor = key ? pointScreen(key) : null
-  if (key && anchor) emit('pointActivate', { key, keys, input, anchor, pointer })
+  if (key && anchor) emit('pointActivate', { key, keys, input, anchor, pointer, zoomed: zoomedIn() })
 }
 
 const hoverPoint = (key: string | null) => {

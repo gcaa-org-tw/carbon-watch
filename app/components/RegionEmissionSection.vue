@@ -50,6 +50,7 @@ interface PointActivation {
   input: 'mouse' | 'touch' | 'keyboard'
   anchor: ScreenPoint
   pointer: ScreenPoint | null
+  zoomed: boolean
 }
 
 const regions = regionEmissionList as RegionEmission[]
@@ -399,10 +400,10 @@ const closeOpenTip = (refocus = false) => {
   previewTip.value = null
 }
 
-const handlePointActivate = async ({ key, keys, input, anchor, pointer }: PointActivation) => {
+const handlePointActivate = async ({ key, keys, input, anchor, pointer, zoomed }: PointActivation) => {
   const point = factoryPoints.value.find(p => p.key === key)
   if (!point) return
-  if (pointer && atMapGuard(pointer)) {
+  if (pointer && !zoomed && atMapGuard(pointer)) {
     if (selectedRegion.value) handleMapClick(selectedRegion.value, pointer)
     return
   }
