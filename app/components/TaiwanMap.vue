@@ -45,6 +45,7 @@ interface Props {
   markers?: MapMarker[]
   points?: MapPoint[]
   pinZoom?: boolean
+  pointsInert?: boolean
 }
 
 interface RegionProperties {
@@ -62,6 +63,7 @@ const props = withDefaults(defineProps<Props>(), {
   markers: () => [],
   points: () => [],
   pinZoom: false,
+  pointsInert: false,
 })
 
 const emit = defineEmits<{
@@ -180,12 +182,7 @@ const initMap = async () => {
     .attr('fill', 'var(--color-surface-warm, #f5f5dc)')
     .attr('stroke', 'var(--color-earth-brown, #8B4513)')
     .attr('stroke-width', 1)
-    .style('cursor', (d: any) => {
-      if (!props.hoverHighlight) return 'default'
-      const regionName = d.properties?.name
-      const isValid = props.validRegions.length === 0 || props.validRegions.includes(regionName)
-      return isValid ? 'pointer' : 'default'
-    })
+    .style('cursor', countyCursor)
     .on('click', function(_event: any, d: any) {
       // On touch devices the tap is handled in `touchend` below (the follow-up
       // synthetic click is suppressed by the svg touch handlers); skip the
@@ -275,6 +272,7 @@ const initMap = async () => {
       zoomK.value = zoomScale
       sizePoints()
       scaleStrokes()
+      g?.selectAll('path.county').style('cursor', countyCursor)
       followPoints()
       emit('viewChange')
     })
@@ -470,6 +468,13 @@ const nearestPoint = (clientX: number, clientY: number): string | null => points
 
 const zoomedIn = () => props.pinZoom && !!props.focusedRegion && zoomScale > fitScale * 1.001
 
+const countyCursor = (d: any) => {
+  if (!props.hoverHighlight || zoomedIn()) return 'default'
+  const regionName = d.properties?.name
+  const isValid = props.validRegions.length === 0 || props.validRegions.includes(regionName)
+  return isValid ? 'pointer' : 'default'
+}
+
 const pointElement = (key: string) =>
   pointsG?.select<SVGGElement>(`g.factory-point[data-point-key="${CSS.escape(key)}"]`).node() ?? null
 
@@ -503,7 +508,7 @@ const followPoints = () => {
 
 const setRoving = (key: string | null) => {
   rovingKey = key
-  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').attr('tabindex', d => (d.key === rovingKey ? 0 : -1))
+  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').attr('tabindex', d => (d.key === rovingKey && !props.pointsInert ? 0 : -1))
 }
 
 const revealPoint = (key: string) => {
@@ -514,6 +519,7 @@ const revealPoint = (key: string) => {
   const my = box.height / 4
   if (p.x >= box.left + mx && p.x <= box.right - mx && p.y >= box.top + my && p.y <= box.bottom - my) return
   const xy = pointXY.get(key)!
+  zoomAnchor = null
   zoom.translateTo(svg, xy[0], xy[1])
 }
 
@@ -594,6 +600,9 @@ const drawPoints = () => {
     if (p) pointXY.set(d.key, [p[0], p[1]])
   }
   if (hoveredKey && !pointXY.has(hoveredKey)) hoveredKey = null
+  pointsG
+    .attr('pointer-events', props.pointsInert ? 'none' : null)
+    .attr('aria-hidden', props.pointsInert ? 'true' : null)
 
   const points = pointsG
     .selectAll<SVGGElement, MapPoint>('g.factory-point')
@@ -670,7 +679,10 @@ const trackPointerInput = (event: PointerEvent) => {
   pointerFocus = event.target instanceof Element && !!pointsG?.node()?.contains(event.target)
 }
 
-const trackKeyInput = () => {
+const MODALITY_KEYS = new Set(['Tab', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End', 'Enter', ' ', 'Escape'])
+
+const trackKeyInput = (event: KeyboardEvent) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || !MODALITY_KEYS.has(event.key)) return
   pointerFocus = false
 }
 
@@ -836,7 +848,7 @@ watch(() => props.markers, () => {
   drawMarkers()
 }, { deep: true })
 
-watch(() => props.points, () => {
+watch(() => [props.points, props.pointsInert], () => {
   drawPoints()
 })
 
