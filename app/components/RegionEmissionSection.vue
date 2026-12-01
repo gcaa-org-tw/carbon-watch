@@ -706,7 +706,7 @@ const heatItems = [
       :max-width="POINT_TIP_WIDTH"
       measure
       :interactive="openTip !== null"
-      class="bg-surface-warm text-earth-brown"
+      class="wide-scrollbar-mouse bg-surface-warm text-earth-brown"
       @keydown="handleTipKeydown"
       @measured="handleTipMeasured"
     >
