@@ -468,6 +468,7 @@ const hoverPoint = (key: string | null) => {
   if (key === hoveredKey) return
   if (hoveredKey) emit('pointLeave', hoveredKey)
   hoveredKey = key
+  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').classed('hovered', d => d.key === hoveredKey)
   const anchor = key ? pointScreen(key) : null
   if (key && anchor) emit('pointHover', key, anchor)
 }
@@ -629,6 +630,7 @@ const drawPoints = () => {
     .attr('aria-label', d => d.label)
     .attr('aria-haspopup', d => (d.count > 1 ? 'dialog' : null))
     .attr('aria-expanded', d => (d.count > 1 ? String(d.expanded) : null))
+    .classed('hovered', d => d.key === hoveredKey)
     .attr('transform', (d) => {
       const p = pointXY.get(d.key)
       return p ? `translate(${p[0]}, ${p[1]})` : 'translate(-100, -100)'
@@ -883,7 +885,7 @@ svg :deep(.factory-point) {
   outline: none;
 }
 
-svg :deep(.factory-point:hover .point-dot),
+svg :deep(.factory-point.hovered .point-dot),
 svg :deep(.factory-point:focus-visible .point-dot) {
   fill: var(--color-pin-active);
 }
