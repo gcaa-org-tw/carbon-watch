@@ -1,6 +1,6 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars -->
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import * as d3 from 'd3'
 import { feature } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
@@ -16,6 +16,7 @@ interface MapPoint {
   緯度: number
   label: string
   count: number
+  expanded: boolean
 }
 
 interface ScreenPoint {
@@ -41,6 +42,7 @@ interface Props {
   /** 廠區點位（wgs84），畫在縣市之上、不攔截滑鼠事件 */
   markers?: MapMarker[]
   points?: MapPoint[]
+  pinZoom?: boolean
 }
 
 interface RegionProperties {
@@ -57,6 +59,7 @@ const props = withDefaults(defineProps<Props>(), {
   hoverHighlight: true,
   markers: () => [],
   points: () => [],
+  pinZoom: false,
 })
 
 const emit = defineEmits<{
@@ -67,10 +70,18 @@ const emit = defineEmits<{
   pointHover: [key: string, anchor: ScreenPoint]
   pointLeave: [key: string]
   pointActivate: [activation: PointActivation]
+  viewChange: []
 }>()
 
 const svgRef = ref<SVGSVGElement | null>(null)
 const containerRef = ref<HTMLDivElement | null>(null)
+const zoomControlsRef = ref<HTMLDivElement | null>(null)
+const zoomK = ref(1)
+const zoomMin = ref(1)
+const zoomMax = ref(8)
+const showZoomControls = computed(() => props.pinZoom && !!props.focusedRegion)
+const canZoomIn = computed(() => zoomK.value < zoomMax.value * 0.999)
+const canZoomOut = computed(() => zoomK.value > zoomMin.value * 1.001)
 
 let svg: d3.Selection<SVGSVGElement, unknown, null, undefined> | null = null
 let g: d3.Selection<SVGGElement, unknown, null, undefined> | null = null
@@ -78,7 +89,15 @@ let zoom: d3.ZoomBehavior<SVGSVGElement, unknown> | null = null
 let markersG: d3.Selection<SVGGElement, unknown, null, undefined> | null = null
 let pointsG: d3.Selection<SVGGElement, unknown, null, undefined> | null = null
 let zoomScale = 1
+let viewTransform = d3.zoomIdentity
+let fitScale = 1
+let maxScale = 8
+let fitBounds: [[number, number], [number, number]] | null = null
+let pointXY = new Map<string, [number, number]>()
+let hoveredKey: string | null = null
+let rovingKey: string | null = null
 let pointTapOrigin: { x: number, y: number } | null = null
+let pageScroll = { x: 0, y: 0 }
 let mapProjection: d3.GeoProjection | null = null
 let offshoreBounds = new Map<string, [[number, number], [number, number]]>()
 // Timestamp until which synthetic clicks are ignored (set right after a
@@ -103,6 +122,10 @@ const initMap = async () => {
   drawnSize = { width, height }
   const run = ++drawRun
   zoomScale = 1
+  viewTransform = d3.zoomIdentity
+  fitScale = 1
+  fitBounds = null
+  hoveredKey = null
 
   // Create SVG
   svg = d3.select(svgRef.value)
@@ -127,6 +150,7 @@ const initMap = async () => {
   const projection = d3.geoMercator()
     .fitSize([width, height], geoData)
   mapProjection = projection
+  maxScale = Math.max(8, SEPARATION_PX * EARTH_RADIUS_M * Math.cos(SOUTHMOST_LAT) / (SEPARATION_M * projection.scale()))
 
   const path = d3.geoPath().projection(projection)
 
@@ -222,20 +246,38 @@ const initMap = async () => {
   markersG = g.append('g').attr('pointer-events', 'none')
   drawMarkers()
   pointsG = g.append('g')
+  bindPointLayer()
   drawPoints()
   // 初次載入與 resize 重畫時，props 沒有變化事件、watcher 不會跑，
   // 這裡不套用一次的話 highlight 要等下一次 props 變化（輪播切換）才出現
   updateHighlight()
 
   zoom = d3.zoom<SVGSVGElement, unknown>()
-    .scaleExtent([1, 8])
+    .scaleExtent([1, maxScale])
+    .clickDistance(GUARD_PX)
     .on('zoom', (event) => {
       g?.attr('transform', event.transform)
+      viewTransform = event.transform
       zoomScale = event.transform.k
+      zoomK.value = zoomScale
       sizePoints()
+      scaleStrokes()
+      followPoints()
+      emit('viewChange')
     })
+  zoomK.value = 1
+  setZoomLimits()
 
-  if (props.allowZoom) {
+  if (props.pinZoom) {
+    svg.call(zoom.filter((event: any) => {
+      if (!props.focusedRegion) return false
+      if (event.type === 'wheel') return event.ctrlKey
+      if (event.type === 'mousedown') return event.button === 0 && zoomScale > fitScale * 1.001
+      if (event.type.startsWith('touch')) return event.touches?.length >= 2
+      return false
+    }))
+    svg.on('dblclick.zoom', null)
+  } else if (props.allowZoom) {
     // For mobile, require 2 fingers for zoom/pan
     if ('ontouchstart' in window) {
       // Track touch state — single finger is reserved for tapping a county
@@ -381,14 +423,135 @@ const drawMarkers = () => {
 
 const POINT_HIT_R = 6
 const POINT_FOCUS_R = 7
+const GUARD_PX = 4
+const SEPARATION_M = 30
+const SEPARATION_PX = 12
+const EARTH_RADIUS_M = 6371008.8
+const SOUTHMOST_LAT = 21.8 * Math.PI / 180
+const ZOOM_STEP = 2
 
-const pointCenter = (el: Element): ScreenPoint => {
-  const box = el.getBoundingClientRect()
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+const pointScreen = (key: string): ScreenPoint | null => {
+  const xy = pointXY.get(key)
+  if (!xy || !svgRef.value) return null
+  const box = svgRef.value.getBoundingClientRect()
+  return { x: box.left + viewTransform.applyX(xy[0]), y: box.top + viewTransform.applyY(xy[1]) }
 }
 
-const activatePoint = (el: Element, d: MapPoint, input: PointActivation['input'], pointer: ScreenPoint | null) => {
-  emit('pointActivate', { key: d.key, input, anchor: pointCenter(el), pointer })
+const nearestPoint = (clientX: number, clientY: number): string | null => {
+  let best: string | null = null
+  let bestDist = POINT_HIT_R + 0.5
+  for (const key of pointXY.keys()) {
+    const p = pointScreen(key)
+    if (!p) continue
+    const dist = Math.hypot(p.x - clientX, p.y - clientY)
+    if (dist < bestDist) {
+      best = key
+      bestDist = dist
+    }
+  }
+  return best
+}
+
+const pointElement = (key: string) =>
+  pointsG?.select<SVGGElement>(`g.factory-point[data-point-key="${CSS.escape(key)}"]`).node() ?? null
+
+const activatePoint = (key: string, input: PointActivation['input'], pointer: ScreenPoint | null) => {
+  const anchor = pointScreen(key)
+  if (anchor) emit('pointActivate', { key, input, anchor, pointer })
+}
+
+const hoverPoint = (key: string | null) => {
+  if (key === hoveredKey) return
+  if (hoveredKey) emit('pointLeave', hoveredKey)
+  hoveredKey = key
+  const anchor = key ? pointScreen(key) : null
+  if (key && anchor) emit('pointHover', key, anchor)
+}
+
+const focusedPointKey = () => {
+  const active = document.activeElement
+  return active instanceof SVGGElement && pointsG?.node()?.contains(active) ? active.getAttribute('data-point-key') : null
+}
+
+const followPoints = () => {
+  const focused = focusedPointKey()
+  const anchor = focused ? pointScreen(focused) : null
+  if (focused && anchor) emit('pointHover', focused, anchor)
+  hoverPoint(null)
+}
+
+const setRoving = (key: string | null) => {
+  rovingKey = key
+  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').attr('tabindex', d => (d.key === rovingKey ? 0 : -1))
+}
+
+const revealPoint = (key: string) => {
+  const p = pointScreen(key)
+  if (!p || !svg || !zoom || !svgRef.value) return
+  const box = svgRef.value.getBoundingClientRect()
+  const mx = box.width / 4
+  const my = box.height / 4
+  if (p.x >= box.left + mx && p.x <= box.right - mx && p.y >= box.top + my && p.y <= box.bottom - my) return
+  const xy = pointXY.get(key)!
+  zoom.translateTo(svg, xy[0], xy[1])
+}
+
+const moveFocus = (key: string, step: 'next' | 'prev' | 'first' | 'last') => {
+  const keys = props.points.map(p => p.key)
+  const i = keys.indexOf(key)
+  const target = {
+    next: keys[Math.min(keys.length - 1, i + 1)],
+    prev: keys[Math.max(0, i - 1)],
+    first: keys[0],
+    last: keys[keys.length - 1],
+  }[step]
+  if (!target || target === key) return
+  setRoving(target)
+  pointElement(target)?.focus({ preventScroll: true })
+}
+
+const MOVE_KEYS: Record<string, 'next' | 'prev' | 'first' | 'last'> = {
+  ArrowRight: 'next',
+  ArrowDown: 'next',
+  ArrowLeft: 'prev',
+  ArrowUp: 'prev',
+  Home: 'first',
+  End: 'last',
+}
+
+const bindPointLayer = () => {
+  if (!pointsG) return
+  pointsG
+    .on('mousemove', (event: MouseEvent) => hoverPoint(nearestPoint(event.clientX, event.clientY)))
+    .on('mouseleave', () => hoverPoint(null))
+    .on('click', (event: MouseEvent) => {
+      event.stopPropagation()
+      if (Date.now() < suppressClickUntil) return
+      const own = (event.target as Element).closest('g.factory-point')?.getAttribute('data-point-key') ?? null
+      if (event.detail === 0) {
+        if (own) activatePoint(own, 'keyboard', null)
+        return
+      }
+      const key = nearestPoint(event.clientX, event.clientY) ?? own
+      if (key) activatePoint(key, 'mouse', { x: event.clientX, y: event.clientY })
+    })
+    .on('touchstart', (event: TouchEvent) => {
+      pointTapOrigin = event.touches.length === 1
+        ? { x: event.touches[0]!.clientX, y: event.touches[0]!.clientY }
+        : null
+    })
+    .on('touchend', (event: TouchEvent) => {
+      if (!pointTapOrigin) return
+      const ct = event.changedTouches[0]
+      const moved = !ct || Math.hypot(ct.clientX - pointTapOrigin.x, ct.clientY - pointTapOrigin.y) > 12
+      pointTapOrigin = null
+      if (moved) return
+      const key = nearestPoint(ct.clientX, ct.clientY)
+        ?? (event.target as Element).closest('g.factory-point')?.getAttribute('data-point-key')
+      if (!key) return
+      suppressClickUntil = Date.now() + 700
+      activatePoint(key, 'touch', null)
+    })
 }
 
 const sizePoints = () => {
@@ -400,47 +563,43 @@ const sizePoints = () => {
 
 const drawPoints = () => {
   if (!pointsG || !mapProjection) return
+  pointXY = new Map()
+  for (const d of props.points) {
+    const p = mapProjection([d.經度, d.緯度])
+    if (p) pointXY.set(d.key, [p[0], p[1]])
+  }
+  if (hoveredKey && !pointXY.has(hoveredKey)) hoveredKey = null
+
   const points = pointsG
     .selectAll<SVGGElement, MapPoint>('g.factory-point')
-    .data(props.points, d => d.key)
+    .data([...props.points].reverse(), d => d.key)
 
   points.exit().remove()
 
   const entered = points.enter()
     .append('g')
     .attr('class', 'factory-point')
-    .attr('tabindex', 0)
-    .on('mouseenter', function(this: SVGGElement, _event: MouseEvent, d: MapPoint) {
-      emit('pointHover', d.key, pointCenter(this))
-    })
-    .on('mouseleave', (_event: MouseEvent, d: MapPoint) => emit('pointLeave', d.key))
-    .on('focus', function(this: SVGGElement, _event: FocusEvent, d: MapPoint) {
-      emit('pointHover', d.key, pointCenter(this))
+    .on('focus', function (this: SVGGElement, _event: FocusEvent, d: MapPoint) {
+      if (rovingKey !== d.key) setRoving(d.key)
+      revealPoint(d.key)
+      if (window.scrollX !== pageScroll.x || window.scrollY !== pageScroll.y) {
+        window.scrollTo(pageScroll.x, pageScroll.y)
+        this.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }
+      const anchor = pointScreen(d.key)
+      if (anchor) emit('pointHover', d.key, anchor)
     })
     .on('blur', (_event: FocusEvent, d: MapPoint) => emit('pointLeave', d.key))
-    .on('click', function(this: SVGGElement, event: MouseEvent, d: MapPoint) {
-      event.stopPropagation()
-      if (Date.now() < suppressClickUntil) return
-      activatePoint(this, d, event.detail === 0 ? 'keyboard' : 'mouse', event.detail === 0 ? null : { x: event.clientX, y: event.clientY })
-    })
-    .on('keydown', function(this: SVGGElement, event: KeyboardEvent, d: MapPoint) {
+    .on('keydown', (event: KeyboardEvent, d: MapPoint) => {
+      const step = MOVE_KEYS[event.key]
+      if (step) {
+        event.preventDefault()
+        moveFocus(d.key, step)
+        return
+      }
       if (event.key !== 'Enter' && event.key !== ' ') return
       event.preventDefault()
-      activatePoint(this, d, 'keyboard', null)
-    })
-    .on('touchstart', (event: TouchEvent) => {
-      pointTapOrigin = event.touches.length === 1
-        ? { x: event.touches[0]!.clientX, y: event.touches[0]!.clientY }
-        : null
-    })
-    .on('touchend', function(this: SVGGElement, event: TouchEvent, d: MapPoint) {
-      if (!pointTapOrigin) return
-      const ct = event.changedTouches[0]
-      const moved = ct && Math.hypot(ct.clientX - pointTapOrigin.x, ct.clientY - pointTapOrigin.y) > 12
-      pointTapOrigin = null
-      if (moved) return
-      suppressClickUntil = Date.now() + 700
-      activatePoint(this, d, 'touch', null)
+      activatePoint(d.key, 'keyboard', null)
     })
 
   for (const ring of ['point-halo', 'point-focus']) {
@@ -454,8 +613,8 @@ const drawPoints = () => {
     .attr('fill', 'transparent')
   entered.append('circle')
     .attr('class', 'point-dot')
-    .attr('fill', 'var(--color-accent-red-light, #FFA0A0)')
-    .attr('stroke', 'var(--color-surface-warm, #213620)')
+    .attr('fill', 'var(--color-accent-red-light)')
+    .attr('stroke', 'var(--color-surface-warm)')
     .attr('stroke-width', MARKER_RING)
     .attr('vector-effect', 'non-scaling-stroke')
 
@@ -463,13 +622,21 @@ const drawPoints = () => {
     .attr('data-point-key', d => d.key)
     .attr('role', d => (d.count > 1 ? 'button' : 'link'))
     .attr('aria-label', d => d.label)
+    .attr('aria-haspopup', d => (d.count > 1 ? 'dialog' : null))
+    .attr('aria-expanded', d => (d.count > 1 ? String(d.expanded) : null))
     .attr('transform', (d) => {
-      const p = mapProjection!([d.經度, d.緯度])
+      const p = pointXY.get(d.key)
       return p ? `translate(${p[0]}, ${p[1]})` : 'translate(-100, -100)'
     })
     .order()
 
+  setRoving(rovingKey && pointXY.has(rovingKey) ? rovingKey : props.points[0]?.key ?? null)
   sizePoints()
+  setZoomLimits()
+}
+
+const trackPageScroll = () => {
+  pageScroll = { x: window.scrollX, y: window.scrollY }
 }
 
 const updateHighlight = () => {
@@ -530,6 +697,10 @@ const zoomToRegion = async (regionName: string) => {
   const scale = Math.min(8, 0.5 / Math.max(dx / width, dy / height))
   const translate: [number, number] = [width / 2 - scale * x, height / 2 - scale * y]
 
+  fitScale = scale
+  fitBounds = bounds
+  setZoomLimits()
+
   // Animate zoom
   svg.transition()
     .duration(750)
@@ -542,9 +713,55 @@ const zoomToRegion = async (regionName: string) => {
 const resetZoom = () => {
   if (!svg || !zoom) return
 
+  fitScale = 1
+  fitBounds = null
+  setZoomLimits()
   svg.transition()
     .duration(750)
     .call(zoom.transform as any, d3.zoomIdentity)
+}
+
+const setZoomLimits = () => {
+  if (!zoom) return
+  const min = props.pinZoom ? fitScale : 1
+  const max = Math.max(maxScale, fitScale)
+  zoom.scaleExtent([min, max])
+  zoomMin.value = min
+  zoomMax.value = max
+  if (!props.pinZoom) return
+  if (!fitBounds) {
+    zoom.translateExtent([[-Infinity, -Infinity], [Infinity, Infinity]])
+    return
+  }
+  let [[x0, y0], [x1, y1]] = fitBounds
+  for (const [x, y] of pointXY.values()) {
+    x0 = Math.min(x0, x)
+    y0 = Math.min(y0, y)
+    x1 = Math.max(x1, x)
+    y1 = Math.max(y1, y)
+  }
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.05
+  zoom.translateExtent([[x0 - pad, y0 - pad], [x1 + pad, y1 + pad]])
+}
+
+const scaleStrokes = () => {
+  if (!g) return
+  const ratio = Math.min(1, fitScale / zoomScale)
+  g.selectAll<SVGElement, unknown>('path.county').style('stroke-width', function () {
+    return ratio < 1 ? `${Number(this.getAttribute('stroke-width')) * ratio}` : null
+  })
+}
+
+const zoomBy = (factor: number) => {
+  if (!svg || !zoom) return
+  const hadFocus = !!zoomControlsRef.value?.contains(document.activeElement)
+  const run = svg.transition().duration(250)
+  zoom.scaleBy(run, factor)
+  run.on('end', () => nextTick(() => {
+    const active = document.activeElement
+    if (!hadFocus || (zoomControlsRef.value?.contains(active) && !(active as HTMLButtonElement).disabled)) return
+    zoomControlsRef.value?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+  }))
 }
 
 watch(() => props.highlightedRegions, () => {
@@ -579,11 +796,16 @@ watch(() => props.focusedRegion, async (newRegion) => {
     await zoomToRegion(newRegion)
   } else if (!newRegion && props.allowZoom) {
     resetZoom()
+  } else if (!newRegion && props.pinZoom && props.highlightedRegion) {
+    await nextTick()
+    await zoomToRegion(props.highlightedRegion)
   }
 })
 
 onMounted(() => {
   initMap()
+  trackPageScroll()
+  window.addEventListener('scroll', trackPageScroll, { passive: true })
 
   // The container can change size without a window resize (e.g. the phone carousel appearing below the map)
   resizeObserver = new ResizeObserver(() => {
@@ -596,12 +818,33 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  window.removeEventListener('scroll', trackPageScroll)
 })
 </script>
 
 <template>
   <div ref="containerRef" class="w-full h-full relative bg-surface-warm rounded-lg overflow-hidden">
     <svg ref="svgRef" class="block touch-none" />
+    <div v-if="showZoomControls" ref="zoomControlsRef" class="absolute bottom-3 right-3 flex flex-col gap-1">
+      <UButton
+        icon="i-heroicons-plus-20-solid"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        aria-label="放大地圖"
+        :disabled="!canZoomIn"
+        @click="zoomBy(ZOOM_STEP)"
+      />
+      <UButton
+        icon="i-heroicons-minus-20-solid"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        aria-label="縮小地圖"
+        :disabled="!canZoomOut"
+        @click="zoomBy(1 / ZOOM_STEP)"
+      />
+    </div>
   </div>
 </template>
 

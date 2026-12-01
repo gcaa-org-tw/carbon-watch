@@ -336,18 +336,19 @@ const factoryPoints = computed<FactoryPoint[]>(() => {
       const lead = factories[0]!
       return { key: `${lead.經度},${lead.緯度}`, 經度: lead.經度, 緯度: lead.緯度, factories }
     })
-    .sort((a, b) => total(a) - total(b))
+    .sort((a, b) => total(b) - total(a))
 })
 
 const mapPoints = computed(() =>
   factoryPoints.value.map((p) => {
-    const names = p.factories.map(f => `${f.公司} ${f.廠名}`).join('、')
+    const names = p.factories.map(f => `${f.公司} ${f.廠名} ${formatEmissions(f.總排放量)}`).join('、')
     return {
       key: p.key,
       經度: p.經度,
       緯度: p.緯度,
       count: p.factories.length,
       label: p.factories.length > 1 ? `${p.factories.length} 座工廠：${names}` : names,
+      expanded: openTip.value?.key === p.key,
     }
   })
 )
@@ -387,13 +388,15 @@ const handlePointLeave = (key: string) => {
 
 const focusPoint = (key: string) => {
   const el = document.querySelector(`.factory-point[data-point-key="${CSS.escape(key)}"]`)
-  if (el instanceof SVGElement) el.focus()
+  if (el instanceof SVGElement) el.focus({ preventScroll: true })
 }
 
 const closeOpenTip = (refocus = false) => {
   const key = openTip.value?.key
   openTip.value = null
-  if (refocus && key) focusPoint(key)
+  if (!refocus || !key) return
+  focusPoint(key)
+  previewTip.value = null
 }
 
 const handlePointActivate = async ({ key, input, anchor, pointer }: PointActivation) => {
@@ -435,11 +438,28 @@ const handleDocumentPointerDown = (event: PointerEvent) => {
 }
 
 const handleDocumentKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && openTip.value) closeOpenTip(true)
+  if (event.key !== 'Escape') return
+  if (openTip.value) closeOpenTip(true)
+  else previewTip.value = null
 }
 
 const clearPointTips = () => {
   previewTip.value = null
+  openTip.value = null
+}
+
+const handleWindowScroll = () => {
+  const active = document.activeElement
+  const key = previewTip.value?.key
+  if (!openTip.value && key && active instanceof SVGElement && active.getAttribute('data-point-key') === key) {
+    const box = active.getBoundingClientRect()
+    previewTip.value = { key, x: box.left + box.width / 2, y: box.top + box.height / 2 }
+    return
+  }
+  clearPointTips()
+}
+
+const handleViewChange = () => {
   openTip.value = null
 }
 
@@ -448,14 +468,14 @@ watch(selectedRegion, clearPointTips)
 onMounted(() => {
   document.addEventListener('pointerdown', handleDocumentPointerDown, true)
   document.addEventListener('keydown', handleDocumentKeydown)
-  window.addEventListener('scroll', clearPointTips, { passive: true })
+  window.addEventListener('scroll', handleWindowScroll, { passive: true })
   window.addEventListener('resize', clearPointTips)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
   document.removeEventListener('keydown', handleDocumentKeydown)
-  window.removeEventListener('scroll', clearPointTips)
+  window.removeEventListener('scroll', handleWindowScroll)
   window.removeEventListener('resize', clearPointTips)
 })
 
@@ -549,6 +569,7 @@ const heatItems = [
           :highlighted-region="highlightedRegion"
           :focused-region="selectedRegion"
           :allow-zoom="false"
+          :pin-zoom="true"
           :valid-regions="validRegionNames"
           :points="mapPoints"
           @region-click="handleMapClick"
@@ -558,6 +579,7 @@ const heatItems = [
           @point-hover="handlePointHover"
           @point-leave="handlePointLeave"
           @point-activate="handlePointActivate"
+          @view-change="handleViewChange"
         />
       </div>
     </div>
@@ -588,6 +610,7 @@ const heatItems = [
           @region-click="handleMapClick"
           @map-loaded="handleMapLoaded"
           @point-activate="handlePointActivate"
+          @view-change="handleViewChange"
         />
       </div>
       <div
