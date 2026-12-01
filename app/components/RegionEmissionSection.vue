@@ -271,6 +271,11 @@ const handleCardHover = (regionName: string | null) => {
   }
 }
 
+const handleCardFocus = (regionName: string) => {
+  cardHoverHold = null
+  handleCardHover(regionName)
+}
+
 const handleCardBlur = (event: FocusEvent) => {
   const item = (event.currentTarget as HTMLElement).closest('[data-region-index]')
   if (!item?.matches(':hover')) handleCardHover(null)
@@ -566,7 +571,7 @@ const heatItems = [
               :disabled="region.disabled"
               v-bind="region.disabled ? {} : { role: 'button', tabindex: 0, 'aria-pressed': selectedRegion === region.縣市 }"
               @keydown.enter.space.prevent="($event.currentTarget as HTMLElement).click()"
-              @focus="handleCardHover(region.縣市)"
+              @focus="handleCardFocus(region.縣市)"
               @blur="handleCardBlur"
             />
             <UButton
