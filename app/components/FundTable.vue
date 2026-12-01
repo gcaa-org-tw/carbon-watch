@@ -285,17 +285,34 @@ const fundHref = (key: string): string =>
 }
 
 .table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 14px;
+  height: 14px;
 }
 
 .table-wrap::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
 }
 
 .table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.table-wrap::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .table-wrap {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
 }
 
 .tbl {
@@ -311,8 +328,8 @@ const fundHref = (key: string): string =>
 }
 
 .tbl thead th {
-  background: var(--color-bg-elevated);
-  color: var(--color-text-muted);
+  background: var(--color-bg-border);
+  color: var(--color-text-primary);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -355,10 +372,6 @@ const fundHref = (key: string): string =>
   transition: color 0.15s;
 }
 
-.sortable:hover {
-  color: var(--color-text-secondary);
-}
-
 .sortable.active {
   color: var(--color-green-spring);
 }
@@ -383,8 +396,12 @@ const fundHref = (key: string): string =>
   border-bottom: none;
 }
 
-.tbl tbody tr:hover {
-  background: var(--color-bg-elevated);
+.tbl tbody tr:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
 }
 
 .tbl tbody td.r { text-align: right; }
@@ -399,14 +416,14 @@ const fundHref = (key: string): string =>
 
 .tbl thead .col-sticky {
   z-index: 30;
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-border);
 }
 
 .col-sticky-1 { left: 0; }
 .col-sticky-2 { left: 92px; }
 
 .tbl tbody tr:hover .col-sticky {
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-hover);
 }
 
 .col-sticky-last::before {
