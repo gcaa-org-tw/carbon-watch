@@ -449,7 +449,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
       <h2 class="text-2xl font-bold text-green-mint mb-4">
         {{ tableTitle }}（{{ tableRows.length }} 座）
       </h2>
-      <div class="table-wrap relative overflow-x-auto rounded-lg border border-earth-brown/20">
+      <div class="table-wrap relative overflow-x-auto">
         <table class="tbl w-full text-sm">
           <thead>
             <tr class="bg-bg-border text-text-primary text-left">
@@ -476,7 +476,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
                 :aria-sort="activeSortKey === y ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'"
                 @click="setSort(y)"
               >
-                {{ y }} 年<span class="ml-0.5 text-xs">{{ sortArrow(y) }}</span>
+                {{ y }}年<span class="ml-0.5 text-xs">{{ sortArrow(y) }}</span>
               </th>
             </tr>
           </thead>
@@ -486,7 +486,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
               :key="f.管制編號"
               class="border-t border-earth-brown/10"
             >
-              <td class="td-dim px-3 py-2 text-right text-text-muted tabular-nums whitespace-nowrap">{{ i + 1 }}</td>
+              <td class="px-3 py-2 text-right text-text-primary tabular-nums whitespace-nowrap">{{ i + 1 }}</td>
               <td class="px-3 py-2 text-text-primary whitespace-nowrap">
                 {{ f.廠名 }}<span v-if="isStreetLevel(f)" class="td-dim text-text-muted">＊</span>
               </td>
@@ -563,6 +563,11 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
 </template>
 
 <style scoped>
+.table-wrap {
+  border: 1px solid var(--color-bg-border);
+  border-radius: 12px;
+}
+
 .table-wrap::-webkit-scrollbar {
   width: 14px;
   height: 14px;
