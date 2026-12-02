@@ -527,7 +527,7 @@ const legendItems = [
 
 .tbl th.gs,
 .tbl td.gs {
-  border-left: 1px solid var(--color-bg-border);
+  border-left: 1px solid var(--color-group-divider);
 }
 
 .tbl tbody tr {
@@ -578,7 +578,7 @@ const legendItems = [
 .tbl tbody tr[aria-current='true'] td.gs {
   border-left: none;
   padding-left: 13px;
-  box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring), inset 1px 0 0 var(--color-bg-border);
+  box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring), inset 1px 0 0 var(--color-group-divider);
 }
 
 .tbl tbody tr[aria-current='true'] .col-sticky-last::before {
