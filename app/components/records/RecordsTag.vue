@@ -39,7 +39,7 @@ defineProps<{
 }
 
 .cat.accd {
-  color: var(--color-heat-4);
+  color: var(--color-status-bad-on-hover);
 }
 
 .cat.ctr {

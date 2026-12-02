@@ -376,10 +376,6 @@ td.lnk {
   color: var(--color-link);
 }
 
-td.lnk:hover {
-  color: var(--color-link-hover);
-}
-
 .muted {
   color: var(--color-text-muted);
 }

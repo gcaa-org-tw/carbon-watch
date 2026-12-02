@@ -227,7 +227,7 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
             {{ r['裁判案由'] }}
           </td>
           <td>
-            <span class="role" :style="{ color: JUD_ROLE_COLORS[r['角色分組']] }">{{ r['角色分組'] }}</span>
+            <span class="role"><i class="cdot" :style="{ background: JUD_ROLE_COLORS[r['角色分組']] }" />{{ r['角色分組'] }}</span>
           </td>
           <td class="num">
             {{ r['起始裁判日'] }}
@@ -326,6 +326,7 @@ td.summary {
 .role {
   display: inline-block;
   font-size: 11px;
+  color: var(--color-text-secondary);
   font-weight: 500;
   line-height: 18px;
   padding: 0 6px;
@@ -338,10 +339,6 @@ td.summary {
 td.lnk {
   font-size: 13px;
   color: var(--color-link);
-}
-
-td.lnk:hover {
-  color: var(--color-link-hover);
 }
 
 .muted {

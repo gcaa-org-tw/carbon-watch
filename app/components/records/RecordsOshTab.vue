@@ -450,10 +450,6 @@ td.lnk {
   color: var(--color-link);
 }
 
-td.lnk:hover {
-  color: var(--color-link-hover);
-}
-
 .muted {
   color: var(--color-text-muted);
 }
@@ -462,15 +458,6 @@ td.lnk:hover {
   font-size: 12px;
   margin-top: 4px;
   cursor: pointer;
-}
-
-.rell:hover {
-  color: var(--color-green-spring);
-}
-
-.rell:focus-visible {
-  outline: 2px solid var(--color-green-pure);
-  outline-offset: 2px;
 }
 
 .rline {
