@@ -46,6 +46,7 @@ interface Props {
   points?: MapPoint[]
   pinZoom?: boolean
   pointsInert?: boolean
+  linkedPoint?: string | null
 }
 
 interface RegionProperties {
@@ -64,6 +65,7 @@ const props = withDefaults(defineProps<Props>(), {
   points: () => [],
   pinZoom: false,
   pointsInert: false,
+  linkedPoint: null,
 })
 
 const emit = defineEmits<{
@@ -484,11 +486,28 @@ const activatePoint = (keys: string[], input: PointActivation['input'], pointer:
   if (key && anchor) emit('pointActivate', { key, keys, input, anchor, pointer, zoomed: zoomedIn() })
 }
 
+const isHovered = (d: MapPoint) => d.key === hoveredKey || d.key === props.linkedPoint
+
+const inView = (p: ScreenPoint) => {
+  const box = svgRef.value?.getBoundingClientRect()
+  return !!box
+    && p.x >= Math.max(box.left, 0) && p.x <= Math.min(box.right, window.innerWidth)
+    && p.y >= Math.max(box.top, 0) && p.y <= Math.min(box.bottom, window.innerHeight)
+}
+
+const showLinkedPoint = () => {
+  const key = props.linkedPoint
+  if (!key) return
+  const anchor = pointScreen(key)
+  if (anchor && inView(anchor)) emit('pointHover', key, anchor)
+  else emit('pointLeave', key)
+}
+
 const hoverPoint = (key: string | null) => {
   if (key === hoveredKey) return
   if (hoveredKey) emit('pointLeave', hoveredKey)
   hoveredKey = key
-  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').classed('hovered', d => d.key === hoveredKey)
+  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').classed('hovered', isHovered)
   const anchor = key ? pointScreen(key) : null
   if (key && anchor) emit('pointHover', key, anchor)
 }
@@ -504,6 +523,7 @@ const followPoints = () => {
   if (focused && anchor) emit('pointHover', focused, anchor)
   else if (focused) emit('pointLeave', focused)
   hoverPoint(null)
+  showLinkedPoint()
 }
 
 const setRoving = (key: string | null) => {
@@ -659,7 +679,7 @@ const drawPoints = () => {
     .attr('aria-label', d => d.label)
     .attr('aria-haspopup', d => (d.count > 1 ? 'dialog' : null))
     .attr('aria-expanded', d => (d.count > 1 ? String(d.expanded) : null))
-    .classed('hovered', d => d.key === hoveredKey)
+    .classed('hovered', isHovered)
     .attr('transform', (d) => {
       const p = pointXY.get(d.key)
       return p ? `translate(${p[0]}, ${p[1]})` : 'translate(-100, -100)'
@@ -850,6 +870,12 @@ watch(() => props.markers, () => {
 
 watch(() => [props.points, props.pointsInert], () => {
   drawPoints()
+})
+
+watch(() => props.linkedPoint, (_key, prev) => {
+  pointsG?.selectAll<SVGGElement, MapPoint>('g.factory-point').classed('hovered', isHovered)
+  if (prev) emit('pointLeave', prev)
+  showLinkedPoint()
 })
 
 watch(() => props.highlightedRegion, async (newRegion) => {
