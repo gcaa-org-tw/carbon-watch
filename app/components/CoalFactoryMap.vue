@@ -60,8 +60,11 @@ const applyMarkStyles = () => {
         return d.管制編號 === props.selectedCno ? 1 : 0.78
       })
       .attr('stroke', d => d.管制編號 === props.selectedCno ? SELECT_COLOR : SURFACE_COLOR)
-      .attr('stroke-opacity', d => isHighlighted(d) ? 1 : 0.25)
-      .attr('stroke-width', d => (d.管制編號 === props.selectedCno ? 2.5 : 1.5) / k)
+      .attr('stroke-opacity', d => {
+        if (d.管制編號 === props.selectedCno) return 1
+        return isHighlighted(d) ? 0.5 : 0.25
+      })
+      .attr('stroke-width', d => (d.管制編號 === props.selectedCno ? 2.5 : 0.75) / k)
   }
   if (countiesG) {
     countiesG.selectAll('path').attr('stroke-width', 1 / k)

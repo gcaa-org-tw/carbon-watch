@@ -29,7 +29,7 @@ body {
   /* ── Text Colors ───────────────────────────────────────── */
   --color-text-primary:  #DDE8DF; /* tx1 — headings, key values */
   --color-text-secondary:#9eb8a2; /* tx2 — body text, descriptions */
-  --color-text-muted:    #556A58; /* tx3 — labels, placeholder, de-emphasis */
+  --color-text-muted:    #788E7B; /* tx3 — labels, placeholder, de-emphasis */
   --color-text-inverted: #090D0A; /* txI — dark text on bright buttons */
   --color-text-on-status:#FFFFFF; /* txS — text on filled status backgrounds */
 
@@ -66,6 +66,7 @@ body {
   --color-status-bad:   #F24E4E; /* st-bad   — 遠低於期望 */
   --color-status-warn-strong: #946829; /* st-warn-strong — warn as a filled background */
   --color-status-bad-strong:  #C0504A;
+  --color-status-bad-on-hover: #FF8F8F;
 
   /* Aliases used by existing components */
   --color-accent-blue:   #3DDBC2; /* → status-ok */
@@ -146,6 +147,7 @@ body {
   --color-status-bad:   var(--color-status-bad);
   --color-status-warn-strong: var(--color-status-warn-strong);
   --color-status-bad-strong:  var(--color-status-bad-strong);
+  --color-status-bad-on-hover: var(--color-status-bad-on-hover);
 
   /* Legacy accent aliases */
   --color-accent-blue:   var(--color-accent-blue);
@@ -175,3 +177,95 @@ body {
  * - Component: <ContentContainer>...</ContentContainer>
  * - Inline: class="mx-auto w-full max-w-[90rem] px-4"
  */
+
+.wide-scrollbar::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+.wide-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-bg-elevated);
+  border-left: 1px solid var(--color-bg-overlay);
+  border-top: 1px solid var(--color-bg-overlay);
+}
+
+.wide-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-green-300);
+  border-radius: 8px;
+  border: 3px solid var(--color-bg-elevated);
+}
+
+.wide-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-green-200);
+}
+
+.wide-scrollbar::-webkit-scrollbar-corner {
+  background: var(--color-bg-elevated);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .wide-scrollbar {
+    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wide-scrollbar-mouse::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+
+  .wide-scrollbar-mouse::-webkit-scrollbar-track {
+    background: var(--color-bg-elevated);
+    border-left: 1px solid var(--color-bg-overlay);
+    border-top: 1px solid var(--color-bg-overlay);
+  }
+
+  .wide-scrollbar-mouse::-webkit-scrollbar-thumb {
+    background: var(--color-green-300);
+    border-radius: 8px;
+    border: 3px solid var(--color-bg-elevated);
+  }
+
+  .wide-scrollbar-mouse::-webkit-scrollbar-thumb:hover {
+    background: var(--color-green-200);
+  }
+
+  .wide-scrollbar-mouse::-webkit-scrollbar-corner {
+    background: var(--color-bg-elevated);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .wide-scrollbar-mouse {
+      scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
+    }
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-green-mint);
+    outline-offset: 2px;
+  }
+
+  .wide-scrollbar:focus-visible,
+  .wide-scrollbar-mouse:focus-visible,
+  .wide-scrollbar-mouse :focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.table-wrap {
+  scroll-padding: calc(var(--head-h, 0px) + 8px) 8px 8px calc(var(--frozen-w, 0px) + 8px);
+}
+
+.sort-btn {
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.sort-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
