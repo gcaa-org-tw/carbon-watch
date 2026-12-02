@@ -59,11 +59,11 @@ const CONSUMED_TABS: ConsumedTab[] = [
       'tools/transform-top-company-region-data.ts',
     ],
   },
-  { tab: '廠座標', consumers: ['tools/transform-top-company-region-data.ts'] },
+  { tab: '廠座標', consumers: ['tools/transform-top-company-region-data.ts', 'tools/transform-region-factory-data.ts'] },
   { tab: '用煤者_廠', consumers: ['tools/transform-coal-map-data.ts'] },
   { tab: '用煤者_公司', consumers: ['tools/transform-company-data.ts', 'tools/transform-coal-usage-data.ts'] },
   { tab: '用煤者產業對照', consumers: ['tools/transform-coal-map-data.ts'] },
-  { tab: '燃煤工廠座標', consumers: ['tools/transform-coal-map-data.ts'] },
+  { tab: '燃煤工廠座標', consumers: ['tools/transform-coal-map-data.ts', 'tools/transform-region-factory-data.ts'] },
   {
     tab: '鋼鐵業用煤_歷年',
     consumers: [

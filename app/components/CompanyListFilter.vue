@@ -114,6 +114,7 @@ const selectUi = {
           :aria-checked="isPro"
           aria-label="切換易讀版與專業版"
           @click="handleModeClick(isPro ? 'regular' : 'pro')"
+          @keydown.space.prevent="($event.currentTarget as HTMLAnchorElement).click()"
         >
           <span class="knob" />
         </NuxtLink>
@@ -225,6 +226,8 @@ const selectUi = {
 }
 
 .ver-label {
+  padding-block: 3px;
+  margin-block: -3px;
   font-size: 13px;
   font-weight: 500;
   color: var(--color-text-muted);
@@ -343,10 +346,16 @@ const selectUi = {
   transition: color 0.15s, border-color 0.15s;
 }
 
-.filter-bar :deep(.filter-clear:hover) {
+.filter-bar :deep(.filter-clear:hover),
+.filter-bar :deep(.filter-clear:focus-visible) {
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
   background: transparent;
+}
+
+.filter-bar :deep(.filter-clear:focus-visible) {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: 2px;
 }
 
 .filter-note {

@@ -23,7 +23,6 @@ interface CompanyRegionEmission {
 const companies = topCompanyData as unknown as CompanyRegionEmission[]
 
 const ROTATION_INTERVAL_MS = 3500
-const TOOLTIP_OFFSET = 14
 const TOOLTIP_MAX_WIDTH = 480
 const TOOLTIP_MAX_HEIGHT = 340
 
@@ -103,20 +102,6 @@ const tooltipDisplay = computed<TooltipDisplay | null>(() => {
   return { rows: top5, collapsed, factoryCount: factories.length, total }
 })
 
-const tooltipStyle = computed(() => {
-  let x = mousePos.value.x + TOOLTIP_OFFSET
-  let y = mousePos.value.y + TOOLTIP_OFFSET
-  if (typeof window !== 'undefined') {
-    if (x + TOOLTIP_MAX_WIDTH > window.innerWidth) {
-      x = Math.max(8, mousePos.value.x - TOOLTIP_MAX_WIDTH - TOOLTIP_OFFSET)
-    }
-    if (y + TOOLTIP_MAX_HEIGHT > window.innerHeight) {
-      y = Math.max(8, mousePos.value.y - TOOLTIP_MAX_HEIGHT - TOOLTIP_OFFSET)
-    }
-  }
-  return { left: `${x}px`, top: `${y}px` }
-})
-
 const startRotation = () => {
   if (autoplayStopped.value) return
   if (timer) clearInterval(timer)
@@ -174,7 +159,7 @@ onUnmounted(() => {
 
     <!-- Desktop layout -->
     <div class="map-layout hidden md:grid">
-      <div class="co-list">
+      <div class="co-list wide-scrollbar-mouse">
         <TopCompanyCard
           v-for="(company, i) in companies"
           :key="company.公司全名"
@@ -216,7 +201,7 @@ onUnmounted(() => {
           @region-leave="handleRegionLeave"
         />
       </div>
-      <div class="co-list mobile-co-list">
+      <div class="co-list mobile-co-list wide-scrollbar-mouse">
         <TopCompanyCard
           v-for="(company, i) in companies"
           :key="company.公司全名"
@@ -230,53 +215,54 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <Teleport to="body">
-      <div
-        v-if="tooltipDisplay && selectedCompany && hoveredCounty"
-        class="fixed z-50 pointer-events-none bg-surface-warm text-earth-brown border border-earth-brown/30 rounded-lg shadow-xl"
-        :style="{ ...tooltipStyle, maxWidth: `${TOOLTIP_MAX_WIDTH}px` }"
-      >
-        <div class="px-3 py-2 bg-surface-mint border-b border-earth-brown/20 rounded-t-lg">
-          <div class="font-semibold text-green-mint text-sm whitespace-nowrap">
-            {{ selectedCompany.公司 }} · {{ hoveredCounty }}
-          </div>
-          <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">
-            {{ tooltipDisplay.factoryCount }} 廠 · 合計{{ formatApprox(tooltipDisplay.total.總排放) }}公噸 CO₂e
-          </div>
+    <MapTooltip
+      v-if="tooltipDisplay && selectedCompany && hoveredCounty"
+      :x="mousePos.x"
+      :y="mousePos.y"
+      :max-width="TOOLTIP_MAX_WIDTH"
+      :flip-height="TOOLTIP_MAX_HEIGHT"
+      class="bg-surface-warm text-earth-brown"
+    >
+      <div class="px-3 py-2 bg-surface-mint border-b border-earth-brown/20 rounded-t-lg">
+        <div class="font-semibold text-green-mint text-sm whitespace-nowrap">
+          {{ selectedCompany.公司 }} · {{ hoveredCounty }}
         </div>
-        <table class="w-full text-xs">
-          <thead>
-            <tr class="text-earth-brown bg-surface-mint">
-              <th class="text-left px-3 py-1 font-normal">廠區</th>
-              <th class="text-right px-2 py-1 font-normal">範疇一</th>
-              <th class="text-right px-2 py-1 font-normal">範疇二</th>
-              <th class="text-right px-3 py-1 font-normal">總排放</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(f, i) in tooltipDisplay.rows"
-              :key="i"
-              class="border-t border-earth-brown/15"
-            >
-              <td class="px-3 py-1 whitespace-nowrap">{{ f.名稱 }}</td>
-              <td class="px-2 py-1 text-right tabular-nums whitespace-nowrap">{{ formatApprox(f.範疇一) }}</td>
-              <td class="px-2 py-1 text-right tabular-nums whitespace-nowrap">{{ formatApprox(f.範疇二) }}</td>
-              <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap font-medium">{{ formatApprox(f.總排放) }}</td>
-            </tr>
-            <tr
-              v-if="tooltipDisplay.collapsed"
-              class="border-t border-earth-brown/20 text-earth-brown/70 italic"
-            >
-              <td class="px-3 py-1 whitespace-nowrap">其他 {{ tooltipDisplay.collapsed.count }} 廠 合計</td>
-              <td class="px-2 py-1 text-right tabular-nums whitespace-nowrap">{{ formatApprox(tooltipDisplay.collapsed.範疇一) }}</td>
-              <td class="px-2 py-1 text-right tabular-nums whitespace-nowrap">{{ formatApprox(tooltipDisplay.collapsed.範疇二) }}</td>
-              <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap font-medium">{{ formatApprox(tooltipDisplay.collapsed.總排放) }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="text-xs text-earth-brown mt-0.5 whitespace-nowrap">
+          {{ tooltipDisplay.factoryCount }} 廠 · 合計{{ formatApprox(tooltipDisplay.total.總排放) }}公噸 CO₂e
+        </div>
       </div>
-    </Teleport>
+      <table class="w-full text-xs">
+        <thead>
+          <tr class="text-earth-brown bg-surface-mint">
+            <th class="text-left px-3 py-1 font-normal">廠區</th>
+            <th class="text-right px-2 py-1 font-normal">範疇一</th>
+            <th class="text-right px-2 py-1 font-normal">範疇二</th>
+            <th class="text-right px-3 py-1 font-normal">總排放</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(f, i) in tooltipDisplay.rows"
+            :key="i"
+            class="border-t border-earth-brown/15"
+          >
+            <td class="px-3 py-1 whitespace-nowrap">{{ f.名稱 }}</td>
+            <td class="px-2 py-1 text-right tabular-nums whitespace-nowrap">{{ formatApprox(f.範疇一) }}</td>
+            <td class="px-2 py-1 text-right tabular-nums whitespace-nowrap">{{ formatApprox(f.範疇二) }}</td>
+            <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap font-medium">{{ formatApprox(f.總排放) }}</td>
+          </tr>
+          <tr
+            v-if="tooltipDisplay.collapsed"
+            class="border-t border-earth-brown/20 text-earth-brown/70 italic"
+          >
+            <td class="px-3 py-1 whitespace-nowrap">其他 {{ tooltipDisplay.collapsed.count }} 廠 合計</td>
+            <td class="px-2 py-1 text-right tabular-nums whitespace-nowrap">{{ formatApprox(tooltipDisplay.collapsed.範疇一) }}</td>
+            <td class="px-2 py-1 text-right tabular-nums whitespace-nowrap">{{ formatApprox(tooltipDisplay.collapsed.範疇二) }}</td>
+            <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap font-medium">{{ formatApprox(tooltipDisplay.collapsed.總排放) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </MapTooltip>
   </section>
 </template>
 

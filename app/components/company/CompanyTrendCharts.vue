@@ -344,7 +344,7 @@ watch(charts, () => {
           <div class="text-sm font-semibold text-earth-brown">
             {{ spec.title }}
           </div>
-          <div class="text-xs text-earth-brown/60">
+          <div class="text-xs text-text-muted">
             單位：{{ spec.unit }}
           </div>
         </div>
@@ -354,7 +354,7 @@ watch(charts, () => {
         />
         <p
           v-if="missingYears(spec).length > 0"
-          class="mt-1 text-xs text-earth-brown/60"
+          class="mt-1 text-xs text-text-muted"
         >
           {{ missingYears(spec).join('、') }} 年不在排碳大戶名單
         </p>

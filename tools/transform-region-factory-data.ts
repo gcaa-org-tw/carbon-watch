@@ -22,7 +22,11 @@ interface RegionFactory {
   範疇一: number;
   範疇二: number;
   總排放量: number;
+  經度?: number;
+  緯度?: number;
 }
+
+const COORDINATE_FILES = ['廠座標.csv', '燃煤工廠座標.csv'];
 
 function parseCSVLine(line: string): string[] {
   const result: string[] = [];
@@ -75,6 +79,23 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+function loadCoordinates(logger: Logger): Map<string, { 經度: number; 緯度: number }> {
+  const coordsById = new Map<string, { 經度: number; 緯度: number }>();
+  for (const file of COORDINATE_FILES) {
+    let added = 0;
+    for (const row of parseCSV(readFileSync(join(RAW_DATA_DIR, file), 'utf-8').replace(/^\uFEFF/, ''))) {
+      const id = (row['管制編號'] || '').trim().toUpperCase();
+      const lon = parseFloat(row['wgs84經度'] || '');
+      const lat = parseFloat(row['wgs84緯度'] || '');
+      if (!id || coordsById.has(id) || isNaN(lon) || isNaN(lat) || lon === 0 || lat === 0) continue;
+      coordsById.set(id, { 經度: lon, 緯度: lat });
+      added++;
+    }
+    logger.info(`Loaded ${added} factory coordinates from ${file}`);
+  }
+  return coordsById;
+}
+
 async function transformRegionFactoryData() {
   const logger = new Logger();
 
@@ -94,6 +115,8 @@ async function transformRegionFactoryData() {
       readFileSync(join(ASSETS_DATA_DIR, 'region-emission-list.json'), 'utf-8')
     );
     const countyOrder = new Map(regions.map((r, i) => [r.縣市, i]));
+
+    const coordsById = loadCoordinates(logger);
 
     const csvPath = join(RAW_DATA_DIR, '工廠縣市排放_歷年.csv');
     logger.info(`Reading factory SOT from: ${csvPath}`);
@@ -116,6 +139,7 @@ async function transformRegionFactoryData() {
         unmapped.push(`${id || '(no 管制編號)'} ${name} (${ubn})`);
         continue;
       }
+      const coords = coordsById.get(id);
       factories.push({
         管制編號: id,
         廠名: name,
@@ -125,6 +149,7 @@ async function transformRegionFactoryData() {
         範疇一: round2(parseAmount(row['直接排放量(公噸CO2e)'])),
         範疇二: round2(parseAmount(row['能源間接排放量(公噸CO2e)'])),
         總排放量: round2(amt),
+        ...(coords ? { 經度: coords.經度, 緯度: coords.緯度 } : {}),
       });
     }
 
@@ -159,6 +184,8 @@ async function transformRegionFactoryData() {
     logger.info(`Factories: ${factories.length}`);
     logger.info(`Counties: ${new Set(factories.map(f => f.縣市)).size}`);
     logger.info(`Companies: ${new Set(factories.map(f => f.事業統編)).size}`);
+    const located = factories.filter(f => f.經度 !== undefined);
+    logger.info(`With coordinates: ${located.length} (${new Set(located.map(f => `${f.經度},${f.緯度}`)).size} distinct points); without: ${factories.length - located.length}`);
     logger.info(`Largest county total difference vs region-emission-list: ${maxDiff.toFixed(2)} tonnes`);
     logger.logDuration();
     logger.info('='.repeat(60));

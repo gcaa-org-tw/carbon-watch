@@ -190,6 +190,10 @@ const buildCell = (company: CompanyData, col: Col): Cell => {
   }
 }
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+useTableScrollPadding(tableWrapRef)
+
 /* ── 排序 ─────────────────────────────────────────────── */
 const defaultSortKey = (): keyof CompanyData => (props.coalFirst ? COAL_KEY : EMISSION_KEY)
 
@@ -212,6 +216,9 @@ const setSort = (col: Col) => {
     sortDir.value = isTextCol(col) ? 'asc' : 'desc'
   }
 }
+
+const ariaSort = (col: Col): 'ascending' | 'descending' | undefined =>
+  sortKey.value === col.key ? (sortDir.value === 'asc' ? 'ascending' : 'descending') : undefined
 
 const arrow = (col: Col): string => {
   if (sortKey.value === col.key) return sortDir.value === 'desc' ? '↓' : '↑'
@@ -271,7 +278,7 @@ const tableRows = computed(() =>
 
 <template>
   <div class="score-table">
-    <div class="table-wrap">
+    <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl tbl-pro" :class="{ 'tbl-hc': highContrast }">
         <thead>
           <tr>
@@ -286,9 +293,14 @@ const tableRows = computed(() =>
                   'col-sticky': col.kind === 'company',
                 },
               ]"
-              @click="setSort(col)"
+              :aria-sort="ariaSort(col)"
             >
-              {{ col.label }}<span v-if="col.sortable" class="arrow">{{ arrow(col) }}</span>
+              <button v-if="col.sortable" type="button" class="sort-btn" @click="setSort(col)">
+                {{ col.label }}<span class="arrow">{{ arrow(col) }}</span>
+              </button>
+              <template v-else>
+                {{ col.label }}
+              </template>
             </th>
           </tr>
         </thead>
@@ -349,36 +361,6 @@ const tableRows = computed(() =>
   max-height: calc(100vh - 190px);
 }
 
-.table-wrap::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
-}
-
-.table-wrap::-webkit-scrollbar-track {
-  background: var(--color-bg-elevated);
-  border-left: 1px solid var(--color-bg-overlay);
-  border-top: 1px solid var(--color-bg-overlay);
-}
-
-.table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-green-300);
-  border-radius: 8px;
-  border: 3px solid var(--color-bg-elevated);
-}
-
-.table-wrap::-webkit-scrollbar-thumb:hover {
-  background: var(--color-green-200);
-}
-
-.table-wrap::-webkit-scrollbar-corner {
-  background: var(--color-bg-elevated);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .table-wrap {
-    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
-  }
-}
 
 .tbl {
   width: 100%;
@@ -461,8 +443,18 @@ const tableRows = computed(() =>
   box-shadow: inset 3px 0 0 var(--color-green-300);
 }
 
-.tbl tbody tr:hover .td-muted {
+.tbl tbody tr:hover .td-muted,
+.tbl tbody tr:hover .td-year-note {
   color: var(--color-text-primary);
+}
+
+.tbl tbody tr:hover .td-company,
+.tbl tbody tr:hover .td-tone-good {
+  color: var(--color-link-hover);
+}
+
+.tbl tbody tr:hover .td-tone-bad {
+  color: var(--color-status-bad-on-hover);
 }
 
 .tbl tbody td.r { text-align: right; }
