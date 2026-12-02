@@ -77,6 +77,10 @@ const ALL_COLUMN_TABS: Record<string, RecordsKind | undefined> = { env: 'env', e
 
 const tip = useRecordsTip()
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+useTableScrollPadding(tableWrapRef)
+
 onBeforeUnmount(tip.hide)
 
 const search = useState('records-search', () => '')
@@ -106,7 +110,7 @@ const tabPath = (slug: string) => (slug ? `/records/${slug}/` : '/records/')
 
 const rowPath = (taxId: string) => companyRecordsPath(taxId, props.tab === 'all' ? 'env' : props.tab)
 
-const openRow = (event: MouseEvent | KeyboardEvent, taxId: string) => {
+const openRow = (event: MouseEvent, taxId: string) => {
   if ((event.target as Element).closest('a')) return
   navigateTo(rowPath(taxId))
 }
@@ -266,7 +270,7 @@ const headClass = (column: VisibleColumn) => [
   {
     active: sortKey.value === column.key,
     'col-sticky': column.kind === 'name',
-    gl: column.groupStart,
+    gs: column.groupStart,
     c: column.kind === 'count',
     r: column.kind === 'fine',
   },
@@ -275,6 +279,11 @@ const headClass = (column: VisibleColumn) => [
 const arrow = (column: VisibleColumn) => {
   if (sortKey.value !== column.key) return ''
   return sortDir.value < 0 ? '↓' : '↑'
+}
+
+const ariaSort = (column: VisibleColumn) => {
+  if (sortKey.value !== column.key) return undefined
+  return sortDir.value < 0 ? 'descending' : 'ascending'
 }
 
 const selectUi = {
@@ -382,7 +391,7 @@ const checkboxUi = {
         </span>
       </div>
 
-      <div class="table-wrap">
+      <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
         <table class="tbl" :class="{ 'tbl-env': tab === 'env' }" :style="{ minWidth: tableMinWidth }">
           <colgroup>
             <col :style="{ width: nameWidth }">
@@ -390,16 +399,18 @@ const checkboxUi = {
           <thead>
             <tr>
               <template v-for="cell in headerTop" :key="cell.group ? `group-${cell.label}` : cell.column.key">
-                <th v-if="cell.group" class="th-group gl" :colspan="cell.span">
+                <th v-if="cell.group" class="th-group gs" :colspan="cell.span">
                   {{ cell.label }}
                 </th>
                 <th
                   v-else
                   :rowspan="twoRows ? 2 : undefined"
                   :class="headClass(cell.column)"
-                  @click="setSort(cell.column.key)"
+                  :aria-sort="ariaSort(cell.column)"
                 >
-                  {{ cell.column.label }}<span class="arrow">{{ arrow(cell.column) }}</span>
+                  <button type="button" class="sort-btn" @click="setSort(cell.column.key)">
+                    {{ cell.column.label }}<span class="arrow">{{ arrow(cell.column) }}</span>
+                  </button>
                 </th>
               </template>
             </tr>
@@ -408,9 +419,11 @@ const checkboxUi = {
                 v-for="column in groupedColumns"
                 :key="column.key"
                 :class="headClass(column)"
-                @click="setSort(column.key)"
+                :aria-sort="ariaSort(column)"
               >
-                {{ column.label }}<span class="arrow">{{ arrow(column) }}</span>
+                <button type="button" class="sort-btn" @click="setSort(column.key)">
+                  {{ column.label }}<span class="arrow">{{ arrow(column) }}</span>
+                </button>
               </th>
             </tr>
           </thead>
@@ -424,9 +437,7 @@ const checkboxUi = {
               v-for="(row, i) in sortedRows"
               :key="i"
               class="row-link"
-              tabindex="0"
               @click="openRow($event, row.taxId)"
-              @keydown.enter="openRow($event, row.taxId)"
             >
               <template v-for="column in columns" :key="column.key">
                 <td v-if="column.kind === 'name'" class="col-sticky">
@@ -437,12 +448,12 @@ const checkboxUi = {
                 <td
                   v-else-if="column.kind === 'fine'"
                   class="r td-num td-fine"
-                  :class="{ gl: column.groupStart }"
+                  :class="{ gs: column.groupStart }"
                   @click="openColumn($event, row.taxId, column)"
                 >
                   {{ value(row, column.key) ? formatMoney(value(row, column.key)) : '-' }}
                 </td>
-                <td v-else class="c" :class="{ gl: column.groupStart }" @click="openColumn($event, row.taxId, column)">
+                <td v-else class="c" :class="{ gs: column.groupStart }" @click="openColumn($event, row.taxId, column)">
                   <span class="td-num" :class="{ 'td-zero': !value(row, column.key) }">{{ value(row, column.key) }}</span>
                 </td>
               </template>
@@ -459,12 +470,6 @@ const checkboxUi = {
 <style scoped>
 .rec {
   min-width: 0;
-}
-
-.rec a:focus-visible,
-.rec [tabindex]:focus-visible {
-  outline: 2px solid var(--color-green-pure);
-  outline-offset: 2px;
 }
 
 .rec h1 {
@@ -512,6 +517,10 @@ const checkboxUi = {
 
 .rec-tabs a:hover {
   color: var(--color-green-spring);
+}
+
+.rec-tabs a:focus-visible {
+  outline-offset: -2px;
 }
 
 .rec-tabs a.on {
@@ -611,6 +620,11 @@ const checkboxUi = {
   color: var(--color-green-spring);
 }
 
+.filter-bar :deep(.filter-clear-q:focus-visible) {
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
+}
+
 .chk {
   display: inline-flex;
   align-items: center;
@@ -648,20 +662,6 @@ const checkboxUi = {
   max-height: calc(100vh - 190px);
 }
 
-.table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.table-wrap::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
-}
-
 .tbl {
   width: 100%;
   table-layout: fixed;
@@ -675,8 +675,8 @@ const checkboxUi = {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--color-bg-elevated);
-  color: var(--color-text-muted);
+  background: var(--color-bg-border);
+  color: var(--color-text-primary);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -710,10 +710,6 @@ const checkboxUi = {
   transition: color 0.15s;
 }
 
-.tbl th.sortable:hover {
-  color: var(--color-text-secondary);
-}
-
 .tbl th.active {
   color: var(--color-green-spring);
 }
@@ -726,17 +722,19 @@ const checkboxUi = {
 
 .tbl th.th-group {
   background: var(--color-bg-overlay);
-  color: var(--color-green-spring);
+  color: var(--color-green-50);
   font-size: 12px;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-align: center;
-  padding: 9px 12px;
-  border-bottom: 2px solid var(--color-green-forest);
+  height: 38px;
+  padding: 0 12px;
+  border-bottom: 2px solid var(--color-green-400);
 }
 
-.tbl th.gl,
-.tbl td.gl {
-  border-left: 1px solid var(--color-green-forest);
+.tbl th.gs,
+.tbl td.gs {
+  border-left: 1px solid var(--color-bg-border);
 }
 
 .tbl tbody tr {
@@ -754,8 +752,12 @@ const checkboxUi = {
   border-bottom: none;
 }
 
-.tbl tbody tr:hover {
-  background: var(--color-bg-elevated);
+.tbl tbody tr.row-link:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr.row-link:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
 }
 
 .tbl .col-sticky {
@@ -767,11 +769,11 @@ const checkboxUi = {
 
 .tbl thead .col-sticky {
   z-index: 30;
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-border);
 }
 
-.tbl tbody tr:hover .col-sticky {
-  background: var(--color-bg-elevated);
+.tbl tbody tr.row-link:hover .col-sticky {
+  background: var(--color-bg-hover);
 }
 
 .tbl .col-sticky::before {
@@ -803,13 +805,16 @@ const checkboxUi = {
   color: var(--color-text-muted);
 }
 
-.tbl tbody tr.row-link {
-  cursor: pointer;
+.tbl tbody tr.row-link:hover .td-company {
+  color: var(--color-link-hover);
 }
 
-.tbl tbody tr.row-link:focus-visible {
-  outline: 2px solid var(--color-green-pure);
-  outline-offset: -2px;
+.tbl tbody tr.row-link:hover .td-zero {
+  color: var(--color-text-primary);
+}
+
+.tbl tbody tr.row-link {
+  cursor: pointer;
 }
 
 .tbl tbody tr td.empty-row {

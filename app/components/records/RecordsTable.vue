@@ -16,6 +16,10 @@ defineSlots<{ row: (scope: { row: T }) => unknown }>()
 
 const state = useCompanyRecordsState()
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+useTableScrollPadding(tableWrapRef)
+
 const open = (id: string) => {
   state.value.detail = id
 }
@@ -26,7 +30,7 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
 </script>
 
 <template>
-  <div class="stw">
+  <div ref="tableWrapRef" class="stw table-wrap wide-scrollbar">
     <table class="st">
       <thead>
         <tr>
@@ -36,12 +40,11 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
               class="sortable"
               :class="[{ sorted: sort.sort === col.sort }, col.align]"
               :data-tip="col.tip"
-              tabindex="0"
               :aria-sort="ariaSort(col.sort)"
-              @click="emit('sort', col.sort)"
-              @keydown.enter.space.prevent="emit('sort', col.sort)"
             >
-              {{ col.label }}<span class="arr">{{ arrow(col.sort) }}</span>
+              <button type="button" class="sort-btn" @click="emit('sort', col.sort)">
+                {{ col.label }}<span class="arr">{{ arrow(col.sort) }}</span>
+              </button>
             </th>
             <th v-else :class="col.align" :data-tip="col.tip">
               {{ col.label }}
@@ -80,34 +83,20 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
   max-height: calc(100vh - 190px);
 }
 
-.stw::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.stw::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.stw::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
-}
-
 .st {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
 }
 
 .st thead th {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--color-bg-elevated);
-  color: var(--color-text-muted);
+  background: var(--color-bg-border);
+  color: var(--color-text-primary);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -138,17 +127,8 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
   transition: color 0.15s;
 }
 
-.st th.sortable:hover {
-  color: var(--color-text-secondary);
-}
-
 .st th.sorted {
   color: var(--color-green-spring);
-}
-
-.st th.sortable:focus-visible {
-  outline: 2px solid var(--color-green-pure);
-  outline-offset: -2px;
 }
 
 .arr {
@@ -159,10 +139,6 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
 
 .st tbody tr {
   transition: background 0.1s;
-}
-
-.st tbody tr:hover {
-  background: var(--color-bg-elevated);
 }
 
 .st tbody tr:last-child :deep(td) {
@@ -184,8 +160,30 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
   color: var(--color-text-muted);
 }
 
-.st tr.hov :deep(td) {
-  background: var(--color-bg-elevated);
+.st tbody tr.row:not(.focus):hover :deep(td),
+.st tbody tr.hov:not(.focus) :deep(td) {
+  background: var(--color-bg-hover);
+}
+
+.st tbody tr.row:hover :deep(td:first-child),
+.st tbody tr.hov :deep(td:first-child) {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
+}
+
+.st tbody tr.dim:hover :deep(td),
+.st tbody tr.dim.hov :deep(td),
+.st tbody tr.row:hover :deep(.muted),
+.st tbody tr.row.hov :deep(.muted) {
+  color: var(--color-text-primary);
+}
+
+.st tbody tr.row:hover :deep(.lnk),
+.st tbody tr.row.hov :deep(.lnk),
+.st tbody tr.row:hover :deep(a),
+.st tbody tr.row.hov :deep(a),
+.st tbody tr.row:hover :deep(td .rell),
+.st tbody tr.row.hov :deep(td .rell) {
+  color: var(--color-link-hover);
 }
 
 .st tr.focus :deep(td) {
@@ -194,7 +192,7 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
 }
 
 .st tr.row:focus-visible {
-  outline: 2px solid var(--color-green-pure);
+  outline: 2px solid var(--color-green-mint);
   outline-offset: -2px;
 }
 
