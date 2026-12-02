@@ -176,18 +176,18 @@ const chart = computed(() => {
             @click="emit('focus', c.id)"
           />
         </svg>
+        <svg class="tlax" :viewBox="`0 0 ${chart.W} 22`" aria-hidden="true">
+          <text
+            v-for="g in chart.years"
+            :key="g.year"
+            :x="g.x"
+            y="15"
+            text-anchor="middle"
+            font-size="11"
+            :fill="C.label"
+          >{{ g.year }}</text>
+        </svg>
       </div>
-      <svg class="tlax" :viewBox="`0 0 ${chart.W} 22`" aria-hidden="true">
-        <text
-          v-for="g in chart.years"
-          :key="g.year"
-          :x="g.x"
-          y="15"
-          text-anchor="middle"
-          font-size="11"
-          :fill="C.label"
-        >{{ g.year }}</text>
-      </svg>
     </div>
   </div>
 </template>
@@ -209,7 +209,7 @@ const chart = computed(() => {
 }
 
 .tlscroll {
-  max-height: 200px;
+  max-height: 224px;
   overflow-y: auto;
   scrollbar-gutter: stable;
 }
@@ -226,16 +226,13 @@ const chart = computed(() => {
 }
 
 .tlax {
-  padding-right: 4px;
-  box-sizing: border-box;
+  position: sticky;
+  bottom: 0;
+  background: var(--color-bg-surface);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  @supports selector(::-webkit-scrollbar) {
-    .tlax {
-      padding-right: 14px;
-    }
-  }
+.tlscroll:focus-visible .tlax {
+  clip-path: inset(0 2px 2px);
 }
 
 .pt:hover,
