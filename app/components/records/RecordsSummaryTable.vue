@@ -622,7 +622,7 @@ const checkboxUi = {
 
 .filter-bar :deep(.filter-clear-q:focus-visible) {
   outline: 2px solid var(--color-green-mint);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .chk {
