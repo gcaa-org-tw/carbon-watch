@@ -734,7 +734,7 @@ const checkboxUi = {
 
 .tbl th.gs,
 .tbl td.gs {
-  border-left: 1px solid var(--color-bg-border);
+  border-left: 1px solid var(--color-group-divider);
 }
 
 .tbl tbody tr {
