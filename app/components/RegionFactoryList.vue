@@ -28,6 +28,8 @@ const props = withDefaults(defineProps<Props>(), {
   openingClick: null,
 })
 
+const emit = defineEmits<{ rowHover: [管制編號: string | null] }>()
+
 const COLLAPSED_ROWS = 10
 const GUARD_RADIUS = 4
 
@@ -81,6 +83,19 @@ const ignoreOpeningClick = (event: MouseEvent) => {
   if (event.detail > 1 || (event.detail > 0 && atGuard(event))) event.preventDefault()
 }
 
+const hoveredRow = ref<string | null>(null)
+const focusedRow = ref<string | null>(null)
+
+watch(() => hoveredRow.value ?? focusedRow.value, key => emit('rowHover', key))
+
+const enterRow = (event: PointerEvent, key: string) => {
+  if (event.pointerType === 'mouse') hoveredRow.value = key
+}
+
+const focusRow = (event: FocusEvent, key: string) => {
+  if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) focusedRow.value = key
+}
+
 const rows = computed(() =>
   visibleFactories.value.map(f => ({
     key: f.管制編號,
@@ -100,7 +115,15 @@ const rows = computed(() =>
     </div>
     <ul ref="rowsRef" class="factory-rows wide-scrollbar-mouse">
       <li v-for="row in rows" :key="row.key">
-        <NuxtLink :to="row.to" class="factory-row" @click.capture="ignoreOpeningClick">
+        <NuxtLink
+          :to="row.to"
+          class="factory-row"
+          @click.capture="ignoreOpeningClick"
+          @pointerenter="enterRow($event, row.key)"
+          @pointerleave="hoveredRow = null"
+          @focus="focusRow($event, row.key)"
+          @blur="focusedRow = null"
+        >
           <span class="factory-main">
             <span class="factory-name" :title="row.廠名">{{ row.廠名 }}</span>
             <span class="factory-company">{{ row.公司 }}</span>
