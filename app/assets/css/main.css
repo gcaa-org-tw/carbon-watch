@@ -21,6 +21,7 @@ body {
   --color-bg-border:  #1F2D22; /* bgB — dividers, borders */
   --color-bg-overlay: #253528; /* bgS — badge backgrounds, deepest surface */
   --color-bg-hover:   #2A4632;
+  --color-group-divider: #3E5E47;
 
   /* Aliases used by existing components */
   --color-surface-mint: #0F1511;
@@ -102,6 +103,7 @@ body {
   --color-bg-border:   var(--color-bg-border);
   --color-bg-overlay:  var(--color-bg-overlay);
   --color-bg-hover:    var(--color-bg-hover);
+  --color-group-divider: var(--color-group-divider);
 
   /* Legacy surface aliases */
   --color-surface-mint: var(--color-surface-mint);
