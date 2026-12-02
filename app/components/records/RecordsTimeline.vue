@@ -104,12 +104,12 @@ const chart = computed(() => {
 </script>
 
 <template>
-  <div class="tlbox">
+  <div class="tlbox wide-scrollbar-mouse">
     <div v-if="!points.length" class="empty">
       <b>目前條件下沒有紀錄</b>
     </div>
     <div v-else class="tlin">
-      <div class="tlscroll">
+      <div class="tlscroll wide-scrollbar-mouse">
         <svg :viewBox="`0 0 ${chart.W} ${chart.height}`" role="img" aria-label="時間軸散點圖">
           <template v-for="lane in chart.lanes" :key="lane.key">
             <line class="lane" :x1="chart.L" :x2="chart.W - RM" :y1="lane.y" :y2="lane.y" />
@@ -214,18 +214,28 @@ const chart = computed(() => {
   scrollbar-gutter: stable;
 }
 
-.tlscroll::-webkit-scrollbar {
-  width: 4px;
-}
+@media not all and (hover: hover) and (pointer: fine) {
+  .tlscroll::-webkit-scrollbar {
+    width: 4px;
+  }
 
-.tlscroll::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  .tlscroll::-webkit-scrollbar-thumb {
+    background: var(--color-bg-border);
+    border-radius: 2px;
+  }
 }
 
 .tlax {
   padding-right: 4px;
   box-sizing: border-box;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @supports selector(::-webkit-scrollbar) {
+    .tlax {
+      padding-right: 14px;
+    }
+  }
 }
 
 .pt:hover,

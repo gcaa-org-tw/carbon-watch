@@ -28,7 +28,7 @@ const onCloseAutoFocus = (e: Event) => {
 }
 
 const content = { onCloseAutoFocus, 'aria-describedby': undefined }
-const ui = { overlay: 'rec-drawer-bg', content: 'rec-drawer' }
+const ui = { overlay: 'rec-drawer-bg', content: 'rec-drawer wide-scrollbar-mouse' }
 
 const onOpen = (open: boolean) => {
   if (!open) emit('close')
@@ -124,7 +124,8 @@ const onOpen = (open: boolean) => {
   color: var(--color-text-secondary);
 }
 
-.rec-drawer-in .x:hover {
+.rec-drawer-in .x:hover,
+.rec-drawer-in .x:focus-visible {
   background: var(--color-bg-elevated);
   color: var(--color-text-primary);
 }

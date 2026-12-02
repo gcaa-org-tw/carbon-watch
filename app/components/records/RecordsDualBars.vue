@@ -84,7 +84,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
 </script>
 
 <template>
-  <div ref="root" class="dbars">
+  <div ref="root" class="dbars wide-scrollbar-mouse">
     <svg :viewBox="`0 0 ${W} ${H}`">
       <template v-for="g in chart.grid" :key="g.y">
         <line :x1="L" :x2="W - RM" :y1="g.y" :y2="g.y" :stroke="C.axis" stroke-opacity=".18" stroke-dasharray="3,3" />
@@ -195,6 +195,7 @@ rect.ya.c1:hover {
 }
 
 text.ya:hover,
+text.ya:focus-visible,
 text.ya.on {
   fill: var(--color-green-200);
   font-weight: 700;
@@ -202,6 +203,7 @@ text.ya.on {
 
 text.ya:focus-visible {
   outline: 2px solid var(--color-green-pure);
+  outline-offset: 2px;
 }
 
 .yhit {

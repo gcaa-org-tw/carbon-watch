@@ -26,7 +26,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
   <div v-if="!rows.length" class="empty">
     無
   </div>
-  <div v-else ref="root" class="hb" :class="{ wide: Boolean(name), mono }">
+  <div v-else ref="root" class="hb wide-scrollbar-mouse" :class="{ wide: Boolean(name), mono }">
     <div
       v-for="row in rows"
       :key="row.key"
@@ -39,6 +39,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
         :class="{ on: selected.includes(row.key) }"
         role="button"
         tabindex="0"
+        :aria-pressed="selected.includes(row.key)"
         :data-tip="labelTip(row.key)"
         :title="labelTip(row.key) ? undefined : row.key"
         @keydown.enter.space.prevent="emit('toggle', row.key)"
@@ -99,6 +100,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
 }
 
 .hrow.act:hover .lbl,
+.lbl.act:focus-visible,
 .lbl.on {
   color: var(--color-green-200);
   font-weight: 600;
@@ -106,7 +108,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
 
 .lbl.act:focus-visible {
   outline: 2px solid var(--color-green-pure);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .bar {
@@ -135,12 +137,14 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
 }
 
 .hrow.on .bar:not(.dots),
-.hrow.act:hover .bar:not(.dots) {
+.hrow.act:hover .bar:not(.dots),
+.lbl.act:focus-visible + .bar:not(.dots) {
   background: var(--color-bg-overlay);
 }
 
 .hb.mono .hrow.on .bar i,
-.hb.mono .hrow.act:hover .bar i {
+.hb.mono .hrow.act:hover .bar i,
+.hb.mono .lbl.act:focus-visible + .bar i {
   background: var(--color-green-200) !important;
 }
 
