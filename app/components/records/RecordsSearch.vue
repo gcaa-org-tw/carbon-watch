@@ -79,6 +79,11 @@ defineExpose({ focus })
   color: var(--color-green-spring);
 }
 
+.input :deep(.filter-clear-q:focus-visible) {
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   .input {
     width: 100%;

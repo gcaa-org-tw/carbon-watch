@@ -111,10 +111,16 @@ const selectUi = {
   transition: color 0.15s, border-color 0.15s;
 }
 
-.period :deep(.period-reset:hover) {
+.period :deep(.period-reset:hover),
+.period :deep(.period-reset:focus-visible) {
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
   background: transparent;
+}
+
+.period :deep(.period-reset:focus-visible) {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
