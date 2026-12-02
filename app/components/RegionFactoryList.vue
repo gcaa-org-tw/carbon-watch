@@ -98,7 +98,7 @@ const rows = computed(() =>
       <span>{{ yearLabel }}</span>
       <span>{{ factories.length }} 座</span>
     </div>
-    <ul ref="rowsRef" class="factory-rows">
+    <ul ref="rowsRef" class="factory-rows wide-scrollbar-mouse">
       <li v-for="row in rows" :key="row.key">
         <NuxtLink :to="row.to" class="factory-row" @click.capture="ignoreOpeningClick">
           <span class="factory-main">
@@ -159,17 +159,19 @@ const rows = computed(() =>
   overflow: visible;
 }
 
-.factory-rows::-webkit-scrollbar {
-  width: 4px;
-}
+@media not all and (hover: hover) and (pointer: fine) {
+  .factory-rows::-webkit-scrollbar {
+    width: 4px;
+  }
 
-.factory-rows::-webkit-scrollbar-track {
-  background: transparent;
-}
+  .factory-rows::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-.factory-rows::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
+  .factory-rows::-webkit-scrollbar-thumb {
+    background: var(--color-bg-border);
+    border-radius: 2px;
+  }
 }
 
 .factory-row {

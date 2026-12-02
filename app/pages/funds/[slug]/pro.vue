@@ -68,7 +68,7 @@ useHead({
     />
 
     <div class="co-body">
-      <CompanyTable v-if="companies.length" :rows="companies" :is-pro="true" :coal-first="true" :show-holding-share="true" />
+      <CompanyTable v-if="companies.length" :rows="companies" :is-pro="true" :coal-first="true" :show-holding-share="true" high-contrast />
 
       <p v-else class="empty-note">
         此基金無排碳大戶企業資料

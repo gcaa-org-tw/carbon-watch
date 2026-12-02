@@ -131,6 +131,9 @@ const setSort = (key: string) => {
 const arrow = (key: string): string =>
   sortKey.value === key ? (sortDir.value === 'desc' ? '↓' : '↑') : ''
 
+const ariaSort = (key: string): 'ascending' | 'descending' | undefined =>
+  sortKey.value === key ? (sortDir.value === 'asc' ? 'ascending' : 'descending') : undefined
+
 const sortValue = (company: CompanyData, key: string): number | string => {
   const field = SORT_FIELDS[key]
   if (key === 'netZero') return Number.parseFloat(netZeroText(company))
@@ -203,6 +206,8 @@ const FOCUS_BOTTOM_GAP = 16
 
 const tableWrapRef = ref<HTMLDivElement | null>(null)
 
+useTableScrollPadding(tableWrapRef)
+
 watch(() => props.focusId, (id) => {
   const wrap = tableWrapRef.value
   const row = id ? wrap?.querySelector<HTMLElement>('tbody tr[aria-current="true"]') : null
@@ -235,7 +240,7 @@ const legendItems = [
       <NuxtLink v-else to="/methodology" class="legend-link">了解分級標準 →</NuxtLink>
     </div>
 
-    <div ref="tableWrapRef" class="table-wrap">
+    <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl" :class="{ 'has-rank': showRank, 'tbl-hc': highContrast }">
         <thead>
           <tr>
@@ -244,75 +249,103 @@ const legendItems = [
               rowspan="2"
               class="col-sticky col-sticky-last sortable"
               :class="[showRank ? 'col-sticky-2' : 'col-sticky-1', { active: sortKey === 'company' }]"
-              @click="setSort('company')"
+              :aria-sort="ariaSort('company')"
             >
-              公司簡稱<span class="arrow">{{ arrow('company') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('company')">
+                公司簡稱<span class="arrow">{{ arrow('company') }}</span>
+              </button>
             </th>
             <th
               rowspan="2"
               class="sortable"
               :class="{ active: sortKey === 'industry' }"
-              @click="setSort('industry')"
+              :aria-sort="ariaSort('industry')"
             >
-              產業分類<span class="arrow">{{ arrow('industry') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('industry')">
+                產業分類<span class="arrow">{{ arrow('industry') }}</span>
+              </button>
             </th>
             <th
               v-if="showHoldingShare"
               rowspan="2"
               class="r sortable"
               :class="{ active: sortKey === 'holding' }"
-              @click="setSort('holding')"
+              :aria-sort="ariaSort('holding')"
             >
-              持股佔比<span class="arrow">{{ arrow('holding') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('holding')">
+                持股佔比<span class="arrow">{{ arrow('holding') }}</span>
+              </button>
             </th>
             <th
               v-if="coalFirst"
               rowspan="2"
               class="r sortable"
               :class="{ active: sortKey === 'coal' }"
-              @click="setSort('coal')"
+              :aria-sort="ariaSort('coal')"
             >
-              2025年<br>燃煤使用量（公噸）<span class="arrow">{{ arrow('coal') || '↓' }}</span>
+              <button type="button" class="sort-btn" @click="setSort('coal')">
+                2025年<br>燃煤使用量（公噸）<span class="arrow">{{ arrow('coal') || '↓' }}</span>
+              </button>
             </th>
             <th
               rowspan="2"
               class="r sortable"
               :class="{ active: sortKey === 'emission' }"
-              @click="setSort('emission')"
+              :aria-sort="ariaSort('emission')"
             >
-              2024年<br>溫室氣體排放量<span class="arrow">{{ arrow('emission') || (coalFirst ? '' : '↓') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('emission')">
+                2024年<br>溫室氣體排放量<span class="arrow">{{ arrow('emission') || (coalFirst ? '' : '↓') }}</span>
+              </button>
             </th>
             <th class="th-group gs" colspan="4">承諾</th>
             <th class="th-group gs" colspan="3">行動</th>
             <th class="th-group gs" colspan="2">透明度</th>
           </tr>
           <tr>
-            <th class="c sortable gs" :class="{ active: sortKey === 'netZero' }" @click="setSort('netZero')">
-              淨零<br>目標年<span class="arrow">{{ arrow('netZero') }}</span>
+            <th class="c sortable gs" :class="{ active: sortKey === 'netZero' }" :aria-sort="ariaSort('netZero')">
+              <button type="button" class="sort-btn" @click="setSort('netZero')">
+                淨零<br>目標年<span class="arrow">{{ arrow('netZero') }}</span>
+              </button>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'target2030' }" @click="setSort('target2030')">
-              2030年<br>減量目標<span class="arrow">{{ arrow('target2030') }}</span>
+            <th class="c sortable" :class="{ active: sortKey === 'target2030' }" :aria-sort="ariaSort('target2030')">
+              <button type="button" class="sort-btn" @click="setSort('target2030')">
+                2030年<br>減量目標<span class="arrow">{{ arrow('target2030') }}</span>
+              </button>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'sbti' }" @click="setSort('sbti')">
-              SBTi<br>承諾<span class="arrow">{{ arrow('sbti') }}</span>
+            <th class="c sortable" :class="{ active: sortKey === 'sbti' }" :aria-sort="ariaSort('sbti')">
+              <button type="button" class="sort-btn" @click="setSort('sbti')">
+                SBTi<br>承諾<span class="arrow">{{ arrow('sbti') }}</span>
+              </button>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd0' }" @click="setSort('d0')">
-              2030年<br>絕對減量目標<span class="arrow">{{ arrow('d0') }}</span>
+            <th class="c sortable" :class="{ active: sortKey === 'd0' }" :aria-sort="ariaSort('d0')">
+              <button type="button" class="sort-btn" @click="setSort('d0')">
+                2030年<br>絕對減量目標<span class="arrow">{{ arrow('d0') }}</span>
+              </button>
             </th>
-            <th class="c sortable gs" :class="{ active: sortKey === 'd4' }" @click="setSort('d4')">
-              近三年（2022–2024）<br>能源密集度變化<span class="arrow">{{ arrow('d4') }}</span>
+            <th class="c sortable gs" :class="{ active: sortKey === 'd4' }" :aria-sort="ariaSort('d4')">
+              <button type="button" class="sort-btn" @click="setSort('d4')">
+                近三年（2022–2024）<br>能源密集度變化<span class="arrow">{{ arrow('d4') }}</span>
+              </button>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd2' }" @click="setSort('d2')">
-              2030年<br>能源效率進步目標<span class="arrow">{{ arrow('d2') }}</span>
+            <th class="c sortable" :class="{ active: sortKey === 'd2' }" :aria-sort="ariaSort('d2')">
+              <button type="button" class="sort-btn" @click="setSort('d2')">
+                2030年<br>能源效率進步目標<span class="arrow">{{ arrow('d2') }}</span>
+              </button>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd1' }" @click="setSort('d1')">
-              2030年<br>再生能源使用率目標<span class="arrow">{{ arrow('d1') }}</span>
+            <th class="c sortable" :class="{ active: sortKey === 'd1' }" :aria-sort="ariaSort('d1')">
+              <button type="button" class="sort-btn" @click="setSort('d1')">
+                2030年<br>再生能源使用率目標<span class="arrow">{{ arrow('d1') }}</span>
+              </button>
             </th>
-            <th class="c sortable gs" :class="{ active: sortKey === 'd3' }" @click="setSort('d3')">
-              2024年<br>再生能源使用率<span class="arrow">{{ arrow('d3') }}</span>
+            <th class="c sortable gs" :class="{ active: sortKey === 'd3' }" :aria-sort="ariaSort('d3')">
+              <button type="button" class="sort-btn" @click="setSort('d3')">
+                2024年<br>再生能源使用率<span class="arrow">{{ arrow('d3') }}</span>
+              </button>
             </th>
-            <th class="c sortable" :class="{ active: sortKey === 'd5' }" @click="setSort('d5')">
-              範疇三<br>減量規劃<span class="arrow">{{ arrow('d5') }}</span>
+            <th class="c sortable" :class="{ active: sortKey === 'd5' }" :aria-sort="ariaSort('d5')">
+              <button type="button" class="sort-btn" @click="setSort('d5')">
+                範疇三<br>減量規劃<span class="arrow">{{ arrow('d5') }}</span>
+              </button>
             </th>
           </tr>
         </thead>
@@ -419,36 +452,6 @@ const legendItems = [
   max-height: calc(100vh - 190px);
 }
 
-.table-wrap::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
-}
-
-.table-wrap::-webkit-scrollbar-track {
-  background: var(--color-bg-elevated);
-  border-left: 1px solid var(--color-bg-overlay);
-  border-top: 1px solid var(--color-bg-overlay);
-}
-
-.table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-green-300);
-  border-radius: 8px;
-  border: 3px solid var(--color-bg-elevated);
-}
-
-.table-wrap::-webkit-scrollbar-thumb:hover {
-  background: var(--color-green-200);
-}
-
-.table-wrap::-webkit-scrollbar-corner {
-  background: var(--color-bg-elevated);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .table-wrap {
-    scrollbar-color: var(--color-green-300) var(--color-bg-elevated);
-  }
-}
 
 .tbl {
   width: 100%;
@@ -551,8 +554,18 @@ const legendItems = [
 }
 
 .tbl tbody tr:hover .td-muted,
-.tbl tbody tr:hover .td-rank {
+.tbl tbody tr:hover .td-rank,
+.tbl tbody tr:hover .td-year-note,
+.tbl tbody tr:hover .dot-empty {
   color: var(--color-text-primary);
+}
+
+.tbl tbody tr:hover .td-company {
+  color: var(--color-link-hover);
+}
+
+.tbl tbody tr:hover .td-coal {
+  color: var(--color-status-bad-on-hover);
 }
 
 .tbl tbody td.r { text-align: right; }
@@ -694,7 +707,7 @@ const legendItems = [
 
 .tbl-hc tbody td,
 .tbl-hc .td-rank,
-.tbl-hc .td-num,
+.tbl-hc .td-num:not(.td-coal),
 .tbl-hc .td-muted,
 .tbl-hc .td-sbti,
 .tbl-hc .badge {

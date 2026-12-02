@@ -59,6 +59,10 @@ const SORT_FIELDS: Record<SortKey, keyof FundData> = {
 }
 const STRING_KEYS = new Set<SortKey>(['code', 'name'])
 
+const tableWrapRef = ref<HTMLDivElement | null>(null)
+
+useTableScrollPadding(tableWrapRef)
+
 const sortKey = ref<SortKey>('coal')
 const sortDir = ref<'asc' | 'desc'>('desc')
 
@@ -73,6 +77,9 @@ const setSort = (key: SortKey) => {
 
 const arrow = (key: SortKey): string =>
   sortKey.value === key ? (sortDir.value === 'desc' ? '↓' : '↑') : ''
+
+const ariaSort = (key: SortKey): 'ascending' | 'descending' | undefined =>
+  sortKey.value === key ? (sortDir.value === 'asc' ? 'ascending' : 'descending') : undefined
 
 const sortedRows = computed(() => {
   const key = sortKey.value
@@ -116,58 +123,72 @@ const fundHref = (key: string): string =>
       </p>
     </div>
 
-    <div class="table-wrap">
+    <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl tbl-funds">
         <thead>
           <tr>
             <th
               class="col-sticky col-sticky-1 sortable"
               :class="{ active: sortKey === 'code' }"
-              @click="setSort('code')"
+              :aria-sort="ariaSort('code')"
             >
-              證券代號<span class="arrow">{{ arrow('code') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('code')">
+                證券代號<span class="arrow">{{ arrow('code') }}</span>
+              </button>
             </th>
             <th
               class="col-sticky col-sticky-2 col-sticky-last sortable"
               :class="{ active: sortKey === 'name' }"
-              @click="setSort('name')"
+              :aria-sort="ariaSort('name')"
             >
-              基金名稱<span class="arrow">{{ arrow('name') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('name')">
+                基金名稱<span class="arrow">{{ arrow('name') }}</span>
+              </button>
             </th>
             <th
               class="c sortable"
               :class="{ active: sortKey === 'coal' }"
-              @click="setSort('coal')"
+              :aria-sort="ariaSort('coal')"
             >
-              使用燃煤家數<span class="arrow">{{ arrow('coal') || '↓' }}</span>
+              <button type="button" class="sort-btn" @click="setSort('coal')">
+                使用燃煤家數<span class="arrow">{{ arrow('coal') || '↓' }}</span>
+              </button>
             </th>
             <th
               class="r sortable"
               :class="{ active: sortKey === 'mv' }"
-              @click="setSort('mv')"
+              :aria-sort="ariaSort('mv')"
             >
-              總市值（新台幣）<span class="arrow">{{ arrow('mv') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('mv')">
+                總市值（新台幣）<span class="arrow">{{ arrow('mv') }}</span>
+              </button>
             </th>
             <th
               class="c sortable"
               :class="{ active: sortKey === 'cnt' }"
-              @click="setSort('cnt')"
+              :aria-sort="ariaSort('cnt')"
             >
-              排碳大戶家數<span class="arrow">{{ arrow('cnt') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('cnt')">
+                排碳大戶家數<span class="arrow">{{ arrow('cnt') }}</span>
+              </button>
             </th>
             <th
               class="r sortable"
               :class="{ active: sortKey === 'pct' }"
-              @click="setSort('pct')"
+              :aria-sort="ariaSort('pct')"
             >
-              排碳大戶家數佔比<span class="arrow">{{ arrow('pct') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('pct')">
+                排碳大戶家數佔比<span class="arrow">{{ arrow('pct') }}</span>
+              </button>
             </th>
             <th
               class="r sortable"
               :class="{ active: sortKey === 'emis' }"
-              @click="setSort('emis')"
+              :aria-sort="ariaSort('emis')"
             >
-              排碳大戶總碳排量<span class="arrow">{{ arrow('emis') }}</span>
+              <button type="button" class="sort-btn" @click="setSort('emis')">
+                排碳大戶總碳排量<span class="arrow">{{ arrow('emis') }}</span>
+              </button>
             </th>
           </tr>
         </thead>
@@ -282,21 +303,9 @@ const fundHref = (key: string): string =>
   border-radius: 12px;
   overflow: auto;
   max-height: calc(100vh - 190px);
+  container-type: inline-size;
 }
 
-.table-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.table-wrap::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.table-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-bg-border);
-  border-radius: 2px;
-}
 
 .tbl {
   width: 100%;
@@ -311,8 +320,8 @@ const fundHref = (key: string): string =>
 }
 
 .tbl thead th {
-  background: var(--color-bg-elevated);
-  color: var(--color-text-muted);
+  background: var(--color-bg-border);
+  color: var(--color-text-primary);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -355,10 +364,6 @@ const fundHref = (key: string): string =>
   transition: color 0.15s;
 }
 
-.sortable:hover {
-  color: var(--color-text-secondary);
-}
-
 .sortable.active {
   color: var(--color-green-spring);
 }
@@ -383,8 +388,12 @@ const fundHref = (key: string): string =>
   border-bottom: none;
 }
 
-.tbl tbody tr:hover {
-  background: var(--color-bg-elevated);
+.tbl tbody tr:hover td {
+  background: var(--color-bg-hover);
+}
+
+.tbl tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-green-300);
 }
 
 .tbl tbody td.r { text-align: right; }
@@ -399,14 +408,14 @@ const fundHref = (key: string): string =>
 
 .tbl thead .col-sticky {
   z-index: 30;
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-border);
 }
 
 .col-sticky-1 { left: 0; }
 .col-sticky-2 { left: 92px; }
 
 .tbl tbody tr:hover .col-sticky {
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-hover);
 }
 
 .col-sticky-last::before {
@@ -460,6 +469,16 @@ const fundHref = (key: string): string =>
 
 .td-dash {
   color: var(--color-text-muted);
+}
+
+.tbl tbody tr:hover .td-code {
+  color: var(--color-link-hover);
+}
+
+.tbl tbody tr:hover .td-static,
+.tbl tbody tr:hover .td-dash,
+.tbl tbody tr:hover .coal-none {
+  color: var(--color-text-primary);
 }
 
 .coal-tag {
@@ -524,5 +543,14 @@ const fundHref = (key: string): string =>
   .td-fund-link { font-size: 12.5px; }
   .td-num { font-size: 12.5px; }
   .td-code { font-size: 12px; }
+}
+
+@container (width < 800px) {
+  .tbl-funds th:nth-child(2) { width: 160px; }
+  .tbl-funds th:nth-child(3) { width: 100px; }
+  .tbl-funds th:nth-child(4) { width: 137px; }
+  .tbl-funds th:nth-child(5) { width: 100px; }
+  .tbl-funds th:nth-child(6) { width: 92px; }
+  .tbl-funds th:nth-child(7) { width: 119px; }
 }
 </style>

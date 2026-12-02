@@ -149,7 +149,7 @@ const allMetrics = computed<Metric[]>(() => [
         </span>
       </div>
     </div>
-    <p class="text-xs text-earth-brown/60">
+    <p class="text-xs text-text-muted">
       無法取得資料的部分用 NA 表示
     </p>
   </div>
