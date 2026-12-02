@@ -379,6 +379,12 @@ const mapPoints = computed(() =>
   })
 )
 
+const linkedFactory = ref<string | null>(null)
+
+const linkedPoint = computed(() =>
+  linkedFactory.value ? factoryPoints.value.find(p => p.factories.some(f => f.管制編號 === linkedFactory.value))?.key ?? null : null
+)
+
 const activeTip = computed(() => openTip.value ?? previewTip.value)
 
 const focusRoute = (ubn: string) => ({ path: '/companies/', query: { focus: ubn } })
@@ -504,6 +510,9 @@ const handleViewChange = () => {
 }
 
 watch(selectedRegion, clearPointTips)
+watch([selectedRegion, isPhone], () => {
+  linkedFactory.value = null
+})
 
 onMounted(() => {
   document.addEventListener('pointerdown', handleDocumentPointerDown, true)
@@ -590,6 +599,7 @@ const heatItems = [
             :縣市="region.縣市"
             :opening-click="openingClick"
             @click.stop
+            @row-hover="linkedFactory = $event"
           />
         </div>
       </div>
@@ -617,6 +627,7 @@ const heatItems = [
           :valid-regions="validRegionNames"
           :points="mapPoints"
           :points-inert="!selectedRegion"
+          :linked-point="linkedPoint"
           @region-click="handleMapClick"
           @region-hover="handleMapHover"
           @region-leave="handleMapLeave"
