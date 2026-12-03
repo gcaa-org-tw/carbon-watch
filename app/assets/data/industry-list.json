@@ -1,15 +1,15 @@
 [
   {
     "industry": "電子零組件製造業",
-    "count": 84,
-    "scoredCount": 63,
+    "count": 81,
+    "scoredCount": 62,
     "avgScores": [
-      1.38,
-      0.97,
+      1.4,
+      0.98,
       0.48,
-      0.6,
-      0.57,
-      1.27
+      0.61,
+      0.58,
+      1.29
     ]
   },
   {
@@ -31,7 +31,7 @@
     "scoredCount": 16,
     "avgScores": [
       1.06,
-      0.31,
+      0.25,
       0,
       0.19,
       0.38,
@@ -40,7 +40,7 @@
   },
   {
     "industry": "紡織業",
-    "count": 29,
+    "count": 24,
     "scoredCount": 10,
     "avgScores": [
       1.3,
@@ -79,7 +79,7 @@
   },
   {
     "industry": "紙漿、紙及紙製品製造業",
-    "count": 11,
+    "count": 10,
     "scoredCount": 5,
     "avgScores": [
       1,
@@ -92,14 +92,14 @@
   },
   {
     "industry": "金屬製品製造業",
-    "count": 10,
-    "scoredCount": 6,
+    "count": 9,
+    "scoredCount": 5,
     "avgScores": [
-      0.83,
-      0.17,
+      0.8,
+      0.2,
       0,
       0,
-      1,
+      1.2,
       1
     ]
   },
@@ -169,19 +169,6 @@
     ]
   },
   {
-    "industry": "塑膠製品製造業",
-    "count": 3,
-    "scoredCount": 2,
-    "avgScores": [
-      0,
-      2,
-      0,
-      0.5,
-      1.5,
-      1
-    ]
-  },
-  {
     "industry": "汽車及其零件製造業",
     "count": 3,
     "scoredCount": 1,
@@ -205,6 +192,19 @@
       1,
       0,
       1
+    ]
+  },
+  {
+    "industry": "塑膠製品製造業",
+    "count": 2,
+    "scoredCount": 1,
+    "avgScores": [
+      0,
+      1,
+      0,
+      0,
+      3,
+      2
     ]
   },
   {
