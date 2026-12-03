@@ -323,7 +323,7 @@ function addRepresentativeCity(
  * Why: 易讀版 carries a 排放量 snapshot from an older year (台塑化's
  * 24,467,047 was the 2022 number), and the hub 總碳排放量_2024 column was also
  * stale, so CompanyHeader was displaying outdated numbers and an incorrect
- * 較去年 delta. The SOT tab keeps 2022/2023/2024 fields in lockstep.
+ * 較去年 delta. The SOT tab keeps 2022-2025 總排放 fields in lockstep.
  */
 function applyLatestEmissionFromTrend(
   companyList: Record<string, string>[],
@@ -340,25 +340,19 @@ function applyLatestEmissionFromTrend(
     return isNaN(n) ? null : n;
   };
 
-  // Build 事業統編 (8-digit, zero-padded) → {2023, 2024} map. UBN is more
+  // Build 事業統編 (8-digit, zero-padded) → {year → 總排放} map. UBN is more
   // reliable than 公司全名 — name matching misses 臺/台 variants (台泥, 台紙,
   // 台鹽, 台群, 湯淺電池) and corporate renames (中華凸版電子 → 中華科盛德光罩,
   // same UBN).
   const padUbn = (raw: string | undefined): string =>
     (raw || '').trim().padStart(8, '0');
 
-  const byUbn = new Map<
-    string,
-    { e2022: number | null; e2023: number | null; e2024: number | null }
-  >();
+  const EMISSION_YEARS = [2025, 2024, 2023, 2022] as const;
+  const byUbn = new Map<string, Map<number, number | null>>();
   for (const row of trendCsvData) {
     const ubn = padUbn(row['事業統編']);
     if (!ubn) continue;
-    byUbn.set(ubn, {
-      e2022: parseNum(row['2022總排放']),
-      e2023: parseNum(row['2023總排放']),
-      e2024: parseNum(row['2024總排放']),
-    });
+    byUbn.set(ubn, new Map(EMISSION_YEARS.map(year => [year, parseNum(row[`${year}總排放`])])));
   }
   logger.info(`Loaded latest-year emissions for ${byUbn.size} companies from 溫室氣體排放.csv`);
 
@@ -366,18 +360,18 @@ function applyLatestEmissionFromTrend(
   // occasionally has 0 for the latest year when the company hasn't published
   // its sustainability report yet; "0 噸" displayed on the website would
   // misrepresent that as actual zero emission.
-  const pickLatest = (
-    e: { e2022: number | null; e2023: number | null; e2024: number | null }
-  ): { value: number; year: 2022 | 2023 | 2024 } | null => {
-    if (e.e2024 !== null && e.e2024 > 0) return { value: e.e2024, year: 2024 };
-    if (e.e2023 !== null && e.e2023 > 0) return { value: e.e2023, year: 2023 };
-    if (e.e2022 !== null && e.e2022 > 0) return { value: e.e2022, year: 2022 };
+  const positive = (v: number | null | undefined): v is number => v !== null && v !== undefined && v > 0;
+  const pickLatest = (e: Map<number, number | null>): { value: number; year: number } | null => {
+    for (const year of EMISSION_YEARS) {
+      const value = e.get(year);
+      if (positive(value)) return { value, year };
+    }
     return null;
   };
 
   let updatedEmission = 0;
   let updatedDelta = 0;
-  let fallbackToOlder = 0;
+  const latestYearCounts = new Map<number, number>();
   let missingMatch = 0;
 
   for (const company of companyList) {
@@ -397,14 +391,14 @@ function applyLatestEmissionFromTrend(
     if (latest) {
       company['溫室氣體排放量（公噸二氧化碳當量）'] = Math.round(latest.value).toLocaleString('en-US');
       updatedEmission++;
-      if (latest.year !== 2024) fallbackToOlder++;
+      latestYearCounts.set(latest.year, (latestYearCounts.get(latest.year) ?? 0) + 1);
     }
 
-    // 年度變化 stays strict: only show when both 2023 and 2024 actual values
-    // are present and positive. For companies whose 2024 fell back to an
-    // earlier year, hide the delta (no meaningful YoY).
-    if (entry.e2023 !== null && entry.e2023 > 0 && entry.e2024 !== null && entry.e2024 > 0) {
-      const delta = ((entry.e2024 - entry.e2023) / entry.e2023) * 100;
+    // 年度變化 compares the latest reported year with the year before it,
+    // and only when both are positive.
+    const previous = latest ? entry.get(latest.year - 1) : null;
+    if (latest && positive(previous)) {
+      const delta = ((latest.value - previous) / previous) * 100;
       (company as Record<string, unknown>)['年度變化'] = Math.round(delta * 10) / 10;
       updatedDelta++;
     } else {
@@ -413,11 +407,11 @@ function applyLatestEmissionFromTrend(
   }
 
   logger.success(
-    `Overrode 年碳排 from SOT 溫室氣體排放: ${updatedEmission}/${companyList.length}` +
-      (fallbackToOlder > 0 ? ` (${fallbackToOlder} fell back to 2023 or 2022 because 2024 was 0/null)` : '')
+    `Overrode 年碳排 from SOT 溫室氣體排放: ${updatedEmission}/${companyList.length} (latest year: ` +
+      EMISSION_YEARS.map(year => `${year}=${latestYearCounts.get(year) ?? 0}`).join(', ') + ')'
   );
   logger.success(
-    `Computed 年度變化 from SOT 2023→2024: ${updatedDelta}/${companyList.length}`
+    `Computed 年度變化 (latest year vs the year before): ${updatedDelta}/${companyList.length}`
   );
   if (missingMatch > 0) {
     logger.info(`  ${missingMatch} companies fell through (事業統編 not in SOT tab)`);
@@ -947,7 +941,7 @@ async function transformCompanyData() {
     companyList = addRepresentativeCity(companyList, hubData, logger);
     assertCompanyTaxIds(companyList);
 
-    // Override 年碳排 (latest 2024) + 年度變化 (2024 vs 2023) from SOT 溫室氣體排放 tab.
+    // Override 年碳排 (latest of 2025-2022) + 年度變化 (latest vs the year before) from SOT 溫室氣體排放 tab.
     // 易讀版 carries a stale snapshot (台塑化 24,467,047 is the 2022 value), and hub
     // 總碳排放量_2024 is also stale; the SOT trend tab is the canonical source.
     const trendCsvPath = join(RAW_DATA_DIR, '溫室氣體排放.csv');
