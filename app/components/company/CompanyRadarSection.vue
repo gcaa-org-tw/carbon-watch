@@ -8,21 +8,6 @@ interface Props {
 
 const props = defineProps<Props>()
 
-// Responsive state
-const isPhone = ref(false)
-
-onMounted(() => {
-  const checkViewport = () => {
-    isPhone.value = window.innerWidth < 768
-  }
-  checkViewport()
-  window.addEventListener('resize', checkViewport)
-
-  onUnmounted(() => {
-    window.removeEventListener('resize', checkViewport)
-  })
-})
-
 // Radar chart axes labels with category prefix
 const radarAxesWithPrefix = [
   '2030年溫室氣體絕對減量目標',
@@ -103,68 +88,62 @@ const scoreLegend = [
 </script>
 
 <template>
-  <div class="mt-8">
-    <!-- Mobile: stacked layout (full width each) -->
-    <!-- Desktop/Tablet: 2 columns (radar left, metrics right) -->
-    <div :class="isPhone ? 'flex flex-col gap-8' : 'flex items-stretch gap-7'">
-      <!-- Radar Chart Section -->
-      <div :class="isPhone ? '' : 'w-3/5 min-w-0'">
-        <div v-if="!isScored" class="relative">
-          <div class="unscored-chart" aria-hidden="true">
-            <CompanyRadarChart
-              :company-data="companyRadarData"
-              :industry-data="[]"
-              :score-legend="scoreLegend"
-            />
+  <div class="mt-8 flex flex-col gap-8">
+    <!-- Radar Chart Section -->
+    <div class="detail-card px-6 py-5">
+      <div v-if="!isScored" class="relative">
+        <div class="unscored-chart" aria-hidden="true">
+          <CompanyRadarChart
+            :company-data="companyRadarData"
+            :industry-data="[]"
+            :score-legend="scoreLegend"
+          />
+        </div>
+        <div class="unscored-overlay">
+          <p class="text-base font-semibold text-earth-brown">
+            無資料，無法繪製雷達圖
+          </p>
+        </div>
+      </div>
+
+      <template v-else>
+        <!-- Top Legend -->
+        <div class="flex items-center justify-center gap-8 md:mb-8 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-heat-5" />
+            <span class="md:text-sm text-xs text-earth-brown">{{ companyName }}</span>
           </div>
-          <div class="unscored-overlay">
-            <p class="text-base font-semibold text-earth-brown">
-              無資料，無法繪製雷達圖
-            </p>
+          <div v-if="showIndustryAverage" class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-text-muted" />
+            <span class="md:text-sm text-xs text-earth-brown">{{ industryName }}</span>
           </div>
         </div>
 
-        <template v-else>
-          <!-- Top Legend -->
-          <div class="flex items-center justify-center gap-8 md:mb-8 mb-4">
-            <div class="flex items-center gap-2">
-              <span class="w-4 h-4 rounded-full bg-red-400" />
-              <span class="md:text-sm text-xs text-earth-brown">{{ companyName }}</span>
-            </div>
-            <div v-if="showIndustryAverage" class="flex items-center gap-2">
-              <span class="w-4 h-4 rounded-full bg-earth-brown" />
-              <span class="md:text-sm text-xs text-earth-brown">{{ industryName }}</span>
-            </div>
+        <!-- Radar Chart -->
+        <CompanyRadarChart
+          :company-data="companyRadarData"
+          :industry-data="industryRadarData"
+          :score-legend="scoreLegend"
+        />
+
+        <!-- Bottom Score Legend -->
+        <div class="flex flex-wrap items-center justify-center gap-6 md:mt-6 mt-3">
+          <div
+            v-for="item in scoreLegend"
+            :key="item.score"
+            class="flex items-center gap-2"
+          >
+            <span class="w-6 h-0.5" :style="{ backgroundColor: `var(${item.color})` }" />
+            <span class="md:text-sm text-xs text-earth-brown">
+              {{ item.score }}：{{ item.label }}
+            </span>
           </div>
-
-          <!-- Radar Chart -->
-          <CompanyRadarChart
-            :company-data="companyRadarData"
-            :industry-data="industryRadarData"
-            :score-legend="scoreLegend"
-          />
-
-          <!-- Bottom Score Legend -->
-          <div class="flex flex-wrap items-center justify-center gap-6 md:mt-6 mt-3">
-            <div
-              v-for="item in scoreLegend"
-              :key="item.score"
-              class="flex items-center gap-2"
-            >
-              <span class="w-6 h-0.5" :style="{ backgroundColor: `var(${item.color})` }" />
-              <span class="md:text-sm text-xs text-earth-brown">
-                {{ item.score }}：{{ item.label }}
-              </span>
-            </div>
-          </div>
-        </template>
-      </div>
-
-      <!-- Metrics Table Section -->
-      <div :class="isPhone ? '' : 'w-2/5 min-w-0'">
-        <CompanyMetricsTable :company="company" class="h-full" />
-      </div>
+        </div>
+      </template>
     </div>
+
+    <!-- Metrics Table Section -->
+    <CompanyMetricsTable :company="company" />
   </div>
 </template>
 

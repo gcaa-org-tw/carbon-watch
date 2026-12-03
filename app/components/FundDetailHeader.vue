@@ -66,7 +66,7 @@ const stats = computed(() => [
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   margin-bottom: 14px;
   transition: color 0.15s;
@@ -77,10 +77,10 @@ const stats = computed(() => [
 }
 
 .co-header h1 {
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 700;
   color: var(--color-text-primary);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   margin-bottom: 8px;
 }
 

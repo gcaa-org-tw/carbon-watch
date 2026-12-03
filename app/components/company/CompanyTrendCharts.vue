@@ -246,7 +246,7 @@ watch(charts, () => {
     v-if="charts.length > 0"
     class="mt-8"
   >
-    <h3 class="text-lg font-bold text-earth-brown mb-4">
+    <h3 class="detail-heading mb-4">
       歷年趨勢
     </h3>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">

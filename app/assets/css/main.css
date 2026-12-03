@@ -284,6 +284,19 @@ body {
   scroll-padding: calc(var(--head-h, 0px) + 8px) 8px 8px calc(var(--frozen-w, 0px) + 8px);
 }
 
+.detail-heading {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.detail-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-bg-border);
+  border-radius: 12px;
+}
+
 .sort-btn {
   text-align: inherit;
   cursor: pointer;

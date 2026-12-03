@@ -109,7 +109,7 @@ function drawRadarChart() {
       .attr('y1', 0)
       .attr('x2', radius * Math.cos(angle))
       .attr('y2', radius * Math.sin(angle))
-      .attr('stroke', '#D9D7CA')
+      .attr('stroke', getCSSVariableValue('--color-group-divider'))
       .attr('stroke-width', 1)
       .attr('stroke-dasharray', '4,4')
   }
@@ -129,21 +129,33 @@ function drawRadarChart() {
   // -------- INDUSTRY --------
   // Skip when the parent hides the industry-average baseline (sample too small).
   if (props.industryData.length > 0) {
+    const industryColor = getCSSVariableValue('--color-text-muted')
     g.append('path')
       .attr('d', generateRadarPath(props.industryData))
-      .attr('fill', '#C5C9D1')
-      .attr('fill-opacity', 0.4)
-      .attr('stroke', '#9CA3AF')
+      .attr('fill', industryColor)
+      .attr('fill-opacity', 0.22)
+      .attr('stroke', industryColor)
       .attr('stroke-width', 2)
   }
 
   // -------- COMPANY --------
+  const companyColor = getCSSVariableValue('--color-heat-5')
   g.append('path')
     .attr('d', generateRadarPath(props.companyData))
-    .attr('fill', '#FCA5A5')
-    .attr('fill-opacity', 0.5)
-    .attr('stroke', '#DC2626')
+    .attr('fill', companyColor)
+    .attr('fill-opacity', 0.28)
+    .attr('stroke', companyColor)
     .attr('stroke-width', 2)
+
+  props.companyData.forEach((d, i) => {
+    const angle = angleSlice * i - Math.PI / 2
+    const r = rScale(d.value + 1)
+    g.append('circle')
+      .attr('cx', r * Math.cos(angle))
+      .attr('cy', r * Math.sin(angle))
+      .attr('r', 3.4)
+      .attr('fill', companyColor)
+  })
 
   // -------- LABELS --------
   const labelOffset = radius + 25
@@ -181,7 +193,7 @@ function drawRadarChart() {
       .attr('y', y)
       .attr('text-anchor', textAnchor)
       .attr('dominant-baseline', 'middle')
-      .attr('fill', '#C4BE9A')
+      .attr('fill', getCSSVariableValue('--color-text-secondary'))
       .attr('font-size', fontSize)
 
     lines.forEach((line, li) => {
