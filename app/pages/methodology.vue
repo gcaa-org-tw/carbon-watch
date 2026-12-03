@@ -111,6 +111,10 @@ useSeoMeta({
   margin-bottom: 10px;
 }
 
+.methodology-content :deep(.aspect h4 a) {
+  color: inherit;
+}
+
 .methodology-content :deep(.aspect p) {
   font-size: 14px;
   line-height: 1.8;
