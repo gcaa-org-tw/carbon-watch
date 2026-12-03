@@ -51,9 +51,12 @@ const formattedPct = computed(() => {
         <div class="region-bar-fill" :style="{ width: barWidth, background: heatColor }" />
       </div>
     </div>
-    <div v-if="!disabled" class="region-right">
-      <div class="region-pct">{{ formattedPct }}</div>
-      <div class="region-ton">{{ formattedWanTon }}</div>
+    <div class="region-right">
+      <div v-if="disabled" class="region-pct">—</div>
+      <template v-else>
+        <div class="region-pct">{{ formattedPct }}</div>
+        <div class="region-ton">{{ formattedWanTon }}</div>
+      </template>
     </div>
   </div>
 </template>
@@ -97,7 +100,8 @@ const formattedPct = computed(() => {
   color: var(--color-text-primary);
 }
 
-.region-item.disabled .region-name {
+.region-item.disabled .region-name,
+.region-item.disabled .region-pct {
   color: var(--color-text-muted);
 }
 
