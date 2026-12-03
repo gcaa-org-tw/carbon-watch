@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import companyList from '~/assets/data/company-list.json'
+import emissionChange from '~/assets/data/emission-change.json'
 
 const { isPro } = useViewMode()
 
 const companyCount = companyList.length
-const risingCount = companyList.filter(company => Number(company.年度變化) > 0).length
 
-// 「涵蓋全國 54%」與「-1.38%」為對外策展數字（非即時計算）——口徑與環境部年度申報／團隊對外說法一致
+// 「涵蓋全國 54%」為對外策展數字（非即時計算）——口徑與環境部年度申報／團隊對外說法一致
 const stats = [
   { label: '追蹤製造業', value: String(companyCount), sub: '排碳大戶公司' },
   { label: '涵蓋全國', value: '54%', sub: '溫室氣體排放' },
-  { label: '2024年相較2023年', value: '-1.38%', sub: '溫室氣體排放量' },
-  { label: '比對發現', value: String(risingCount), sub: '家公司排放量仍在上升' },
+  { label: `${emissionChange.年度}年相較${emissionChange.比較年度}年`, value: `${emissionChange.排放變化率 > 0 ? '+' : ''}${emissionChange.排放變化率.toFixed(2)}%`, sub: '溫室氣體排放量' },
+  { label: '比對發現', value: String(emissionChange.上升家數), sub: `家公司${emissionChange.年度}年排放量高於${emissionChange.比較年度}年` },
 ]
 </script>
 

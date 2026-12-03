@@ -2,7 +2,7 @@
  * Trend Data Transformer
  *
  * Reads raw CSVs from raw-data/:
- *  - 溫室氣體排放.csv (keyed by 事業統編): emissions + intensity 2022-2024
+ *  - 溫室氣體排放.csv (keyed by 事業統編): emissions 2022-2025, intensity 2022-2024
  *  - 能源消耗.csv (company name only): energy use + energy intensity 2022-2024
  *  - 排碳大戶表_Data.csv: 公司全稱 + 曾用名稱 → 統一編號, for the name-only rows
  *
@@ -150,6 +150,7 @@ async function transformTrendData() {
         2022: '2022總排放',
         2023: '2023總排放',
         2024: '2024總排放',
+        2025: '2025總排放',
       })
       const ghgIntensity = buildSeries(row, {
         2022: '2022密集度',
