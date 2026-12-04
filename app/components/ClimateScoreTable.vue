@@ -294,7 +294,7 @@ const legendItems = [
               :aria-sort="ariaSort('emission')"
             >
               <button type="button" class="sort-btn" @click="setSort('emission')">
-                2024年<br>溫室氣體排放量<span class="arrow">{{ arrow('emission') || (coalFirst ? '' : '↓') }}</span>
+                2025年<br>溫室氣體排放量<span class="arrow">{{ arrow('emission') || (coalFirst ? '' : '↓') }}</span>
               </button>
             </th>
             <th class="th-group gs" colspan="4">承諾</th>
@@ -512,7 +512,7 @@ const legendItems = [
   font-size: 10px;
 }
 
-.th-group {
+.tbl thead th.th-group {
   background: var(--color-bg-overlay) !important;
   color: var(--color-green-50) !important;
   font-size: 12px !important;

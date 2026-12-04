@@ -5,16 +5,22 @@ const DONATE_URL = 'https://gcaa.neticrm.tw/civicrm/contribute/transact?reset=1&
 
 const mobileMenuOpen = ref(false)
 const { isPro } = useViewMode()
+const route = useRoute()
 
 interface MenuItem {
   to?: string
   label: string
   disabled?: boolean
   hidden?: boolean
+  active?: boolean
 }
 
 const menuItems = computed<MenuItem[]>(() => [
-  { to: isPro.value ? '/companies/pro' : '/companies', label: '依企業查詢' },
+  {
+    to: isPro.value ? '/companies/pro' : '/companies',
+    label: '依企業查詢',
+    active: /^\/companies(\/pro)?\/?$/.test(route.path),
+  },
   { to: '/funds', label: '依基金查詢' },
   { to: '/coal-map', label: '依用煤查詢' },
   ...(__RECORDS_ENABLED__ ? [{ to: '/records', label: '裁罰、工安與司法案件' }] : []),
@@ -51,6 +57,7 @@ const closeMobileMenu = () => {
               v-else-if="!item.hidden"
               :to="item.to!"
               class="nav-link"
+              :class="{ 'router-link-active': item.active }"
             >
               {{ item.label }}
             </NuxtLink>
@@ -114,6 +121,7 @@ const closeMobileMenu = () => {
               v-else-if="!item.hidden"
               :to="item.to!"
               class="nav-link py-2 border-b border-transparent hover:border-green-spring"
+              :class="{ 'router-link-active': item.active }"
               @click="closeMobileMenu"
             >
               {{ item.label }}
@@ -193,7 +201,7 @@ const closeMobileMenu = () => {
 
 /* Active route */
 a.router-link-active.nav-link {
-  color: var(--color-green-200);
+  color: var(--color-nav-active);
   font-weight: 700;
 }
 
@@ -204,7 +212,7 @@ a.router-link-active.nav-link::after {
   right: 0;
   bottom: -19px;
   height: 2px;
-  background: var(--color-green-200);
+  background: var(--color-nav-active);
   border-radius: 1px;
 }
 
