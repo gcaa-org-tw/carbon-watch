@@ -194,7 +194,7 @@ function getCSSVariableValue(variable: string) {
 
 <template>
   <div class="mt-8">
-    <h3 class="text-lg font-bold text-earth-brown mb-4">
+    <h3 class="detail-heading mb-4">
       淨零路徑模擬器
     </h3>
     <div ref="chartRef" class="w-full" />

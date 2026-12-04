@@ -328,6 +328,7 @@ onUnmounted(() => {
   font-weight: 500;
   color: var(--color-pin);
   line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .dist-label {

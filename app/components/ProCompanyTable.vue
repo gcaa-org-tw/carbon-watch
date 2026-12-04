@@ -39,7 +39,7 @@ const TARGET_YEAR_KEYS: Partial<Record<keyof CompanyData, keyof CompanyData>> = 
 const BASE_COLUMNS: Col[] = [
   { key: '公司', label: '公司簡稱', kind: 'company', sortable: true },
   { key: '產業分類', label: '產業分類', kind: 'badge', sortable: true },
-  { key: '溫室氣體排放量（公噸二氧化碳當量）', label: '2024年溫室氣體排放量', align: 'r', kind: 'num', sortable: true },
+  { key: '溫室氣體排放量（公噸二氧化碳當量）', label: '2025年溫室氣體排放量', align: 'r', kind: 'num', sortable: true },
   { key: '淨零目標年', label: '淨零目標年', align: 'c', kind: 'text', sortable: true },
   { key: '2030 年減量目標設定', label: '2030年減量目標設定', align: 'c', kind: 'text', sortable: true },
   { key: 'SBTi 承諾', label: 'SBTi 承諾', align: 'c', kind: 'status', sortable: true },
