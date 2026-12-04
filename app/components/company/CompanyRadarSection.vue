@@ -90,7 +90,7 @@ const scoreLegend = [
 <template>
   <div class="mt-8 flex flex-col gap-8">
     <!-- Radar Chart Section -->
-    <div class="detail-card px-6 py-5">
+    <div class="detail-card px-5 py-5 md:px-6">
       <div v-if="!isScored" class="relative">
         <div class="unscored-chart" aria-hidden="true">
           <CompanyRadarChart
