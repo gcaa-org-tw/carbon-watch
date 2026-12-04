@@ -84,7 +84,9 @@ const clearFilters = () => {
 }
 
 const selectUi = {
-  base: 'filter-sel',
+  base: 'filter-sel ps-3',
+  placeholder: 'text-text-primary',
+  trailingIcon: 'size-4 text-green-spring',
   content: 'min-w-fit bg-surface-warm border border-green-deep/40',
   item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-white',
 }
@@ -196,20 +198,6 @@ const selectUi = {
   padding-bottom: 24px;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--color-text-secondary);
-  margin-bottom: 14px;
-  transition: color 0.15s;
-}
-
-.back-link:hover {
-  color: var(--color-green-spring);
-}
-
 .co-header h1 {
   font-size: 24px;
   font-weight: 700;
@@ -314,6 +302,7 @@ const selectUi = {
    （覆蓋 Nuxt UI 預設的淺色 ring-accented / primary focus ring）*/
 .filter-bar :deep(.filter-sel) {
   min-width: 9.5rem;
+  height: 37px;
   color: var(--color-text-primary);
   font-size: 13px;
   background-color: var(--color-bg-elevated);

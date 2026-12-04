@@ -154,7 +154,7 @@ function drawChart() {
 
 <template>
   <div class="mt-8">
-    <h3 class="text-lg font-bold text-earth-brown mb-1">
+    <h3 class="detail-heading mb-1">
       歷年燃煤使用量
     </h3>
     <div class="mb-3.5 text-xs text-text-muted">

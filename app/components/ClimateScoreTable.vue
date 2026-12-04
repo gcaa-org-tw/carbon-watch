@@ -512,7 +512,7 @@ const legendItems = [
   font-size: 10px;
 }
 
-.th-group {
+.tbl thead th.th-group {
   background: var(--color-bg-overlay) !important;
   color: var(--color-green-50) !important;
   font-size: 12px !important;
