@@ -1,6 +1,13 @@
 <script setup lang="ts">
-const { tip } = useRecordsTip()
+const { tip, hide } = useRecordsTip()
 const el = ref<HTMLElement | null>(null)
+
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') hide()
+}
+
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
 watch(tip, (value) => {
   const box = el.value

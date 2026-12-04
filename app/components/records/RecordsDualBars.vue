@@ -91,7 +91,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
         <text :x="L - 6" :y="g.y + 4" text-anchor="end" font-size="11" :fill="color">{{ g.left }}</text>
         <text :x="W - RM + 6" :y="g.y + 4" font-size="11" :fill="C.bar2">{{ g.right }}</text>
       </template>
-      <template v-for="col in chart.columns" :key="col.year">
+      <g v-for="col in chart.columns" :key="col.year" class="ycol">
         <rect
           v-if="col.note"
           :x="col.x + 2"
@@ -152,6 +152,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
           role="button"
           tabindex="0"
           :aria-pressed="isOn(col.year)"
+          :data-tip="col.note ? escapeHtml(`${col.year}：${col.note}`) : undefined"
           :x="col.x + chart.bw / 2"
           :y="H - 8"
           text-anchor="middle"
@@ -160,7 +161,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
           @click="emit('toggle', col.year)"
           @keydown.enter.space.prevent="emit('toggle', col.year)"
         >{{ col.year }}{{ col.note ? '*' : '' }}</text>
-      </template>
+      </g>
       <defs>
         <pattern :id="hatchId" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="6" :stroke="C.hatch" stroke-width="2" />
@@ -190,7 +191,8 @@ rect.ya.off {
 }
 
 rect.ya.c1.on,
-rect.ya.c1:hover {
+rect.ya.c1:hover,
+.ycol:has(text.ya:focus-visible) rect.ya.c1 {
   fill: var(--color-green-200);
 }
 
@@ -212,7 +214,8 @@ text.ya:focus-visible {
 }
 
 .yhit:hover,
-.yhit.on {
+.yhit.on,
+.ycol:has(text.ya:focus-visible) .yhit {
   fill: var(--color-bg-elevated);
 }
 

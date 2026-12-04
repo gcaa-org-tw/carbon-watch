@@ -306,6 +306,8 @@ const checkboxUi = {
     @mouseover="tip.over"
     @mousemove="tip.move"
     @mouseout="tip.out"
+    @focusin="tip.focus"
+    @focusout="tip.blur"
   >
     <h1>裁罰、工安與司法案件</h1>
     <p class="rec-intro">
