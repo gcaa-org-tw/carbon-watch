@@ -149,12 +149,14 @@ const 淨零年預估排放量 = computed(() => {
     </div>
 
     <!-- Radar Chart Section -->
+    <RecordsAnchor id="s-radar" />
     <CompanyRadarSection :company="company" />
 
     <!-- Reduction Strategy Section -->
     <CompanyReductionStrategy :策略內容="companyReductionStrategy" />
 
     <!-- 排放 / 能源歷年趨勢 -->
+    <RecordsAnchor id="s-trend" />
     <CompanyTrendCharts
       :ghg="trendEntry.ghg"
       :ghg-intensity="trendEntry.ghgIntensity"

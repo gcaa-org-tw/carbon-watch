@@ -1,9 +1,27 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { existsSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createFilter } from 'vite'
 
 const recordsEnabled = process.env.RECORDS_ENABLED === 'true'
 const mirrorBuild = process.env.MIRROR_BUILD === 'true'
 const recordsRoutes = ['/records', '/download']
+const recordsSources = ['app/components/records/**', 'app/pages/records/**', 'app/pages/records.vue', 'app/pages/download.vue', 'app/records-pages/**', 'app/composables/useCompanyRecords.ts', 'app/composables/useRecordsTip.ts', 'app/utils/recordsLabour.ts', 'app/utils/recordsOsh.ts', 'app/utils/recordsJud.ts']
+
+const repoDir = fileURLToPath(new URL('.', import.meta.url))
+const outsideRecords = createFilter(/\.vue$/, recordsSources, { resolve: repoDir })
+const recordsDataEnv = process.env.RECORDS_DATA_DIR
+const recordsDataDir = recordsDataEnv ? resolve(recordsDataEnv) : join(repoDir, 'app/assets/data/records-placeholder')
+if (recordsDataEnv) {
+  const fromRepo = relative(repoDir, recordsDataDir)
+  if (!isAbsolute(fromRepo) && fromRepo.split(sep)[0] !== '..') {
+    throw new Error(`RECORDS_DATA_DIR must point outside the repository so records data cannot be committed: ${recordsDataDir}`)
+  }
+  if (!existsSync(join(recordsDataDir, 'summary.json'))) {
+    throw new Error(`RECORDS_DATA_DIR has no summary.json: ${recordsDataDir}`)
+  }
+}
 
 export default defineNuxtConfig({
   modules: [
@@ -16,8 +34,15 @@ export default defineNuxtConfig({
   ],
   ssr: !mirrorBuild,
   css: ['~/assets/css/main.css'],
+  alias: {
+    '#records-data': recordsDataDir,
+  },
   icon: {
-    clientBundle: { scan: true },
+    clientBundle: {
+      scan: recordsEnabled || {
+        globExclude: ['node_modules', 'dist', 'build', 'coverage', 'test', 'tests', '.*', ...recordsSources],
+      },
+    },
   },
   fonts: {
     families: [{ name: 'Noto Sans TC', provider: 'none' }],
@@ -67,11 +92,25 @@ export default defineNuxtConfig({
   vite: {
     define: {
       __RECORDS_ENABLED__: JSON.stringify(recordsEnabled),
+      __MIRROR_BUILD__: JSON.stringify(mirrorBuild),
     },
+    ...(recordsDataEnv && { server: { fs: { allow: [recordsDataDir] } } }),
+    plugins: recordsEnabled
+      ? []
+      : [{
+          name: 'strip-records-tags',
+          enforce: 'pre',
+          transform(code, id) {
+            if (outsideRecords(id)) return { code: code.replace(/^[ \t]*<Records\w*\b[^<>\n]*\/>[ \t]*\r?\n/gm, ''), map: null }
+          },
+        }],
   },
   hooks: {
     'pages:extend'(pages) {
-      if (recordsEnabled) return
+      if (recordsEnabled) {
+        pages.push({ name: 'company-records', path: '/companies/:slug()/records/:tab?', file: join(repoDir, 'app/records-pages/company-records.vue') })
+        return
+      }
       const kept = pages.filter(page => !recordsRoutes.some(route => page.path === route || page.path.startsWith(`${route}/`)))
       pages.splice(0, pages.length, ...kept)
     },

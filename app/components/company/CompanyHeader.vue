@@ -4,7 +4,7 @@ interface Props {
   公司全名?: string
   產業分類?: string
   產業小類?: string
-  事業統編?: string
+  事業統編: string
   公司代號?: string
   淨零目標年?: string
   有永續報告書?: boolean
@@ -87,6 +87,7 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
       </div>
     </div>
 
+    <RecordsCompanyNav :tax-id="事業統編" />
     <!-- Stats row: emission summary + carbon fee -->
     <div class="mt-11 flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-12">
       <!-- Emission summary -->
