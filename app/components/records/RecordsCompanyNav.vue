@@ -73,7 +73,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', sync))
   white-space: nowrap;
   background: var(--color-bg-base);
   border-bottom: 1px solid var(--color-bg-border);
-  margin-bottom: 8px;
+  margin: 16px 0 -16px;
 }
 
 .secnav::-webkit-scrollbar {
