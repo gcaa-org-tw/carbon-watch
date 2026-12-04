@@ -50,6 +50,7 @@ const emptyNote = computed(() => {
     @mouseout="tip.out"
     @focusin="tip.focus"
     @focusout="tip.blur"
+    @pointerdown.capture="tip.down"
     @click.capture="tip.click"
   >
     <div class="rc-head">

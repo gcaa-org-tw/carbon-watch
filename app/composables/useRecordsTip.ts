@@ -11,6 +11,7 @@ const tipTarget = (e: Event): Element | null =>
 
 export const useRecordsTip = () => {
   const tip = useState<RecordsTipState | null>('records-tip', () => null)
+  let touch = false
 
   const over = (e: MouseEvent) => {
     const el = tipTarget(e)
@@ -43,9 +44,18 @@ export const useRecordsTip = () => {
     if (el && !el.matches(':hover')) hide()
   }
 
+  const down = (e: PointerEvent) => {
+    touch = e.pointerType === 'touch'
+  }
+
   const click = (e: MouseEvent) => {
+    const el = tipTarget(e)
+    if (touch && el instanceof HTMLTableCellElement) {
+      tip.value = { html: el.getAttribute('data-tip') ?? '', x: e.clientX, y: e.clientY }
+      return
+    }
     if (e.target instanceof Element && e.target.closest(ACTION)) hide()
   }
 
-  return { tip, over, move, out, click, hide, focus, blur }
+  return { tip, over, move, out, click, hide, focus, blur, down }
 }

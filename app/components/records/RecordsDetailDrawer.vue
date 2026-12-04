@@ -52,6 +52,7 @@ const onOpen = (open: boolean) => {
         @mouseout="tip.out"
         @focusin="tip.focus"
         @focusout="tip.blur"
+        @pointerdown.capture="tip.down"
         @click.capture="tip.click"
       >
         <div class="dh">

@@ -14,7 +14,7 @@ watch(tip, (value) => {
   if (!value || !box) return
   let x = value.x + 14
   let y = value.y + 14
-  if (x + 330 > window.innerWidth) x = value.x - 330
+  if (x + 330 > window.innerWidth) x = Math.max(8, value.x - 330)
   if (y + box.offsetHeight > window.innerHeight) y = value.y - box.offsetHeight - 10
   box.style.left = `${x}px`
   box.style.top = `${y}px`
