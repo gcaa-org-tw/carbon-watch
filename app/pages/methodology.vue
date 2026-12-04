@@ -44,20 +44,6 @@ useSeoMeta({
   }
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 14px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
-  transition: color 0.15s;
-}
-
-.back-link:hover {
-  color: var(--color-green-spring);
-}
-
 /* ── 標題 ─────────────────────────────────────────────── */
 .methodology-content :deep(h1) {
   font-size: 30px;

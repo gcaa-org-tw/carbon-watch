@@ -134,20 +134,6 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
 </template>
 
 <style scoped>
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
-  margin-bottom: 14px;
-  transition: color 0.15s;
-}
-
-.back-link:hover {
-  color: var(--color-green-spring);
-}
-
 .identifiers {
   font-family: 'IBM Plex Mono', monospace;
 }

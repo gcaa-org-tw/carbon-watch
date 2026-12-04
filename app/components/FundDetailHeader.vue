@@ -62,20 +62,6 @@ const stats = computed(() => [
   padding-bottom: 24px;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
-  margin-bottom: 14px;
-  transition: color 0.15s;
-}
-
-.back-link:hover {
-  color: var(--color-green-spring);
-}
-
 .co-header h1 {
   font-size: 30px;
   font-weight: 700;
