@@ -2,6 +2,10 @@
 import type { CompanyData } from '~/types/company'
 import companyList from '~/assets/data/company-list.json'
 
+definePageMeta({
+  layout: 'landing',
+})
+
 const route = useRoute()
 const taxId = computed(() => route.params.slug as string)
 
@@ -26,12 +30,10 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="py-8">
-    <ContentContainer>
-      <CompanyOverviewSection
-        :company="company"
-        :all-companies="companies"
-      />
-    </ContentContainer>
+  <div class="mx-auto max-w-[90rem] px-6 pt-8 pb-10 min-[900px]:px-16 min-[900px]:pt-10 min-[900px]:pb-14">
+    <CompanyOverviewSection
+      :company="company"
+      :all-companies="companies"
+    />
   </div>
 </template>

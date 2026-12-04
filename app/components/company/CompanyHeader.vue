@@ -60,21 +60,24 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
 
 <template>
   <div>
+    <NuxtLink to="/companies" class="back-link">
+      ← 依企業查詢
+    </NuxtLink>
     <!-- Header row: company name + net-zero year -->
     <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-      <div class="mt-0 sm:mt-8 mb-8 pb-8 min-w-0">
-        <h1 class="text-3xl sm:text-[2.5rem] font-bold text-earth-brown leading-[1.2]">
+      <div class="min-w-0">
+        <h1 class="text-3xl font-bold text-text-primary tracking-[-0.02em] leading-[1.2]">
           {{ title }}
         </h1>
-        <p v-if="industryText" class="mt-2 text-sm text-earth-brown/70">
+        <p v-if="industryText" class="mt-2 text-[13px] text-earth-brown">
           {{ industryText }}
         </p>
-        <p v-if="identifiers" class="mt-1 text-sm text-earth-brown/70">
+        <p v-if="identifiers" class="identifiers mt-1 text-[13px] text-earth-brown">
           {{ identifiers }}
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3 pt-10">
+      <div class="flex flex-wrap items-center gap-3 md:pt-1">
         <div class="flex items-baseline gap-2">
           <span class="text-lg font-bold text-earth-brown">淨零承諾年度</span>
           <span class="text-xl font-bold text-green-mint">
@@ -86,7 +89,7 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
 
     <RecordsCompanyNav :company="公司" />
     <!-- Stats row: emission summary + carbon fee -->
-    <div class="mt-4 flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-12">
+    <div class="mt-11 flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-12">
       <!-- Emission summary -->
       <div class="flex-1">
         <div class="flex items-center justify-between gap-4 flex-wrap">
@@ -130,3 +133,9 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
     </div>
   </div>
 </template>
+
+<style scoped>
+.identifiers {
+  font-family: 'IBM Plex Mono', monospace;
+}
+</style>

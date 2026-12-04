@@ -55,7 +55,10 @@ const latestEmissionYear = computed(() => {
 
 const parseParagraph = (value?: string): string => {
   if (!value) return ''
-  return value.replace(/(。)(?!$)/g, "$1\n")
+  return value
+    .replace(/(。)(?!$)/g, "$1\n")
+    .replace(/^([^\n。，、；：]{1,24}：)/gm, '\n$1\n')
+    .replace(/^\n/, '')
 }
 
 const companyReductionStrategy = computed(() =>
@@ -116,7 +119,7 @@ const 淨零年預估排放量 = computed(() => {
 </script>
 
 <template>
-  <UCard :ui="{ root: 'ring-0 border-0' }">
+  <UCard :ui="{ root: 'ring-0 border-0', body: 'p-0 sm:p-0' }">
     <CompanyHeader
       :公司="company.公司"
       :公司全名="company.公司全名"

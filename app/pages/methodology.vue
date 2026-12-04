@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  layout: 'landing',
+})
+
 const { data: page } = await useAsyncData('methodology', () => {
   return queryCollection('content').path('/methodology').first()
 })
@@ -29,21 +33,15 @@ useSeoMeta({
 <style scoped>
 /* Ported from 設計稿 (改設計0828) — 氣候績效指標方法論 明細頁 */
 .methodology-page {
-  padding-bottom: 48px;
+  max-width: 90.25rem;
+  margin: 0 auto;
+  padding: 32px 64px 80px;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 14px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
-  transition: color 0.15s;
-}
-
-.back-link:hover {
-  color: var(--color-green-spring);
+@media (max-width: 900px) {
+  .methodology-page {
+    padding: 32px 24px 80px;
+  }
 }
 
 /* ── 標題 ─────────────────────────────────────────────── */
@@ -109,6 +107,10 @@ useSeoMeta({
   font-weight: 700;
   color: var(--color-green-spring);
   margin-bottom: 10px;
+}
+
+.methodology-content :deep(.aspect h4 a) {
+  color: inherit;
 }
 
 .methodology-content :deep(.aspect p) {
