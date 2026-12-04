@@ -284,7 +284,7 @@ const legendItems = [
               :aria-sort="ariaSort('coal')"
             >
               <button type="button" class="sort-btn" @click="setSort('coal')">
-                2025年<br>燃煤使用量（公噸）<span class="arrow">{{ arrow('coal') || '↓' }}</span>
+                2025年<br>燃煤使用量<br>（公噸）<span class="arrow">{{ arrow('coal') || '↓' }}</span>
               </button>
             </th>
             <th
@@ -294,7 +294,7 @@ const legendItems = [
               :aria-sort="ariaSort('emission')"
             >
               <button type="button" class="sort-btn" @click="setSort('emission')">
-                2025年<br>溫室氣體排放量<span class="arrow">{{ arrow('emission') || (coalFirst ? '' : '↓') }}</span>
+                2025年<br>溫室氣體<br>排放量<span class="arrow">{{ arrow('emission') || (coalFirst ? '' : '↓') }}</span>
               </button>
             </th>
             <th class="th-group gs" colspan="4">承諾</th>
@@ -319,27 +319,27 @@ const legendItems = [
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd0' }" :aria-sort="ariaSort('d0')">
               <button type="button" class="sort-btn" @click="setSort('d0')">
-                2030年<br>絕對減量目標<span class="arrow">{{ arrow('d0') }}</span>
+                2030年<br>絕對減量<br>目標<span class="arrow">{{ arrow('d0') }}</span>
               </button>
             </th>
             <th class="c sortable gs" :class="{ active: sortKey === 'd4' }" :aria-sort="ariaSort('d4')">
               <button type="button" class="sort-btn" @click="setSort('d4')">
-                近三年（2022–2024）<br>能源密集度變化<span class="arrow">{{ arrow('d4') }}</span>
+                近三年<br>（2022–2024）<br>能源密集度變化<span class="arrow">{{ arrow('d4') }}</span>
               </button>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd2' }" :aria-sort="ariaSort('d2')">
               <button type="button" class="sort-btn" @click="setSort('d2')">
-                2030年<br>能源效率進步目標<span class="arrow">{{ arrow('d2') }}</span>
+                2030年<br>能源效率<br>進步目標<span class="arrow">{{ arrow('d2') }}</span>
               </button>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd1' }" :aria-sort="ariaSort('d1')">
               <button type="button" class="sort-btn" @click="setSort('d1')">
-                2030年<br>再生能源使用率目標<span class="arrow">{{ arrow('d1') }}</span>
+                2030年<br>再生能源<br>使用率目標<span class="arrow">{{ arrow('d1') }}</span>
               </button>
             </th>
             <th class="c sortable gs" :class="{ active: sortKey === 'd3' }" :aria-sort="ariaSort('d3')">
               <button type="button" class="sort-btn" @click="setSort('d3')">
-                2024年<br>再生能源使用率<span class="arrow">{{ arrow('d3') }}</span>
+                2024年<br>再生能源<br>使用率<span class="arrow">{{ arrow('d3') }}</span>
               </button>
             </th>
             <th class="c sortable" :class="{ active: sortKey === 'd5' }" :aria-sort="ariaSort('d5')">
@@ -467,7 +467,7 @@ const legendItems = [
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
-  padding: 11px 12px;
+  padding: 11px 8px;
   text-align: left;
   border-bottom: 1px solid var(--color-bg-border);
   white-space: nowrap;
@@ -535,7 +535,7 @@ const legendItems = [
 }
 
 .tbl tbody td {
-  padding: 11px 12px;
+  padding: 11px 8px;
   vertical-align: middle;
   white-space: nowrap;
   border-bottom: 1px solid var(--color-bg-border);
@@ -577,7 +577,7 @@ const legendItems = [
 
 .tbl tbody tr[aria-current='true'] td.gs {
   border-left: none;
-  padding-left: 13px;
+  padding-left: 9px;
   box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring), inset 1px 0 0 var(--color-group-divider);
 }
 
@@ -683,6 +683,22 @@ const legendItems = [
   background: var(--color-bg-overlay);
   color: var(--color-text-secondary);
   border: 1px solid var(--color-bg-border);
+  width: max-content;
+  max-width: calc(10em + 18px);
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .td-company {
+    display: inline-block;
+    width: max-content;
+    max-width: 5em;
+    white-space: normal;
+  }
+
+  .badge {
+    max-width: calc(5em + 18px);
+  }
 }
 
 .table-note {
