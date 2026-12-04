@@ -59,6 +59,7 @@ body {
   /* ── Links ─────────────────────────────────────────────── */
   --color-link:       #4FAD6E; /* lk */
   --color-link-hover: #7FCF98; /* lkH */
+  --color-nav-active: #7CF0A6;
 
   /* ── Status / Climate Performance ─────────────────────── */
   --color-status-great: #2F7BEA; /* st-great — 超乎期待 */
@@ -141,6 +142,7 @@ body {
   /* Links */
   --color-link:       var(--color-link);
   --color-link-hover: var(--color-link-hover);
+  --color-nav-active: var(--color-nav-active);
 
   /* Status */
   --color-status-great: var(--color-status-great);
@@ -255,10 +257,58 @@ body {
   .wide-scrollbar-mouse :focus-visible {
     outline-offset: -2px;
   }
+
+  body {
+    color: var(--color-text-primary);
+  }
+
+  a {
+    color: var(--color-link);
+  }
+
+  a:hover {
+    color: var(--color-link-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 }
 
 .table-wrap {
   scroll-padding: calc(var(--head-h, 0px) + 8px) 8px 8px calc(var(--frozen-w, 0px) + 8px);
+}
+
+.detail-heading {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.detail-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-bg-border);
+  border-radius: 12px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin-bottom: 14px;
+  transition: color 0.15s;
+}
+
+.back-link:hover {
+  color: var(--color-green-spring);
 }
 
 .sort-btn {

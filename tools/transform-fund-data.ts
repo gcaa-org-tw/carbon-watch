@@ -38,8 +38,8 @@
  *   `燃煤使用量（公噸）`), currently using 2025 data.
  *
  * `排碳大戶總碳排量` is the raw sum of every held 排碳大戶 company's full annual
- * emissions (straight from the summary CSV, not weighted by holding size) --
- * matches the 改設計0828 mockup column of the same name.
+ * emissions (company-list `溫室氣體排放量`, each company's latest year; not
+ * weighted by holding size) -- matches the 改設計0828 mockup column of the same name.
  */
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'fs';
@@ -308,14 +308,20 @@ async function transformFundData() {
     );
 
     const coalUserCounts = new Map<string, number>();
+    const emissionTotals = new Map<string, number>();
     fundCompanyLists.forEach((companies, fundKey) => {
       coalUserCounts.set(
         fundKey,
         companies.filter(company => parseNumber(company['燃煤使用量（公噸）']) > 0).length
       );
+      emissionTotals.set(
+        fundKey,
+        companies.reduce((sum, company) => sum + parseNumber(company['溫室氣體排放量（公噸二氧化碳當量）']), 0)
+      );
     });
     fundList.forEach(fund => {
       fund.使用燃煤家數 = coalUserCounts.get(fund.fundKey) ?? 0;
+      fund.排碳大戶總碳排量 = emissionTotals.get(fund.fundKey) ?? 0;
     });
 
     // Create output directories

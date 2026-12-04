@@ -8,11 +8,11 @@ defineProps<Props>()
 
 <template>
   <div class="mt-8">
-    <h3 class="text-lg font-bold text-earth-brown mb-4">
+    <h3 class="detail-heading mb-4">
       關鍵減量策略
     </h3>
-    <div class="bg-surface-warm rounded-lg p-4">
-      <p class="text-sm text-earth-brown leading-relaxed whitespace-pre-wrap">
+    <div class="detail-card px-6 py-5">
+      <p class="text-sm text-earth-brown leading-[1.85] whitespace-pre-wrap">
         {{ 策略內容 || '尚無資料' }}
       </p>
     </div>

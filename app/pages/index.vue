@@ -48,7 +48,8 @@ const top10Companies = top10CompaniesData as CompanyData[]
 <style scoped>
 .page-section {
   padding: 56px 64px;
-  border-top: 1px solid var(--color-bg-border);
+  border-top: 1px solid transparent;
+  background: linear-gradient(var(--color-bg-border), var(--color-bg-border)) top / calc(100% - 128px) 1px no-repeat border-box;
 }
 
 .section-head {
@@ -65,6 +66,7 @@ const top10Companies = top10CompaniesData as CompanyData[]
 @media (max-width: 900px) {
   .page-section {
     padding: 40px 24px;
+    background-size: calc(100% - 48px) 1px;
   }
 }
 </style>

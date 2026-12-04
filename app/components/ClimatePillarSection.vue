@@ -21,10 +21,10 @@ const groups = climateIndicators as IndicatorGroup[]
   <section class="page-section">
     <div class="section-head">
       <h2>氣候績效指標方法論</h2>
+      <p class="section-desc">
+        綠盟參考台灣氣候法規及國際標準，制定涵蓋承諾、行動與透明度三大面向，共十項指標的氣候績效檢核表，檢驗企業氣候表現。
+      </p>
     </div>
-    <p class="section-desc">
-      綠盟參考台灣氣候法規及國際標準，制定涵蓋承諾、行動與透明度三大面向，共十項指標的氣候績效檢核表，檢驗企業氣候表現。
-    </p>
 
     <div class="pillar-grid">
       <div
@@ -61,7 +61,8 @@ const groups = climateIndicators as IndicatorGroup[]
 <style scoped>
 .page-section {
   padding: 56px 64px;
-  border-top: 1px solid var(--color-bg-border);
+  border-top: 1px solid transparent;
+  background: linear-gradient(var(--color-bg-border), var(--color-bg-border)) top / calc(100% - 128px) 1px no-repeat border-box;
 }
 
 .section-head {
@@ -76,11 +77,10 @@ const groups = climateIndicators as IndicatorGroup[]
 }
 
 .section-desc {
+  margin-top: 6px;
   font-size: 14px;
   color: var(--color-text-secondary);
   line-height: 1.75;
-  max-width: 600px;
-  margin-bottom: 22px;
 }
 
 /* ── 三大面向 pillar（設計稿 改設計0828）─────────────── */
@@ -179,6 +179,7 @@ const groups = climateIndicators as IndicatorGroup[]
 @media (max-width: 900px) {
   .page-section {
     padding: 40px 24px;
+    background-size: calc(100% - 48px) 1px;
   }
 }
 </style>

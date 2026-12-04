@@ -453,7 +453,7 @@ const fundHref = (key: string): string =>
 
 .td-fund-link {
   font-size: 13.5px;
-  color: var(--color-text-primary);
+  color: var(--color-link);
   line-height: 1.5;
 }
 
@@ -471,7 +471,8 @@ const fundHref = (key: string): string =>
   color: var(--color-text-muted);
 }
 
-.tbl tbody tr:hover .td-code {
+.tbl tbody tr:hover .td-code,
+.tbl tbody tr:hover .td-fund-link {
   color: var(--color-link-hover);
 }
 

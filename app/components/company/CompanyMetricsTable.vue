@@ -106,47 +106,49 @@ const allMetrics = computed<Metric[]>(() => [
   { label: '是否完成用電大戶再生能源設置義務', ...obligationMetric(props.company['是否完成用電大戶再生能源設置義務']) },
   { label: '中期再生能源目標設定', ...targetMetric(props.company['中期再生能源目標設定'], props.company['再生能源目標年設定'], formatPercent, true) },
   { label: 'RE100 承諾', ...checkMetric(props.company['RE100 承諾'], true) },
-  { label: '2025 年燃煤使用量（公噸）', ...coalMetric(props.company['燃煤使用量（公噸）']) },
+  { label: '2025 年燃煤使用量', ...coalMetric(props.company['燃煤使用量（公噸）']) },
   { label: '2025 年用煤佔全台製造業比例', ...coalShareMetric(props.company['用煤佔全台製造業比例']) }
 ])
 </script>
 
 <template>
-  <div class="flex h-full flex-col gap-2">
-    <div class="flex flex-1 flex-col flex-wrap justify-between gap-x-8">
-      <div
-        v-for="item in allMetrics"
-        :key="item.label"
-        class="flex items-baseline justify-between gap-4 py-1 text-earth-brown"
-      >
-        <span class="text-sm flex items-center gap-1">
-          {{ item.label }}
-          <UTooltip
-            v-if="item.tooltip"
-            :text="item.tooltip"
-            :delay-duration="0"
-            :ui="{
-              content: 'h-auto !max-w-[150px] !text-white bg-gray-900 px-3 py-2.5 ring-0 shadow-md',
-              text: '!whitespace-normal !text-white leading-relaxed text-xs block'
-            }"
-          >
-            <UIcon
-              name="i-heroicons-information-circle"
-              class="w-3.5 h-3.5 text-earth-brown/60 cursor-help shrink-0"
-              aria-label="說明"
-              tabindex="0"
-            />
-          </UTooltip>
-        </span>
-        <span
-          class="text-sm font-medium text-right whitespace-nowrap"
-          :class="{
-            'text-accent-red': item.isNegative,
-            'text-green-deep': item.isPositive
-          }"
+  <div class="flex flex-col gap-2">
+    <div class="detail-card overflow-hidden">
+      <div class="metric-grid">
+        <div
+          v-for="item in allMetrics"
+          :key="item.label"
+          class="metric"
         >
-          {{ item.value }}
-        </span>
+          <span class="flex items-center gap-1 text-[13px] text-earth-brown">
+            {{ item.label }}
+            <UTooltip
+              v-if="item.tooltip"
+              :text="item.tooltip"
+              :delay-duration="0"
+              :ui="{
+                content: 'h-auto !max-w-[150px] !text-white bg-gray-900 px-3 py-2.5 ring-0 shadow-md',
+                text: '!whitespace-normal !text-white leading-relaxed text-xs block'
+              }"
+            >
+              <UIcon
+                name="i-heroicons-information-circle"
+                class="w-3.5 h-3.5 text-earth-brown/60 cursor-help shrink-0"
+                aria-label="說明"
+                tabindex="0"
+              />
+            </UTooltip>
+          </span>
+          <span
+            class="metric-value"
+            :class="[
+              item.isNegative ? 'text-accent-red' : item.isPositive ? 'text-green-deep' : 'text-text-primary',
+              { 'metric-mark': item.value === '✓' || item.value === '✗' }
+            ]"
+          >
+            {{ item.value }}
+          </span>
+        </div>
       </div>
     </div>
     <p class="text-xs text-text-muted">
@@ -154,3 +156,34 @@ const allMetrics = computed<Metric[]>(() => [
     </p>
   </div>
 </template>
+
+<style scoped>
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin: 0 -1px -1px 0;
+}
+
+.metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  border-right: 1px solid var(--color-bg-border);
+  border-bottom: 1px solid var(--color-bg-border);
+}
+
+.metric-value {
+  flex-shrink: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.metric-mark {
+  font-family: inherit;
+}
+</style>
