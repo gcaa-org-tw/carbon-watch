@@ -31,7 +31,7 @@ const source = computed(() => recordsSource(props.tab, props.dates))
 </script>
 
 <template>
-  <section class="rcp">
+  <section class="rcp detail-card">
     <p class="rcp-notice">
       {{ RECORDS_COMPANY_NOTES[tab] }}
     </p>
@@ -55,9 +55,6 @@ const source = computed(() => recordsSource(props.tab, props.dates))
 .rcp {
   margin-top: 14px;
   padding: 24px;
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-bg-border);
-  border-radius: 12px;
 }
 
 .rcp-notice {

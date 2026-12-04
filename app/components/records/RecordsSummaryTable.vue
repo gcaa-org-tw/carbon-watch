@@ -524,7 +524,7 @@ const checkboxUi = {
 }
 
 .rec-tabs a.on {
-  color: var(--color-green-200);
+  color: var(--color-nav-active);
   font-weight: 700;
 }
 
@@ -535,7 +535,7 @@ const checkboxUi = {
   right: 0;
   bottom: 0;
   height: 2px;
-  background: var(--color-green-200);
+  background: var(--color-nav-active);
   border-radius: 1px;
 }
 

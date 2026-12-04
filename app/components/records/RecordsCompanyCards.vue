@@ -79,7 +79,7 @@ const cards = computed<Card[]>(() =>
       v-for="card in cards"
       :key="card.kind"
       :to="companyRecordsPath(taxId, card.kind)"
-      class="rcc-card"
+      class="rcc-card detail-card"
       :class="{ on: card.kind === tab }"
       :aria-current="card.kind === tab ? 'page' : undefined"
     >
@@ -104,9 +104,6 @@ const cards = computed<Card[]>(() =>
   flex-direction: column;
   gap: 4px;
   padding: 16px 18px;
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-bg-border);
-  border-radius: 12px;
   transition: border-color 0.15s;
 }
 
