@@ -88,6 +88,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-04-03',
   nitro: {
     preset: 'static',
+    ...(recordsEnabled && { prerender: { ignore: ['/downloads'] } }),
   },
   vite: {
     define: {

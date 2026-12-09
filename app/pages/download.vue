@@ -1,17 +1,43 @@
 <script setup lang="ts">
+import dates from '#records-data/dates.json'
+import emissionChange from '~/assets/data/emission-change.json'
+import fundPeriod from '~/assets/data/fund-period.json'
+
+definePageMeta({
+  layout: 'landing',
+})
+
 useSeoMeta({
   title: '資料下載',
-  robots: 'noindex',
+  description: '下載排碳大戶觀測站的氣候績效、環境裁罰、勞動裁罰、工安與職災、司法案件與基金持股資料（CSV 與 XLSX）',
 })
+
+useHead({ htmlAttrs: { style: 'color-scheme: dark' }, bodyAttrs: { style: 'color-scheme: dark' } })
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <h1 class="text-2xl sm:text-3xl font-bold text-green-mint">
-      資料下載
-    </h1>
-    <p class="text-earth-brown">
-      內容準備中
-    </p>
+  <div class="rec-page">
+    <RecordsDownloadList
+      :dates="dates"
+      :emission-year="emissionChange['年度']"
+      :fund-period="fundPeriod"
+    />
+    <RecordsDataSourceNotes />
   </div>
 </template>
+
+<style scoped>
+.rec-page {
+  width: 100%;
+  max-width: 90.25rem;
+  margin: 0 auto;
+  padding: 40px 64px 56px;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 900px) {
+  .rec-page {
+    padding: 32px 24px 40px;
+  }
+}
+</style>
