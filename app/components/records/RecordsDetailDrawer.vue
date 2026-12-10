@@ -19,6 +19,7 @@ const lastId = ref<string | null>(null)
 
 watch(() => props.recordId, (id) => {
   if (id) lastId.value = id
+  else tip.hide()
 })
 
 const onCloseAutoFocus = (e: Event) => {

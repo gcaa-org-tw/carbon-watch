@@ -61,7 +61,7 @@ const judgments = computed(() =>
     <dd>{{ r['最高審級法院'] }}</dd>
     <dt>起始裁判日</dt>
     <dd>{{ r['起始裁判日'] }}</dd>
-    <dt class="tipd" :data-tip="JUD_RESULT_TIP">
+    <dt class="tipd" :data-tip="JUD_RESULT_TIP" tabindex="0">
       裁判結果
     </dt>
     <dd>
@@ -70,7 +70,7 @@ const judgments = computed(() =>
       </template>
     </dd>
     <template v-for="[label, value, tip] in extras" :key="label">
-      <dt :class="{ tipd: tip }" :data-tip="tip">
+      <dt :class="{ tipd: tip }" :data-tip="tip" :tabindex="tip ? 0 : undefined">
         {{ label }}
       </dt>
       <dd>{{ value }}</dd>
@@ -114,8 +114,16 @@ const judgments = computed(() =>
 }
 
 .tipd {
+  justify-self: start;
   text-decoration: \75nderline dotted;
   cursor: help;
+}
+
+.tipd:focus-visible {
+  color: var(--color-text-primary);
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .jd {
