@@ -18,23 +18,50 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
+      - name: Setup Python for records export
+        if: vars.RECORDS_ENABLED == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Checkout records archive and export site data
+        if: vars.RECORDS_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RECORDS_REPO_TOKEN }}
+          RAW_DATA_SHEET_ID: ${{ secrets.RAW_DATA_SHEET_ID }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::RECORDS_REPO_TOKEN secret is not set"
+            exit 1
+          fi
+          if [ -z "$RAW_DATA_SHEET_ID" ]; then
+            echo "::error::RAW_DATA_SHEET_ID secret is not set"
+            exit 1
+          fi
+          gh repo clone gcaa-org-tw/carbon-watch-records "$RUNNER_TEMP/carbon-watch-records" -- --depth 1
+          pip install -q -r "$RUNNER_TEMP/carbon-watch-records/requirements.txt"
+          (cd "$RUNNER_TEMP/carbon-watch-records" && python -m records.export --out "$RUNNER_TEMP/records-export")
+
       - name: Generate static site
+        env:
+          RECORDS_ENABLED: ${{ vars.RECORDS_ENABLED == 'true' && 'true' || 'false' }}
+          RECORDS_DATA_DIR: ${{ vars.RECORDS_ENABLED == 'true' && format('{0}/records-export', runner.temp) || '' }}
         run: npm run generate
-      
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -43,11 +70,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: build
-    
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

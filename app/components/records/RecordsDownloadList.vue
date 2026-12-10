@@ -199,6 +199,10 @@ const items = computed<DownloadItem[]>(() => {
         </div>
       </div>
     </div>
+
+    <p class="dl-src-note">
+      本網站收錄名單企業 2016 年起之現行公開紀錄；各來源機關、收錄範圍與更新頻率見「<NuxtLink :to="{ path: '/data-source', hash: '#records-data-source' }">資料來源</NuxtLink>」頁。
+    </p>
   </section>
 </template>
 
@@ -289,6 +293,13 @@ const items = computed<DownloadItem[]>(() => {
 .dl-btn-link:focus-visible {
   outline: 2px solid var(--color-green-mint);
   outline-offset: 2px;
+}
+
+.dl-src-note {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--color-text-muted);
 }
 
 @media (max-width: 640px) {

@@ -22,6 +22,7 @@ useSeoMeta({
       :value="page"
       class="content-body"
     />
+    <RecordsDataSourceNotes v-if="route.path.replace(/\/$/, '') === '/data-source'" />
   </div>
 </template>
 

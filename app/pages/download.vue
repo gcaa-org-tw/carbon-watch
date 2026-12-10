@@ -22,7 +22,6 @@ useHead({ htmlAttrs: { style: 'color-scheme: dark' }, bodyAttrs: { style: 'color
       :emission-year="emissionChange['年度']"
       :fund-period="fundPeriod"
     />
-    <RecordsDataSourceNotes />
   </div>
 </template>
 
