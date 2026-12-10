@@ -1,10 +1,10 @@
 <template>
-  <section class="dl-src">
-    <h2 class="detail-heading">
+  <section id="records-data-source" class="dl-src">
+    <h2>
       裁罰、工安與司法案件資料來源
     </h2>
     <p class="dl-src-lead">
-      本網站收錄名單企業 2016 年起之現行公開紀錄；若原始機關已自公開資料集撤下某筆處分，本網站亦同步移除。各來源可取得之起始年份不同，另列於下方括號內。環境部與勞動部裁處資料每日自動更新，重大職災、職場重大災害檢查與司法院裁判書每週定期更新；氣候績效與基金持股資料來源見「<NuxtLink to="/data-source">資料來源</NuxtLink>」頁。
+      本網站收錄名單企業 2016 年起之現行公開紀錄；若原始機關已自公開資料集撤下某筆處分，本網站亦同步移除。各來源可取得之起始年份不同，另列於下方括號內。環境部與勞動部裁處資料每日自動更新，重大職災、職場重大災害檢查與司法院裁判書每週定期更新。
     </p>
 
     <div class="detail-card dl-src-body">
@@ -109,15 +109,24 @@
 
 <style scoped>
 .dl-src {
-  max-width: 900px;
-  margin-top: 40px;
+  margin-top: 2.5rem;
+}
+
+.dl-src h2 {
+  font-size: 1.875rem;
+  font-weight: 600;
+  color: var(--color-earth-brown);
+  margin-bottom: 1rem;
+  line-height: 1.3;
+  border-left: 4px solid var(--color-green-mint);
+  padding-left: 1rem;
 }
 
 .dl-src-lead {
-  font-size: 14px;
-  line-height: 1.85;
-  color: var(--color-text-secondary);
-  margin: 10px 0 18px;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--color-earth-brown);
+  margin: 0 0 1.25rem;
 }
 
 .dl-src-body {
