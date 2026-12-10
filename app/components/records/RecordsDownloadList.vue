@@ -176,6 +176,7 @@ const items = computed<DownloadItem[]>(() => {
               variant="outline"
               color="neutral"
               size="sm"
+              class="dl-btn"
               icon="i-heroicons-arrow-down-tray"
               :label="item.csvLabel"
             />
@@ -190,6 +191,7 @@ const items = computed<DownloadItem[]>(() => {
               variant="outline"
               color="neutral"
               size="sm"
+              class="dl-btn"
               icon="i-heroicons-arrow-down-tray"
               label="下載 XLSX"
             />
@@ -267,6 +269,26 @@ const items = computed<DownloadItem[]>(() => {
   display: inline-flex;
   text-decoration: none;
   border-radius: 6px;
+}
+
+.dl-btn-link :deep(.dl-btn) {
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-bg-border);
+  box-shadow: none;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.dl-btn-link:hover :deep(.dl-btn),
+.dl-btn-link:focus-visible :deep(.dl-btn) {
+  color: var(--color-green-spring);
+  border-color: var(--color-green-forest);
+  background: var(--color-bg-hover);
+}
+
+.dl-btn-link:focus-visible {
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
