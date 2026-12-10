@@ -5,8 +5,8 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
-    "generate": "nuxt generate && tsx tools/generate-sitemap.ts",
-    "mirror": "MIRROR_BUILD=true RECORDS_ENABLED=true nuxt generate && tsx tools/build-mirror.ts",
+    "generate": "nuxt generate && tsx tools/generate-downloads.ts && tsx tools/generate-sitemap.ts",
+    "mirror": "MIRROR_BUILD=true RECORDS_ENABLED=true nuxt generate && RECORDS_ENABLED=true tsx tools/generate-downloads.ts && tsx tools/build-mirror.ts",
     "preview": "nuxt preview",
     "lint": "eslint --ext .js,.ts,.vue .",
     "decide-sync-mode": "tsx tools/decide-sync-mode.ts",
@@ -44,6 +44,8 @@
     "@types/d3": "^7.4.3",
     "@types/node": "^24.10.1",
     "@types/topojson-client": "^3.1.5",
+    "exceljs": "^4.4.0",
+    "fflate": "^0.8.4",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.1.2"

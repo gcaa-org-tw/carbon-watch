@@ -34,6 +34,9 @@ function copyAssets() {
   cpSync(join(PUBLIC_DIR, 'nuxt'), join(SITE_DIR, 'nuxt'), { recursive: true })
   cpSync(join(PUBLIC_DIR, 'fonts'), join(SITE_DIR, 'fonts'), { recursive: true })
   cpSync(join(PUBLIC_DIR, '__nuxt_content'), join(SITE_DIR, 'nuxt-content'), { recursive: true })
+  if (existsSync(join(PUBLIC_DIR, 'downloads'))) {
+    cpSync(join(PUBLIC_DIR, 'downloads'), join(SITE_DIR, 'downloads'), { recursive: true })
+  }
 
   for (const name of readdirSync(join(SITE_DIR, 'nuxt'))) {
     if (!name.endsWith('.js')) continue

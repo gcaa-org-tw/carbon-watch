@@ -14,7 +14,12 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.chip', 
 
 <template>
   <div ref="root" class="fg">
-    <span class="flabel" :data-tip="tip || undefined">{{ label }}</span>
+    <span
+      class="flabel"
+      :class="{ tipd: tip }"
+      :data-tip="tip || undefined"
+      :tabindex="tip ? 0 : undefined"
+    >{{ label }}</span>
     <div class="chips">
       <RecordsChip
         v-for="chip in chips"
@@ -39,11 +44,23 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.chip', 
 }
 
 .flabel {
+  align-self: flex-start;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+.flabel.tipd {
+  cursor: help;
+}
+
+.flabel:focus-visible {
+  color: var(--color-text-primary);
+  outline: 2px solid var(--color-green-mint);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .chips {
