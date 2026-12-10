@@ -210,5 +210,5 @@ function drawRadarChart() {
 </script>
 
 <template>
-  <div ref="chartRef" class="w-full max-w-md mx-auto" />
+  <div ref="chartRef" class="w-full max-w-[32.5rem] mx-auto" />
 </template>
