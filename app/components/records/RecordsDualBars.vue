@@ -122,7 +122,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
             font-size="9"
             :fill="C.muted"
             pointer-events="none"
-          >未載明</text>
+          >未公開</text>
           <template v-else>
             <rect
               :class="yearClass(col.year, m.k ? undefined : 'c1')"

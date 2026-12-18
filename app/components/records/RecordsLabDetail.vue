@@ -19,7 +19,7 @@ const summaries = computed(() => labSummaries(r.value))
         罰鍰金額
       </div>
       <div class="v">
-        {{ fine === null ? '未載明' : `${formatCount(fine)} 元` }}
+        {{ fine === null ? '未公開裁罰金額' : `${formatCount(fine)} 元` }}
       </div>
     </div>
     <div>

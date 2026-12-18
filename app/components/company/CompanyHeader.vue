@@ -127,7 +127,7 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
           預期碳費：<span class="font-semibold whitespace-nowrap">{{ formattedFee }}</span>
         </p>
         <p v-if="預期碳費 !== null" class="mt-1 text-xs text-text-muted">
-          以每公噸 300 元計算，未計入自主減量計畫的優惠費率
+          依 2024 年排放量以每公噸 300 元逐廠試算（含高碳洩漏 0.2 係數或 2.5 萬公噸免徵額），未計入自主減量優惠費率
         </p>
       </div>
     </div>
