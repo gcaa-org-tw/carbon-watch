@@ -84,7 +84,7 @@ const pointTip = (r: LabourRecord, lane: string, recordTypes: string[]) => {
   const fine = r['罰鍰金額']
   return `<b>${escapeHtml(lane === OTHER ? r['違法法規法條'] : labTypeName(lane))}</b><span class="d">處分日期：${r['處分日期']}</span>`
     + escapeHtml(content.length > 60 ? `${content.slice(0, 60)}…` : content)
-    + `<br>罰鍰金額：${fine === null ? '未載明' : `${formatCount(fine)} 元`}`
+    + `<br>罰鍰金額：${fine === null ? '未公開裁罰金額' : `${formatCount(fine)} 元`}`
     + (recordTypes.length > 1 ? `<br>同次裁處另違反：${escapeHtml(recordTypes.filter(t => t !== lane).join('、'))}` : '')
 }
 
@@ -241,7 +241,7 @@ const plainItems = (r: LabourRecord) => !labItems(r).some(item => item.label)
             {{ r['事業單位名稱或負責人'] }}
           </td>
           <td class="r num">
-            {{ r['罰鍰金額'] === null ? '未載明' : formatMoney(r['罰鍰金額']) }}
+            {{ r['罰鍰金額'] === null ? '未公開裁罰金額' : formatMoney(r['罰鍰金額']) }}
           </td>
           <td class="lnk">
             詳情 ›

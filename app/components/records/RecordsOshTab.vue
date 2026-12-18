@@ -146,7 +146,7 @@ const pointTip = (r: OshRecord): string => {
   const fine = r['罰鍰金額']
   return `<b>${escapeHtml(oshLaw(r))}</b><span class="d">處分日期：${r['日期']}\u3000職安法裁處</span>`
     + escapeHtml(content.slice(0, 60)) + (content.length > 60 ? '…' : '')
-    + (fine ? `<br>罰鍰金額：${formatCount(fine)} 元` : r['列於職場重大災害檢查'] ? '<br>有罰鍰，金額未公開' : '')
+    + `<br>罰鍰金額：${(r['列於職場重大災害檢查'] && !fine) || fine === null || fine === undefined ? '未公開裁罰金額' : `${formatCount(fine)} 元`}`
 }
 
 const points = computed<TimelinePoint[]>(() => sorted.value.map(r => ({
@@ -208,8 +208,8 @@ const rowRelText = (q: OshRecord): string =>
 const fineText = (r: OshRecord): string => {
   if (isAccident(r)) return '—'
   const fine = r['罰鍰金額']
-  if (r['列於職場重大災害檢查'] && !fine) return '有罰鍰，金額未公開'
-  return fine === null || fine === undefined ? '未載明' : formatMoney(fine)
+  if ((r['列於職場重大災害檢查'] && !fine) || fine === null || fine === undefined) return '未公開裁罰金額'
+  return formatMoney(fine)
 }
 
 const focusRec = (id: string, open = false, keep = false) => {

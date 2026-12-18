@@ -9,8 +9,8 @@ const r = computed(() => props.record)
 const check = computed(() => r.value['資料來源'] === '職場重大災害檢查訊息')
 const fine = computed(() => {
   const v = r.value['罰鍰金額']
-  if (r.value['列於職場重大災害檢查'] && !v) return '有罰鍰，金額未公開'
-  return v === null || v === undefined ? '未載明' : `${formatCount(v)} 元`
+  if ((r.value['列於職場重大災害檢查'] && !v) || v === null || v === undefined) return '未公開裁罰金額'
+  return `${formatCount(v)} 元`
 })
 </script>
 
@@ -70,7 +70,7 @@ const fine = computed(() => {
     <dd>{{ r['事業單位名稱或負責人'] }}</dd>
     <template v-if="check">
       <dt>罰鍰</dt>
-      <dd>有罰鍰，金額未公開</dd>
+      <dd>未公開裁罰金額</dd>
     </template>
   </dl>
   <div class="para">

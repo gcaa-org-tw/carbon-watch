@@ -326,7 +326,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
         </div>
 
         <!-- Top 10 list -->
-        <div class="wide-scrollbar-mouse bg-surface-warm rounded-lg p-5 flex-1 overflow-y-auto" :class="selected ? 'max-h-[260px]' : 'max-h-[620px]'">
+        <div class="wide-scrollbar-mouse bg-surface-warm rounded-lg p-5 flex-1" :class="selected ? 'max-h-[260px] overflow-y-auto' : ''">
           <h3 class="text-lg font-bold text-green-mint mb-3">
             前十大{{ selectedIndustriesText }}用煤工廠（{{ selectedYear }}）
           </h3>
@@ -334,7 +334,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
             <li v-for="(f, i) in top10" :key="f.管制編號">
               <button
                 type="button"
-                class="w-full flex items-center gap-3 px-2 py-2 rounded text-left hover:bg-white/5 transition-colors"
+                class="w-full flex items-center gap-3 px-2 py-1.5 rounded text-left hover:bg-white/5 transition-colors"
                 :class="selected?.管制編號 === f.管制編號 ? 'bg-white/10' : ''"
                 @click="handleSelect(f)"
               >
@@ -435,9 +435,9 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
       <h2 class="text-2xl font-bold text-green-mint mb-4">
         {{ tableTitle }}（{{ tableRows.length }} 座）
       </h2>
-      <div class="table-wrap wide-scrollbar relative overflow-x-auto">
+      <div class="table-wrap wide-scrollbar relative overflow-auto max-h-[1044px]">
         <table class="tbl w-full text-sm">
-          <thead>
+          <thead class="sticky top-0 z-10">
             <tr class="bg-bg-border text-text-primary text-left">
               <th rowspan="2" class="px-3 py-2 font-normal w-10 text-right">#</th>
               <th
