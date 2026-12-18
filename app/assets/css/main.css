@@ -63,6 +63,8 @@ body {
 
   /* ── Status / Climate Performance ─────────────────────── */
   --color-status-great: #2F7BEA; /* st-great — 超乎期待 */
+  --color-status-great-text: #5B9EFF;
+  --color-status-great-on-hover: #80B7FF;
   --color-status-ok:    #3DDBC2; /* st-ok    — 合乎標準 */
   --color-status-warn:  #FFC83D; /* st-warn  — 有待加強 */
   --color-status-bad:   #F24E4E; /* st-bad   — 遠低於期望 */
@@ -146,6 +148,8 @@ body {
 
   /* Status */
   --color-status-great: var(--color-status-great);
+  --color-status-great-text: var(--color-status-great-text);
+  --color-status-great-on-hover: var(--color-status-great-on-hover);
   --color-status-ok:    var(--color-status-ok);
   --color-status-warn:  var(--color-status-warn);
   --color-status-bad:   var(--color-status-bad);
