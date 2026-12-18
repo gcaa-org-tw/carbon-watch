@@ -14,13 +14,14 @@ const COLUMNS = [
   { label: '案件類別', sort: 'cat' },
   { label: '裁判案由', sort: 'cause' },
   { label: '公司角色', sort: 'role', tip: JUD_ROLE_HEAD_TIP },
+  { label: '最高審級法院', sort: 'court' },
   { label: '起始裁判日', sort: 'start' },
-  { label: '最新裁判日', sort: 'end' },
+  { label: '最新裁判日', sort: 'end', tip: JUD_LATEST_DATE_TIP },
   { label: '裁判結果分類', sort: 'code' },
   { label: '案情摘要' },
   { label: '' },
 ]
-const CODE_NOTE = '整個案件對公司這一方的結果；他人提起的行政訴訟不分勝敗，列為「公司不是原告」。點擊圖表可進行篩選'
+const CODE_NOTE = '整個案件對公司這一方（公司、員工與承攬商）的結果，以最後一次實體裁判為準。點擊圖表可進行篩選'
 
 const state = useCompanyRecordsState()
 const f = computed(() => state.value.filters.jud)
@@ -71,7 +72,19 @@ const sortKey = (r: JudRecord, s: string): RecordsSortKey => {
   return r['最新裁判日']
 }
 
-const sorted = computed(() => sortRecords(listed.value, f.value, recordsDefaultSort('jud'), sortKey, true))
+const compareCourt = (a: JudRecord, b: JudRecord, s: string, dir: number): number | undefined => {
+  if (s !== 'court') return undefined
+  const ca = a['最高審級法院']
+  const cb = b['最高審級法院']
+  if (ca === cb) return 0
+  if (!ca) return 1
+  if (!cb) return -1
+  const tierDiff = judCourtTier(ca) - judCourtTier(cb)
+  if (tierDiff) return tierDiff * dir
+  return zhCollator.compare(ca, cb)
+}
+
+const sorted = computed(() => sortRecords(listed.value, f.value, recordsDefaultSort('jud'), sortKey, true, compareCourt))
 
 const kpis = computed(() => {
   const counted = props.rows.filter(r => r['計入統計']).length
@@ -79,7 +92,7 @@ const kpis = computed(() => {
     { label: '案件', value: counted, unit: '件' },
     { label: '公司非當事人', value: props.rows.length - counted, unit: '件（被害人、僅提及或角色不確定）' },
     { label: '裁判書', value: listed.value.reduce((sum, r) => sum + r['裁判書數'], 0), unit: '份' },
-    { label: '有罪或敗訴', value: listed.value.filter(r => /有罪|敗訴/.test(r['裁判結果分類'])).length, unit: '件' },
+    { label: '有罪', value: listed.value.filter(r => /有罪/.test(r['裁判結果分類'])).length, unit: '件（含部分有罪）' },
   ]
 })
 
@@ -228,6 +241,9 @@ const detail = computed(() => (state.value.detail ? props.all.find(r => r['編�
           </td>
           <td>
             <span class="role"><i class="cdot" :style="{ background: JUD_ROLE_COLORS[r['角色分組']] }" />{{ r['角色分組'] }}</span>
+          </td>
+          <td>
+            {{ r['最高審級法院'] || '-' }}
           </td>
           <td class="num">
             {{ r['起始裁判日'] }}

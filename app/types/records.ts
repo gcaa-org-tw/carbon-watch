@@ -8,7 +8,7 @@ export type LabourAct = '勞基法' | '性工法' | '職災保險法'
 
 export type OshCount = '職安法裁處' | '職場重大災害檢查' | '重大職災' | '承攬商事故'
 
-export type JudCategory = '環境行政' | '環境刑事' | '勞動行政' | '勞動刑事' | '誠信法遵行政' | '誠信法遵刑事'
+export type JudCategory = '環境刑事' | '勞動刑事' | '誠信法遵刑事'
 
 export interface EnvOptionInfo {
   key: EnvOption
@@ -41,7 +41,7 @@ export interface CompanyRecordsSummary {
 
 export type RecordsKind = Exclude<RecordsTab, 'all'>
 
-export type JudRoleGroup = '公司為被告' | '公司為當事人' | '員工承攬商被告' | '公司為被害人' | '僅提及' | '角色不確定'
+export type JudRoleGroup = '公司為被告' | '員工承攬商被告' | '公司為被害人' | '僅提及' | '角色不確定'
 
 export interface EnvRecord {
   編號: string
@@ -155,11 +155,9 @@ export interface JudRecord {
   最新裁判結果: string
   裁判書數: number
   裁判結果分類: string
-  原處分類型: string
   案情摘要: string
   責任歸屬: string
   被害人身分: string
-  原處分金額: string
   法人罰金或法院維持的罰鍰: string
   個人刑度: string
   承攬商罰金: string

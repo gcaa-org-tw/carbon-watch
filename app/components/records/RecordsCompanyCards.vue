@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CompanyRecordRows, JudRecord, RecordsKind } from '~/types/records'
+import type { CompanyRecordRows, JudCategory, JudRecord, RecordsKind } from '~/types/records'
 
 const props = defineProps<{
   taxId: string
@@ -23,8 +23,8 @@ const hasFilters = (kind: RecordsKind) => {
   return Boolean(filters.q) || Object.values(filters).some(value => Array.isArray(value) && value.length > 0)
 }
 
-const judCounted = (rows: JudRecord[], prefix: string) =>
-  rows.filter(r => r['計入統計'] && r['案件類別'].startsWith(prefix)).length
+const judCounted = (rows: JudRecord[], category: JudCategory) =>
+  rows.filter(r => r['計入統計'] && r['案件類別'] === category).length
 
 const oshSub = (count: number, none: string) => {
   const rows = props.rows.osh
@@ -41,7 +41,7 @@ const oshSub = (count: number, none: string) => {
 
 const judSub = (count: number, none: string) => {
   const rows = props.rows.jud
-  if (count) return `環境類 ${judCounted(rows, '環境')} 件、勞動類 ${judCounted(rows, '勞動')} 件、誠信法遵類 ${judCounted(rows, '誠信法遵')} 件`
+  if (count) return `環境刑事 ${judCounted(rows, '環境刑事')} 件、勞動刑事 ${judCounted(rows, '勞動刑事')} 件、誠信法遵刑事 ${judCounted(rows, '誠信法遵刑事')} 件`
   return rows.length ? `不計入公司為被害人或無關主要案情的案件 ${rows.length} 件` : none
 }
 
