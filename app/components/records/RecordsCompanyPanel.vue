@@ -33,7 +33,7 @@ const source = computed(() => recordsSource(props.tab, props.dates))
 <template>
   <section class="rcp detail-card">
     <p class="rcp-notice">
-      {{ RECORDS_COMPANY_NOTES[tab] }}
+      {{ RECORDS_COMPANY_NOTES[tab] }} 完整名詞定義與篩選法條見<NuxtLink to="/records/guide/">紀錄資料使用說明書</NuxtLink>。
     </p>
 
     <template v-if="empty">

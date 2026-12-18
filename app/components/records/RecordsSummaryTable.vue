@@ -317,7 +317,7 @@ const checkboxUi = {
   >
     <h1>裁罰、工安與司法案件</h1>
     <p class="rec-intro">
-      資料收錄自 2016 年起；預設顯示近 5 年。點擊各欄位表頭可自訂排序方式。
+      資料收錄自 2016 年起；預設顯示近 5 年。點擊各欄位表頭可自訂排序方式。完整規則、名詞定義與法條清單見<NuxtLink to="/records/guide/">紀錄資料使用說明書</NuxtLink>。
     </p>
 
     <nav class="rec-tabs" aria-label="紀錄類別">

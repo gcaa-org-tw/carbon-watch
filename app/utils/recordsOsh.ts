@@ -16,7 +16,7 @@ export const OSH_LAW_DESCRIPTIONS: Partial<Record<string, string>> = {
   職安法第49條: '發生重大職災、職業病或特定違法情形時，應公布事業單位名稱、負責人與罰鍰處分',
 }
 
-const OSH_LAW_PREFIXES: [string, string][] = [
+export const OSH_LAW_PREFIXES: [string, string][] = [
   ['職業安全衛生設施規則', '規定各類作業場所應有的安全衛生設施，例如防墜、通道、電氣、機械防護'],
   ['起重升降機具安全規則', '規定起重機、升降機等機具的安全管理與操作'],
   ['固定式起重機安全檢查構造標準', '固定式起重機的構造與安全檢查標準'],
