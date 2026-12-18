@@ -42,10 +42,11 @@ withDefaults(defineProps<Props>(), {
     :high-contrast="highContrast"
   />
 
-  <!-- 專業版：同一套 .tbl 表格設計，純數據、無燈號（設計稿 .tbl-pro） -->
   <ProCompanyTable
     v-else
     :rows="rows"
+    :show-legend="showLegend"
+    :more-link="moreLink"
     :coal-first="coalFirst"
     :show-holding-share="showHoldingShare"
     :high-contrast="highContrast"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CompanyData } from '~/types/company'
-import companyGradeMap from '~/assets/data/company-grade-map.json'
+import { LEGEND_ITEMS, RADAR_FIELDS, isUnrated, radarGrade } from '~/utils/climateScore'
 
 const props = withDefaults(defineProps<{
   rows: CompanyData[]
@@ -21,35 +21,6 @@ const props = withDefaults(defineProps<{
   focusId: '',
   highContrast: false,
 })
-
-/* ── 雷達圖評級 → 燈號 ─────────────────────────────────── */
-// 承諾「絕對減量目標」＋ 行動 3 項 ＋ 透明度「再生能源使用率」「範疇三減量規劃」
-const RADAR_FIELDS = [
-  '2030年溫室氣體絕對減量目標',
-  '2022-2024年能源效率進步率',
-  '2030年能源效率進步目標',
-  '2030年再生能源使用率目標',
-  '2024年再生能源使用率',
-  '範疇三及減量策略',
-] as const
-
-const GRADE_TO_DOT: Record<string, string> = {
-  超乎期待: 'great',
-  合乎標準: 'ok',
-  有待加強: 'warn',
-  遠低於期望: 'bad',
-}
-
-const 雷達圖級距 = companyGradeMap['雷達圖'] as Array<{ label: string, min: number, max?: number }>
-
-const radarDot = (raw: string): string | null => {
-  const n = Number.parseFloat(raw)
-  if (Number.isNaN(n)) return null
-  const grade = 雷達圖級距.find(g =>
-    g.max !== undefined ? n >= g.min && n <= g.max : n >= g.min
-  )
-  return grade ? GRADE_TO_DOT[grade.label] ?? null : null
-}
 
 /* ── 格式化 ───────────────────────────────────────────── */
 const hasReport = (company: CompanyData): boolean => company['有永續報告書'] !== false
@@ -76,14 +47,6 @@ const netZeroText = (company: CompanyData): string => {
   const s = String(raw).trim()
   return s === '無' || s === '無承諾' ? NOT_DISCLOSED : s
 }
-
-const isBlankField = (raw: unknown): boolean => {
-  const s = String(raw ?? '').trim()
-  return s === '' || s === 'NA'
-}
-
-const isUnrated = (company: CompanyData): boolean =>
-  RADAR_FIELDS.slice(0, 5).every(field => isBlankField(company[field]))
 
 const EMOJI_CHECK = String.fromCodePoint(0x2705)
 const EMOJI_CROSS = String.fromCodePoint(0x274C)
@@ -197,7 +160,7 @@ const tableRows = computed(() =>
     減量目標: targetText(company),
     SBTi: formatSbti(company['SBTi 承諾']),
     dots: RADAR_FIELDS.map((field, i) =>
-      i === RADAR_FIELDS.length - 1 && isUnrated(company) ? null : radarDot(company[field])
+      i === RADAR_FIELDS.length - 1 && isUnrated(company) ? null : radarGrade(company[field])
     ),
   }))
 )
@@ -220,20 +183,13 @@ watch(() => props.focusId, (id) => {
   const top = Math.max(0, rowBottom + FOCUS_BOTTOM_GAP - window.innerHeight)
   if (Math.round(top) !== Math.round(window.scrollY)) window.scrollTo({ top })
 }, { flush: 'post' })
-
-const legendItems = [
-  { dot: 'great', label: '超乎期待' },
-  { dot: 'ok', label: '合乎標準' },
-  { dot: 'warn', label: '有待加強' },
-  { dot: 'bad', label: '遠低於期望' },
-]
 </script>
 
 <template>
   <div class="score-table">
     <div v-if="showLegend" class="legend">
-      <div v-for="item in legendItems" :key="item.dot" class="legend-item">
-        <span class="dot" :class="`dot-${item.dot}`" />
+      <div v-for="item in LEGEND_ITEMS" :key="item.grade" class="legend-item">
+        <span class="dot" :class="`dot-${item.grade}`" />
         {{ item.label }}
       </div>
       <NuxtLink v-if="moreLink" :to="moreLink.to" class="legend-link">{{ moreLink.label }}</NuxtLink>

@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import type { CompanyData } from '~/types/company'
+import { LEGEND_ITEMS, isUnrated, radarGrade, type RadarField, type ScoreGrade } from '~/utils/climateScore'
 
 const props = withDefaults(defineProps<{
   rows: CompanyData[]
+  showLegend?: boolean
+  moreLink?: { label: string, to: string }
   // 基金頁：把燃煤使用量欄移到排放量前，並預設以燃煤用量遞減排序
   coalFirst?: boolean
   showHoldingShare?: boolean
   highContrast?: boolean
 }>(), {
+  showLegend: true,
+  moreLink: undefined,
   coalFirst: false,
   showHoldingShare: false,
   highContrast: false,
 })
 
 /* ── 欄位定義 ─────────────────────────────────────────── */
-// 設計稿（改設計0828）專業版：純數據表，狀態欄一律以中性文字呈現，不套用燈號／膠囊
 type Kind = 'company' | 'badge' | 'status' | 'num' | 'text'
 
 interface Col {
@@ -27,9 +31,26 @@ interface Col {
 
 const COAL_KEY = '燃煤使用量（公噸）' as const
 const CAPACITY_KEY = '再生能源設置容量' as const
-const INTENSITY_KEY = '近三年能效進步率' as const
 const EMISSION_KEY = '溫室氣體排放量（公噸二氧化碳當量）' as const
 const HOLDING_KEY = '持股比率' as const
+
+const SCORE_COLUMN_MAP: Partial<Record<keyof CompanyData, RadarField>> = {
+  '2030 年減量目標設定': '2030年溫室氣體絕對減量目標',
+  '近三年能效進步率': '2022-2024年能源效率進步率',
+  '節能目標設定': '2030年能源效率進步目標',
+  '中期再生能源目標設定': '2030年再生能源使用率目標',
+  '再生能源使用率': '2024年再生能源使用率',
+  '範疇三減量規劃': '範疇三及減量策略',
+}
+
+const SCOPE3_RADAR_FIELD: RadarField = '範疇三及減量策略'
+
+const cellGrade = (company: CompanyData, key: keyof CompanyData): ScoreGrade | undefined => {
+  const radarField = SCORE_COLUMN_MAP[key]
+  if (!radarField) return undefined
+  if (radarField === SCOPE3_RADAR_FIELD && isUnrated(company)) return undefined
+  return radarGrade(company[radarField]) ?? undefined
+}
 
 const TARGET_YEAR_KEYS: Partial<Record<keyof CompanyData, keyof CompanyData>> = {
   節能目標設定: '節能目標年設定',
@@ -127,27 +148,37 @@ const EMOJI_CROSS = String.fromCodePoint(0x274C)
 const TEXT_CHECK = String.fromCodePoint(0x2713)
 const TEXT_CROSS = String.fromCodePoint(0x2717)
 
-type Cell = { kind: 'company' | 'badge' | 'num' | 'text', text: string, tone?: 'good' | 'bad', note?: string }
-  | { kind: 'status', tone: 'yes' | 'no' | 'text', text: string }
+type Cell =
+  | { kind: 'company', text: string }
+  | { kind: 'badge', text: string }
+  | { kind: 'num', text: string, grade?: ScoreGrade, note?: string }
+  | { kind: 'text', text: string, grade?: ScoreGrade }
+  | { kind: 'status', tone: 'yes' | 'no' | 'text', text: string, grade?: ScoreGrade, semanticTone?: 'good' | 'bad' }
 
 const statusCell = (company: CompanyData, col: Col): Extract<Cell, { kind: 'status' }> => {
   const raw = company[col.key]
+  const grade = cellGrade(company, col.key)
   if (REPORT_KEYS.has(col.key)) {
     const text = reportCheck(raw as string | undefined, hasReport(company), col.key === RE100_KEY)
-    if (text === TEXT_CHECK) return { kind: 'status', tone: 'yes', text }
-    if (text === TEXT_CROSS) return { kind: 'status', tone: 'no', text }
-    return { kind: 'status', tone: 'text', text }
+    if (text === TEXT_CHECK) return { kind: 'status', tone: 'yes', text, grade }
+    if (text === TEXT_CROSS) return { kind: 'status', tone: 'no', text, grade }
+    return { kind: 'status', tone: 'text', text, grade }
   }
   const s = String(raw ?? '').trim()
-  if (s === EMOJI_CHECK) return { kind: 'status', tone: 'yes', text: TEXT_CHECK }
-  if (col.key === OBLIGATION_KEY) return { kind: 'status', tone: 'no', text: TEXT_CROSS }
-  if (s === EMOJI_CROSS) return { kind: 'status', tone: 'no', text: TEXT_CROSS }
-  if (s === '') return { kind: 'status', tone: 'text', text: '—' }
-  return { kind: 'status', tone: 'text', text: s }
+  if (col.key === OBLIGATION_KEY) {
+    return s === EMOJI_CHECK
+      ? { kind: 'status', tone: 'yes', text: TEXT_CHECK, semanticTone: 'good' }
+      : { kind: 'status', tone: 'no', text: TEXT_CROSS, semanticTone: 'bad' }
+  }
+  if (s === EMOJI_CHECK) return { kind: 'status', tone: 'yes', text: TEXT_CHECK, grade }
+  if (s === EMOJI_CROSS) return { kind: 'status', tone: 'no', text: TEXT_CROSS, grade }
+  if (s === '') return { kind: 'status', tone: 'text', text: '—', grade }
+  return { kind: 'status', tone: 'text', text: s, grade }
 }
 
 const buildCell = (company: CompanyData, col: Col): Cell => {
   const raw = company[col.key]
+  const grade = cellGrade(company, col.key)
 
   switch (col.kind) {
     case 'company':
@@ -158,8 +189,8 @@ const buildCell = (company: CompanyData, col: Col): Cell => {
       return statusCell(company, col)
     case 'num': {
       const placeholder = placeholderFor(company, col)
-      if (placeholder) return { kind: 'num', text: placeholder }
-      if (isBlank(raw)) return { kind: 'num', text: '—' }
+      if (placeholder) return { kind: 'num', text: placeholder, grade }
+      if (isBlank(raw)) return { kind: 'num', text: '—', grade }
       if (col.key === EMISSION_KEY) {
         const year = fallbackEmissionYear(company)
         return { kind: 'num', text: formatEmissions(String(raw)), note: year ? `（${year} 年）` : undefined }
@@ -169,23 +200,21 @@ const buildCell = (company: CompanyData, col: Col): Cell => {
       if (col.key === HOLDING_KEY) return { kind: 'num', text: s }
       if (/^-?[\d,]+(\.\d+)?$/.test(s)) {
         const n = parseNum(s)
-        return { kind: 'num', text: Number.isNaN(n) ? s : n.toLocaleString('zh-TW') }
+        return { kind: 'num', text: Number.isNaN(n) ? s : n.toLocaleString('zh-TW'), grade }
       }
       if (s.endsWith('%')) {
-        const n = parseNum(s)
-        const tone = col.key === INTENSITY_KEY && !Number.isNaN(n) && n !== 0 ? (n < 0 ? 'good' : 'bad') : undefined
-        return { kind: 'num', text: formatPercent(s), tone, note: targetYearNote(company, col) }
+        return { kind: 'num', text: formatPercent(s), grade, note: targetYearNote(company, col) }
       }
-      return { kind: 'num', text: s }
+      return { kind: 'num', text: s, grade }
     }
     default: {
       const placeholder = placeholderFor(company, col)
-      if (placeholder) return { kind: 'text', text: placeholder }
-      if (isBlank(raw)) return { kind: 'text', text: '—' }
+      if (placeholder) return { kind: 'text', text: placeholder, grade }
+      if (isBlank(raw)) return { kind: 'text', text: '—', grade }
       const s = String(raw).trim()
-      if (col.key === '淨零目標年' && (s === '無' || s === '無承諾')) return { kind: 'text', text: NOT_DISCLOSED }
-      if (s.endsWith('%')) return { kind: 'text', text: formatPercent(s) }
-      return { kind: 'text', text: s }
+      if (col.key === '淨零目標年' && (s === '無' || s === '無承諾')) return { kind: 'text', text: NOT_DISCLOSED, grade }
+      if (s.endsWith('%')) return { kind: 'text', text: formatPercent(s), grade }
+      return { kind: 'text', text: s, grade }
     }
   }
 }
@@ -278,6 +307,15 @@ const tableRows = computed(() =>
 
 <template>
   <div class="score-table">
+    <div v-if="showLegend" class="legend">
+      <div v-for="item in LEGEND_ITEMS" :key="item.grade" class="legend-item">
+        <span class="dot" :class="`dot-${item.grade}`" />
+        {{ item.label }}
+      </div>
+      <NuxtLink v-if="moreLink" :to="moreLink.to" class="legend-link">{{ moreLink.label }}</NuxtLink>
+      <NuxtLink v-else to="/methodology" class="legend-link">了解分級標準 →</NuxtLink>
+    </div>
+
     <div ref="tableWrapRef" class="table-wrap wide-scrollbar">
       <table class="tbl tbl-pro" :class="{ 'tbl-hc': highContrast }">
         <thead>
@@ -324,13 +362,19 @@ const tableRows = computed(() =>
               <span
                 v-else-if="cell.kind === 'num'"
                 class="td-num"
-                :class="cell.tone ? `td-tone-${cell.tone}` : ''"
+                :class="cell.grade ? `td-grade-${cell.grade}` : ''"
               >{{ cell.text }}<span v-if="cell.note" class="td-year-note">{{ cell.note }}</span></span>
 
               <span
                 v-else
-                class="td-muted"
-                :class="{ 'td-sbti': col.key === 'SBTi 承諾' }"
+                :class="[
+                  cell.grade
+                    ? `td-grade-${cell.grade}`
+                    : cell.kind === 'status' && cell.semanticTone
+                      ? `td-tone-${cell.semanticTone}`
+                      : 'td-muted',
+                  { 'td-sbti': col.key === 'SBTi 承諾' },
+                ]"
               >{{ cell.text }}</span>
             </td>
           </tr>
@@ -353,6 +397,48 @@ const tableRows = computed(() =>
   flex-direction: column;
   gap: 12px;
 }
+
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-bg-border);
+  border-radius: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.legend-link {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--color-link);
+}
+
+.legend-link:hover {
+  color: var(--color-link-hover);
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.dot-great { background: var(--color-status-great-text); }
+.dot-ok { background: var(--color-status-ok); }
+.dot-warn { background: var(--color-status-warn); }
+.dot-bad { background: var(--color-status-bad); }
 
 .table-wrap {
   border: 1px solid var(--color-bg-border);
@@ -453,6 +539,19 @@ const tableRows = computed(() =>
   color: var(--color-link-hover);
 }
 
+.tbl tbody tr:hover .td-grade-great {
+  color: var(--color-status-great-on-hover);
+}
+
+.tbl tbody tr:hover .td-grade-ok {
+  color: var(--color-status-ok);
+}
+
+.tbl tbody tr:hover .td-grade-warn {
+  color: var(--color-status-warn);
+}
+
+.tbl tbody tr:hover .td-grade-bad,
 .tbl tbody tr:hover .td-tone-bad {
   color: var(--color-status-bad-on-hover);
 }
@@ -504,12 +603,28 @@ const tableRows = computed(() =>
   color: var(--color-text-primary);
 }
 
+.td-grade-great {
+  color: var(--color-status-great-text);
+}
+
+.td-grade-ok {
+  color: var(--color-status-ok);
+}
+
+.td-grade-warn {
+  color: var(--color-status-warn);
+}
+
+.td-grade-bad {
+  color: var(--color-status-bad);
+}
+
 .td-tone-good {
   color: var(--color-green-deep);
 }
 
 .td-tone-bad {
-  color: var(--color-accent-red);
+  color: var(--color-status-bad);
 }
 
 .td-muted {
@@ -559,7 +674,7 @@ const tableRows = computed(() =>
 
 .tbl-hc tbody td,
 .tbl-hc .td-rank,
-.tbl-hc .td-num:not(.td-tone-good, .td-tone-bad),
+.tbl-hc .td-num:not(.td-grade-great, .td-grade-ok, .td-grade-warn, .td-grade-bad),
 .tbl-hc .td-muted,
 .tbl-hc .td-sbti,
 .tbl-hc .badge {
