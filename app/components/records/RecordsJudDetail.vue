@@ -12,9 +12,7 @@ const extras = computed(() => {
   const rows: [string, string, string?][] = [
     ['責任歸屬', rec['責任歸屬'], JUD_LIABILITY_TIP],
     ['被害人身分', rec['被害人身分']],
-    ['原處分類型', rec['原處分類型'], JUD_NATURE_TIP],
-    ['原處分金額', rec['原處分金額']],
-    ['法人罰金或法院維持的罰鍰', rec['法人罰金或法院維持的罰鍰']],
+    ['法人罰金', rec['法人罰金或法院維持的罰鍰']],
     ['個人刑度', rec['個人刑度']],
     ['承攬商罰金', rec['承攬商罰金']],
   ]
@@ -38,7 +36,7 @@ const judgments = computed(() =>
       </div>
     </div>
     <div>
-      <div class="k">
+      <div class="k tipd" :data-tip="JUD_LATEST_DATE_TIP" tabindex="0">
         最新裁判日
       </div>
       <div class="v">

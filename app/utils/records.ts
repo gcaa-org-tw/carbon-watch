@@ -19,7 +19,7 @@ export const RECORDS_NOTES: Record<RecordsTab, string> = {
   env: '環境類裁罰收錄環境部裁處資料的全部裁處，分為空氣污染、水污染、廢棄物、毒性及關注化學物質、土壤及地下水污染、噪音、環境影響評估七類；亦收錄未處罰鍰與註記「案件廢止」的處分。',
   lab: '勞動裁罰資料涵蓋與大型製造業日常勞動條件最直接相關的《勞動基準法》、《性別平等工作法》及《勞工職業災害保險及保護法》；其餘法規因公開資料多屬行政滯納金（如《勞工退休金條例》）或排碳大戶之裁罰件數極少，故暫不納入以維持指標鑑別度。違反《職業安全衛生法》紀錄另列於「工安與職災」統計。',
   osh: '本區並列「職安法裁處」與「重大職災」紀錄（重大職災發生後通常亦會產生職安法罰鍰，兩者分別統計）。為區分法定雇主與承攬關係責任，總表「重大職災」欄位列計「該企業本身」為事業單位之案件；承攬商於該企業廠區內發生之重大工安事故，則與企業本身案件分開列計、不重複併算，並單獨呈現於各企業工安與職災頁面之承攬商事故欄位與明細清單。',
-  jud: '司法案件收錄「行政」與「刑事」判決，依涉案法規分為三類：環境類（空污、水污、飲用水、廢清、毒管、土污、噪音、環評八部法律，涵蓋環境裁罰的七個類型）、勞動類（勞動基準法、性別平等工作法、職業安全衛生法、勞工職業災害保險及保護法之案件，及經判讀屬職業災害的過失致死傷）及誠信法遵類（公平法、證交法、採購法之行政訴訟，及行賄、內線交易、財報不實、詐貸、逃漏稅等刑事案）。行政類多為企業不服裁罰提起之訴訟；刑事類被告涵蓋企業或涉業務犯罪之員工、承攬商。同一件訴訟歷經各審級的判決與裁定，併為一案計算。企業為被害人（如員工侵占、營業秘密遭竊）或僅在他人案件中被提及者，並非企業的違法紀錄，預設不計入。',
+  jud: '司法案件僅收錄「刑事」判決（不包含行政訴訟，行政裁罰結果請見各裁罰頁籤），依涉案法規分為三類：環境刑事（空污、水污、飲用水、廢清、毒管、土污、噪音、環評八部法律）、勞動刑事（勞動基準法、性別平等工作法、職業安全衛生法、勞工職業災害保險及保護法，以及經判讀屬職業災害的過失致死傷）與誠信法遵刑事（行賄、內線交易、財報不實、詐貸、逃漏稅等）。被告涵蓋企業本身或涉業務犯罪的員工、承攬商。同一件訴訟歷經各審級的判決與裁定，併為一案計算，「最新裁判日」為檢索到的最後一份裁判書日期，不代表案件已定讞。企業為被害人（如員工侵占、營業秘密遭竊）或僅在他人案件中被提及者，並非企業的違法紀錄，預設不計入。',
 }
 
 export const RECORDS_KINDS: RecordsKind[] = ['env', 'lab', 'osh', 'jud']
@@ -75,7 +75,7 @@ export const ENV_OPTIONS: EnvOptionInfo[] = [
 
 export const LABOUR_ACTS: LabourAct[] = ['勞基法', '性工法', '職災保險法']
 
-export const JUD_CATEGORIES: JudCategory[] = ['環境行政', '環境刑事', '勞動行政', '勞動刑事', '誠信法遵行政', '誠信法遵刑事']
+export const JUD_CATEGORIES: JudCategory[] = ['環境刑事', '勞動刑事', '誠信法遵刑事']
 
 const trimZeros = (s: string): string => s.replace(/\.?0+$/, '')
 
@@ -142,12 +142,24 @@ export type RecordsSortKey = string | number | null | undefined
 
 const recordsCollator = new Intl.Collator('zh-Hant-TW-u-co-stroke', { numeric: true })
 
-export const sortRecords = <T>(rows: T[], sort: RecordsSort, defaults: { sort: string, dir: number }, key: (row: T, sort: string) => RecordsSortKey, collate = false): T[] => {
+export const sortRecords = <T>(
+  rows: T[],
+  sort: RecordsSort,
+  defaults: { sort: string, dir: number },
+  key: (row: T, sort: string) => RecordsSortKey,
+  collate = false,
+  compare?: (a: T, b: T, sort: string, dir: number) => number | undefined,
+): T[] => {
   const levels: [string, number][] = [[sort.sort, sort.dir]]
   if (sort.sort2 && sort.sort2 !== sort.sort) levels.push([sort.sort2, sort.dir2 ?? -1])
   levels.push([defaults.sort, defaults.dir])
   return [...rows].sort((a, b) => {
     for (const [s, dir] of levels) {
+      const custom = compare?.(a, b, s, dir)
+      if (custom !== undefined) {
+        if (custom) return custom
+        continue
+      }
       const ka = key(a, s)
       const kb = key(b, s)
       if (ka === kb) continue

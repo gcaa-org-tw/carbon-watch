@@ -113,8 +113,10 @@ const items = computed<DownloadItem[]>(() => {
     },
     {
       key: 'jud',
-      name: '司法案件清單',
-      dateText: judDate ? `檢索至 ${judDate}` : '',
+      name: '司法案件清單（刑事判決）',
+      dateText: judDate
+        ? `不含行政訴訟，行政裁罰請見各裁罰紀錄；檢索至 ${judDate}`
+        : '不含行政訴訟，行政裁罰請見各裁罰紀錄',
       csvFile: 'jud.csv',
       csvDownload: '司法案件清單.csv',
       csvLabel: '下載 CSV',
