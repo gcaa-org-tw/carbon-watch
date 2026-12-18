@@ -48,13 +48,15 @@ const sorted = computed(() => sortRecords(props.rows, f.value, recordsDefaultSor
 
 const kpis = computed(() => {
   const rows = props.rows
-  const known = rows.filter(r => r['罰鍰金額'] !== null).length
-  const cover = known === rows.length ? '' : `${rows.length} 筆紀錄中有 ${known} 筆記錄金額`
+  const missing = rows.filter(r => r['罰鍰金額'] === null).length
   const fine = rows.reduce((sum, r) => sum + (r['罰鍰金額'] || 0), 0)
   const byAct = (act: string) => rows.filter(r => r['法規別'] === act).length
+  const fineKpi = rows.length > 0 && missing === rows.length
+    ? { label: '罰鍰合計', value: '未公開', unit: `全數 ${missing} 筆未公開裁罰金額` }
+    : { label: '罰鍰合計', value: formatMoney(fine), unit: `元${missing ? `，其中 ${missing} 筆未公開裁罰金額` : ''}` }
   return [
     { label: '裁處次數', value: rows.length, unit: '次' },
-    { label: '罰鍰合計', value: formatMoney(fine), unit: `元${cover ? `，${cover}` : ''}` },
+    fineKpi,
     ...LABOUR_ACTS.map(act => ({ label: act, value: byAct(act), unit: '次' })),
   ]
 })
@@ -63,9 +65,9 @@ const yearRows = computed(() => except('year').map(r => ({ date: r['處分日期
 
 const cover = computed(() => {
   const d = props.dates
-  const earliest = [d['勞基法裁處'], d['性平法裁處'], d['職災保險法裁處']].map(x => x['擷取日期']).sort()[0]
+  const earliest = [d['勞基法裁處'], d['性工法裁處'], d['職災保險法裁處']].map(x => x['擷取日期']).sort()[0]
   return {
-    2022: '職災保險法裁處自 2022 年 5 月起',
+    2022: '勞工職業災害保險及保護法裁處自 2022 年 5 月起',
     ...(earliest ? { [Number(earliest.slice(0, 4))]: `資料擷取於 ${recordsYearMonth(earliest)}，之後的裁處尚未納入` } : {}),
   }
 })
@@ -185,7 +187,7 @@ const plainItems = (r: LabourRecord) => !labItems(r).some(item => item.label)
       </RecordsSection>
     </div>
 
-    <RecordsSection title="裁罰時間軸" note="一次裁處違反多種類型時，各類型的圓圈以直線相連。罰鍰金額越高圓圈面積越大，未公布金額的以空心圓表示。點擊圓圈可跳至清單中的該筆紀錄">
+    <RecordsSection title="裁罰時間軸" note="一次裁處違反多種類型時，各類型的圓圈以直線相連。罰鍰金額越高圓圈面積越大，未公開裁罰金額的以空心圓表示。點擊圓圈可跳至清單中的該筆紀錄">
       <RecordsTimeline
         :points="points"
         :lanes="lanes"

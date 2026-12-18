@@ -91,16 +91,31 @@ export const LAB_ARTICLE_LABELS: Partial<Record<string, string>> = {
   性別平等工作法第13條第1項: '未依規定訂定或公開性騷擾防治措施',
   性別工作平等法第13條第2項: '知悉性騷擾未立即糾正補救',
   性別平等工作法第13條第2項: '知悉性騷擾未立即糾正補救',
-  性別工作平等法第21條第1項: '拒絕性平法所定假別的請求',
-  性別工作平等法第21條第2項: '因請性平法假別而不利處分',
-  性別平等工作法第21條: '拒絕性平法所定假別的請求或因而不利處分',
-  性別平等工作法第21條第2項: '因請性平法假別而不利處分',
+  性別工作平等法第21條第1項: '拒絕性工法所定假別的請求',
+  性別工作平等法第21條第2項: '因請性工法假別而不利處分',
+  性別平等工作法第21條: '拒絕性工法所定假別的請求或因而不利處分',
+  性別平等工作法第21條第2項: '因請性工法假別而不利處分',
 }
 
 export const LAB_ACT_DESCRIPTIONS: Partial<Record<string, string>> = {
   勞基法: '勞動基準法，規範工資、工時、休假、退休與職災補償等最低勞動條件',
   職災保險法: '勞工職業災害保險及保護法，2022 年 5 月施行，規範職災保險的投保、給付與職災勞工保護',
-  性平法: '性別平等工作法（2023 年以前稱性別工作平等法），規範性別歧視禁止、性騷擾防治與育嬰留職停薪等措施',
+  性工法: '性別平等工作法（2023 年以前稱性別工作平等法），規範性別歧視禁止、性騷擾防治與育嬰留職停薪等措施',
+}
+
+const LAB_LAW_PCODES: Partial<Record<string, string>> = {
+  勞動基準法: 'N0030001',
+  性別平等工作法: 'N0030014',
+  性別工作平等法: 'N0030014',
+  勞工職業災害保險及保護法: 'N0050031',
+}
+
+export const labArticleUrl = (article: string): string | null => {
+  const m = article.replace(/\s/g, '').match(/^(.+?法)第(\d+(?:-\d+)?)條/)
+  if (!m) return null
+  const law = m[1]!.replace('勞基法', '勞動基準法')
+  const pcode = LAB_LAW_PCODES[law]
+  return pcode ? `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${pcode}&flno=${m[2]}` : null
 }
 
 const TYPE_ARTICLES: Record<string, string[]> = {}
@@ -113,14 +128,14 @@ const unique = <T>(list: T[]): T[] => list.filter((x, i) => list.indexOf(x) === 
 const withoutClause = (article: string): string => article.replace(/第\d+項$/, '')
 
 export const labArticleAbbr = (article: string): string =>
-  article.replace('勞動基準法', '勞基法').replace('勞工職業災害保險及保護法', '職災保險法').replace('性別平等工作法', '性平法').replace('性別工作平等法', '性平法')
+  article.replace('勞動基準法', '勞基法').replace('勞工職業災害保險及保護法', '職災保險法').replace('性別平等工作法', '性工法').replace('性別工作平等法', '性工法')
 
 export const labTypes = (r: LabourRecord): string[] =>
   unique(r['違反條文'].map(article => LAB_ARTICLE_LABELS[article] || labArticleAbbr(article)))
 
 const typeFull = (key: string): string => {
   const articles = TYPE_ARTICLES[key]
-  if (!articles) return key.replace('勞基法', '勞動基準法').replace('職災保險法', '勞工職業災害保險及保護法').replace('性平法', '性別平等工作法')
+  if (!articles) return key.replace('勞基法', '勞動基準法').replace('職災保險法', '勞工職業災害保險及保護法').replace('性工法', '性別平等工作法')
   const abbrs = articles.map(labArticleAbbr)
   if (abbrs.some(x => x !== abbrs[0])) return withoutClause(articles[0]!)
   return [...articles.filter(a => a.startsWith('性別平等工作法')), ...articles][0]!
@@ -139,7 +154,12 @@ export const labTitle = (r: LabourRecord): string => {
   return labels.length ? labels.join('、') : r['違反法規內容']
 }
 
-export const labLaw = (s: string): string => {
+export interface LabLawGroup {
+  law: string
+  clauses: { text: string, url: string | null }[]
+}
+
+export const labLawGroups = (s: string): LabLawGroup[] | null => {
   const groups: string[] = []
   const clauses: Record<string, string[]> = {}
   const ok = s.split(/[;；]/).every((part) => {
@@ -155,13 +175,17 @@ export const labLaw = (s: string): string => {
     if (!clauses[law].includes(m[2]!)) clauses[law].push(m[2]!)
     return true
   })
-  return ok && groups.length ? groups.map(law => law + clauses[law]!.join('、')).join('；') : s
+  if (!ok || !groups.length) return null
+  return groups.map(law => ({
+    law,
+    clauses: clauses[law]!.map(clause => ({ text: clause, url: labArticleUrl(`${law}${clause}`) })),
+  }))
 }
 
-export const labSummaries = (r: LabourRecord): { article: string, text: string }[] =>
+export const labSummaries = (r: LabourRecord): { article: string, text: string, url: string | null }[] =>
   unique(r['違反條文']).flatMap((article) => {
     const text = LAB_ARTICLE_DESCRIPTIONS[withoutClause(article)]
-    return text ? [{ article: labArticleAbbr(article), text }] : []
+    return text ? [{ article: labArticleAbbr(article), text, url: labArticleUrl(article) }] : []
   })
 
 export const labItems = (r: LabourRecord): { label?: string, abbr: string }[] =>
