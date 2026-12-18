@@ -4,7 +4,7 @@ export type EnvType = '空氣污染' | '水污染' | '廢棄物' | '毒性及關
 
 export type EnvOption = '固定空污' | '移動空污' | Exclude<EnvType, '空氣污染'>
 
-export type LabourAct = '勞基法' | '性平法' | '職災保險法'
+export type LabourAct = '勞基法' | '性工法' | '職災保險法'
 
 export type OshCount = '職安法裁處' | '職場重大災害檢查' | '重大職災' | '承攬商事故'
 
@@ -19,6 +19,7 @@ export interface EnvOptionInfo {
 export interface CountAndFine {
   件數: number
   罰鍰: number
+  缺金額件數?: number
 }
 
 export interface JudCount {
@@ -191,7 +192,7 @@ export interface EnvFetchedDate extends FetchedDate {
 export interface RecordsDates {
   環境裁處: EnvFetchedDate
   勞基法裁處: FetchedDate
-  性平法裁處: FetchedDate
+  性工法裁處: FetchedDate
   職災保險法裁處: FetchedDate
   職安法裁處: FetchedDate
   重大職災: FetchedDate

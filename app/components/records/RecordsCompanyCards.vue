@@ -36,7 +36,7 @@ const oshSub = (count: number, none: string) => {
   return `職安法裁處 ${penalties.length} 次`
     + (checks.length ? `（職場重大災害檢查 ${checks.length} 次）` : '')
     + `、重大職災 ${accidents.length} 件`
-    + (contractor.length ? `；另有承攬商事故 ${contractor.length} 件` : '')
+    + (contractor.length ? `；另分開列計承攬商事故 ${contractor.length} 件` : '')
 }
 
 const judSub = (count: number, none: string) => {
@@ -45,12 +45,19 @@ const judSub = (count: number, none: string) => {
   return rows.length ? `不計入公司為被害人或無關主要案情的案件 ${rows.length} 件` : none
 }
 
+const labSub = () => {
+  const fines = props.rows.lab.map(r => r['罰鍰金額'])
+  const missing = fines.filter(fine => fine === null).length
+  if (missing === fines.length) return `罰鍰未公開（${missing} 筆）`
+  return `罰鍰合計 ${formatMoney(sumFine(fines))} 元${missing ? `（含 ${missing} 筆未公開金額）` : ''}`
+}
+
 const cardSub = (kind: RecordsKind, count: number) => {
   const none = hasFilters(kind) ? '目前條件下沒有紀錄' : '此期間無紀錄'
   if (kind === 'osh') return oshSub(count, none)
   if (kind === 'jud') return judSub(count, none)
   if (!count) return none
-  if (kind === 'lab') return `罰鍰合計 ${formatMoney(sumFine(props.rows.lab.map(r => r['罰鍰金額'])))} 元`
+  if (kind === 'lab') return labSub()
   return `罰鍰合計 ${formatMoney(sumFine(props.rows.env.map(r => r['裁處金額'])))} 元`
 }
 

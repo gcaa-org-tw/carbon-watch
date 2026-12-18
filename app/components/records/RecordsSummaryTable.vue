@@ -219,10 +219,15 @@ const rowValues = (ubn: string | undefined): Record<string, number> => {
     for (const act of LABOUR_ACTS) {
       const record = data['勞動裁罰']?.[act]
       if (!record) continue
+      const missing = record['缺金額件數'] ?? 0
       add('lab', record['件數'])
       add('labFine', record['罰鍰'])
       add(`lab-${act}`, record['件數'])
       add(`lab-${act}-fine`, record['罰鍰'])
+      if (missing) {
+        add('labFine-missing', missing)
+        add(`lab-${act}-fine-missing`, missing)
+      }
     }
     const osh = data['工安與職災']
     if (osh) {
@@ -252,6 +257,7 @@ const filteredRows = computed<Row[]>(() =>
 )
 
 const value = (row: Row, key: string): number => row.values[key] ?? 0
+const missingFine = (row: Row, key: string): number => row.values[`${key}-missing`] ?? 0
 
 const sortedRows = computed(() => {
   const key = sortKey.value
@@ -453,7 +459,13 @@ const checkboxUi = {
                   :class="{ gs: column.groupStart }"
                   @click="openColumn($event, row.taxId, column)"
                 >
-                  {{ value(row, column.key) ? formatMoney(value(row, column.key)) : '-' }}
+                  <template v-if="value(row, column.key)">
+                    {{ formatMoney(value(row, column.key)) }}<span v-if="missingFine(row, column.key)" class="td-miss">（含 {{ missingFine(row, column.key) }} 筆未公開）</span>
+                  </template>
+                  <span v-else-if="missingFine(row, column.key)" class="td-miss-only">未公開（{{ missingFine(row, column.key) }} 筆）</span>
+                  <template v-else>
+                    -
+                  </template>
                 </td>
                 <td v-else class="c" :class="{ gs: column.groupStart }" @click="openColumn($event, row.taxId, column)">
                   <span class="td-num" :class="{ 'td-zero': !value(row, column.key) }">{{ value(row, column.key) }}</span>
@@ -807,12 +819,31 @@ const checkboxUi = {
   color: var(--color-text-muted);
 }
 
+.td-miss {
+  display: block;
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.td-miss-only {
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
 .tbl tbody tr.row-link:hover .td-company {
   color: var(--color-link-hover);
 }
 
 .tbl tbody tr.row-link:hover .td-zero {
   color: var(--color-text-primary);
+}
+
+.tbl tbody tr.row-link:hover .td-miss,
+.tbl tbody tr.row-link:hover .td-miss-only {
+  color: var(--color-text-secondary);
 }
 
 .tbl tbody tr.row-link {

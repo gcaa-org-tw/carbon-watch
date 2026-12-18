@@ -46,7 +46,7 @@ const items = computed<DownloadItem[]>(() => {
 
   const labMax = latestDate([
     d['勞基法裁處']?.['擷取日期'],
-    d['性平法裁處']?.['擷取日期'],
+    d['性工法裁處']?.['擷取日期'],
     d['職災保險法裁處']?.['擷取日期'],
   ])
   const oshMax = latestDate([

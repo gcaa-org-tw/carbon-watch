@@ -66,14 +66,16 @@ const injured = (rows: OshAccidentRecord[]) => rows.reduce((sum, r) => sum + r['
 
 const kpis = computed(() => {
   const s = split(props.rows)
-  const known = s.osh.filter(r => r['罰鍰金額'] !== null && r['罰鍰金額'] !== undefined).length
-  const cover = known === s.osh.length ? '' : `${s.osh.length} 筆紀錄中有 ${known} 筆記錄金額`
+  const missing = s.osh.filter(r => (r['列於職場重大災害檢查'] && !r['罰鍰金額']) || r['罰鍰金額'] === null || r['罰鍰金額'] === undefined).length
   const fine = s.osh.reduce((sum, r) => sum + (r['罰鍰金額'] || 0), 0)
+  const fineKpi = s.osh.length > 0 && missing === s.osh.length
+    ? { label: '職安法罰鍰合計', value: '未公開', unit: `全數 ${missing} 筆未公開裁罰金額` }
+    : { label: '職安法罰鍰合計', value: formatMoney(fine), unit: `元${missing ? `，其中 ${missing} 筆未公開裁罰金額` : ''}` }
   return [
     { label: '職安法裁處', value: s.osh.length, unit: `次${s.chk.length ? `，其中職場重大災害檢查 ${s.chk.length} 次` : ''}` },
-    { label: '職安法罰鍰合計', value: formatMoney(fine), unit: `元${cover ? `，${cover}` : ''}` },
+    fineKpi,
     { label: '重大職災', value: s.acc.length, unit: `件，${oshInjured(injured(s.acc))}` },
-    { label: '承攬商事故', value: s.ctr.length, unit: `件，${oshInjured(injured(s.ctr))}；不計入重大職災件數與罹災人數` },
+    { label: '承攬商事故', value: s.ctr.length, unit: `件，${oshInjured(injured(s.ctr))}；與企業本身重大職災分開列計` },
   ]
 })
 

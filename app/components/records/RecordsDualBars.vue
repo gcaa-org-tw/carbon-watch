@@ -47,7 +47,7 @@ const chart = computed(() => {
     const miss = counts[i]! - known[i]!
     const note = [
       props.cover[year],
-      miss ? (known[i] ? `${miss} 筆裁處沒有罰鍰金額，${counts[i]} 筆紀錄中有 ${known[i]} 筆記錄金額` : '裁處都沒有罰鍰金額') : '',
+      miss ? (known[i] ? `其中 ${miss} 筆未公開裁罰金額` : `全數 ${miss} 筆未公開裁罰金額`) : '',
     ].filter(Boolean).join('；')
     const x0 = L + i * bw + bw * 0.14
     const w = bw * 0.36
@@ -66,7 +66,7 @@ const chart = computed(() => {
         base: y(0, s.max),
         color: s.color,
         partial,
-        tip: escapeHtml(`${year} ${s.name}：${s.tip(v)}${partial ? `（${counts[i]} 筆紀錄中有 ${known[i]} 筆記錄金額）` : ''}`),
+        tip: escapeHtml(`${year} ${s.name}：${s.tip(v)}${partial ? `（其中 ${miss} 筆未公開裁罰金額）` : ''}`),
         label: s.label(v),
       }
     })

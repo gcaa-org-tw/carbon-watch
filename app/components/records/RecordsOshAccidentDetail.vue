@@ -46,7 +46,7 @@ const reportLabel = computed(() => {
     <dt>業主</dt>
     <dd>
       {{ r['業主'] || '-' }}<template v-if="r['肇災場所']">
-        <br><span class="muted small">事業單位與業主都不是本公司，場所（肇災處）寫有本公司全名，視為承攬商在本公司廠區的事故</span>
+        <br><span class="muted small">事業單位與業主皆非本公司，惟場所（肇災處）載明本公司廠區，故歸類為承攬商事故（與本公司重大職災分開列計）</span>
       </template><template v-if="r['業主統一編號']">
         <br><span class="mono muted">{{ r['業主統一編號'] }}</span>
       </template>
