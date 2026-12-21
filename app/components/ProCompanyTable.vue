@@ -677,7 +677,7 @@ const tableRows = computed(() =>
 .tbl-hc .td-rank,
 .tbl-hc .td-num:not(.td-grade-great, .td-grade-ok, .td-grade-warn, .td-grade-bad),
 .tbl-hc .td-muted,
-.tbl-hc .td-sbti,
+.tbl-hc .td-sbti:not(.td-status-no),
 .tbl-hc .badge {
   color: var(--color-text-primary);
 }
