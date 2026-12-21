@@ -96,7 +96,7 @@ const judgments = computed(() =>
 <style scoped>
 .mono {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .muted {
@@ -104,7 +104,7 @@ const judgments = computed(() =>
 }
 
 .small {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .num {
@@ -119,7 +119,7 @@ const judgments = computed(() =>
 
 .tipd:focus-visible {
   color: var(--color-text-primary);
-  outline: 2px solid var(--color-green-mint);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: 2px;
   border-radius: 3px;
 }

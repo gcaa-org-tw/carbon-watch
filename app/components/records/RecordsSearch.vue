@@ -49,7 +49,7 @@ defineExpose({ focus })
 
 .input :deep(.filter-sel) {
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: 14px;
   background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
@@ -61,10 +61,15 @@ defineExpose({ focus })
 }
 
 .input :deep(.filter-sel:focus),
-.input :deep(.filter-sel:focus-visible),
 .input :deep(.filter-sel:focus-within) {
   box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
   outline: none;
+}
+
+.input :deep(.filter-sel:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--color-nav-active) !important;
+  outline: 2px solid var(--color-nav-active);
+  outline-offset: 2px;
 }
 
 .input :deep(.filter-sel::placeholder) {
@@ -80,7 +85,7 @@ defineExpose({ focus })
 }
 
 .input :deep(.filter-clear-q:focus-visible) {
-  outline: 2px solid var(--color-green-mint);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: -2px;
 }
 

@@ -72,7 +72,7 @@ useSeoMeta({
 }
   
 .content-body :deep(p) {
-  font-size: 1rem;
+  font-size: 17px;
   line-height: 1.75;
   color: var(--color-earth-brown);
   margin-bottom: 1.25rem;
@@ -94,6 +94,7 @@ useSeoMeta({
 }
 
 .content-body :deep(li) {
+  font-size: 17px;
   margin-bottom: 0.75rem;
   color: var(--color-earth-brown);
   line-height: 1.75;

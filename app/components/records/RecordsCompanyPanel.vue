@@ -59,7 +59,7 @@ const source = computed(() => recordsSource(props.tab, props.dates))
 
 .rcp-notice {
   max-width: 50%;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   color: var(--color-text-secondary);
   margin-bottom: 12px;
@@ -68,7 +68,7 @@ const source = computed(() => recordsSource(props.tab, props.dates))
 .rcp-empty {
   text-align: center;
   padding: 28px 12px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
   border: 1px dashed var(--color-bg-border);
   border-radius: 8px;
@@ -76,7 +76,7 @@ const source = computed(() => recordsSource(props.tab, props.dates))
 
 .rcp-empty b {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--color-text-secondary);
   margin-bottom: 4px;
@@ -88,7 +88,7 @@ const source = computed(() => recordsSource(props.tab, props.dates))
   justify-content: space-between;
   gap: 6px 16px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--color-text-muted);
 }

@@ -157,12 +157,12 @@ function drawChart() {
     <h3 class="detail-heading mb-1">
       歷年燃煤使用量
     </h3>
-    <div class="mb-3.5 text-xs text-text-muted">
+    <div class="mb-3.5 text-[13px] text-text-muted">
       單位：公噸
     </div>
     <div ref="chartRef" class="w-full" />
     <div class="flex justify-center mt-2">
-      <div class="flex items-center gap-2 text-sm text-earth-brown/70">
+      <div class="flex items-center gap-2 text-[15px] text-earth-brown/70">
         <span class="w-3 h-0.5 bg-green-300" />
         <span>燃煤使用量</span>
       </div>

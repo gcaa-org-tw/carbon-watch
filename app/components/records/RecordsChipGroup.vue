@@ -45,7 +45,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.chip', 
 
 .flabel {
   align-self: flex-start;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
@@ -58,7 +58,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.chip', 
 
 .flabel:focus-visible {
   color: var(--color-text-primary);
-  outline: 2px solid var(--color-green-mint);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: 2px;
   border-radius: 3px;
 }

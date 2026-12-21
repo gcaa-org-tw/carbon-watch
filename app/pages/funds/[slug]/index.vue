@@ -85,7 +85,7 @@ useHead({
 .empty-note {
   padding: 48px 0;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text-muted);
 }
 

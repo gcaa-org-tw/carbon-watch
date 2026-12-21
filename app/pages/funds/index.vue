@@ -50,7 +50,7 @@ useSeoMeta({
 .page-note {
   max-width: 56.25rem;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--color-text-secondary);
 }

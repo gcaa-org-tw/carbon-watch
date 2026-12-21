@@ -33,7 +33,7 @@ defineProps<{
 }
 
 .k {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
@@ -48,7 +48,7 @@ defineProps<{
 
 .v small {
   font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--color-text-secondary);
   margin-left: 4px;
