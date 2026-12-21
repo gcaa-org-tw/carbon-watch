@@ -72,7 +72,7 @@ const stats = computed(() => [
 
 .fund-code {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-secondary);
   margin-bottom: 18px;
 }
@@ -100,7 +100,7 @@ const stats = computed(() => [
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-secondary);
   margin-bottom: 18px;
 }

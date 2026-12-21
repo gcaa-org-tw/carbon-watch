@@ -18,7 +18,7 @@ const holdingsQuarter = `${fundPeriod.年度 + 1911} Q${fundPeriod.季別}`
 .page-note {
   max-width: 56.25rem;
   margin-top: 12px;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.7;
   color: var(--color-text-secondary);
 }

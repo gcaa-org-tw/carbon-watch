@@ -11,9 +11,9 @@ defineProps<{
 <style scoped>
 .cat {
   display: inline-block;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 19px;
   padding: 0 6px;
   border-radius: 4px;
   color: var(--color-text-secondary);

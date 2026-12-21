@@ -327,7 +327,7 @@ td.result b {
 
 td.summary {
   min-width: 22em;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .cdot {
@@ -341,10 +341,10 @@ td.summary {
 
 .role {
   display: inline-block;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-secondary);
   font-weight: 500;
-  line-height: 20px;
+  line-height: 19px;
   padding: 0 6px;
   border-radius: 4px;
   background: var(--color-bg-overlay);
@@ -353,7 +353,7 @@ td.summary {
 }
 
 td.lnk {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-link);
 }
 

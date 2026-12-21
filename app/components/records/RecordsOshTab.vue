@@ -444,11 +444,11 @@ td.cbody b {
 
 td.unit {
   min-width: 10em;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 td.lnk {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-link);
 }
 
@@ -475,7 +475,7 @@ td.lnk {
 }
 
 .rline:focus-visible {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: -2px;
 }
 

@@ -263,7 +263,7 @@ const fundHref = (key: string): string =>
    （覆蓋 Nuxt UI 預設的淺色 ring-accented / primary focus ring）*/
 .filter-bar :deep(.filter-sel) {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
@@ -281,8 +281,8 @@ const fundHref = (key: string): string =>
 }
 
 .filter-bar :deep(.filter-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-nav-active) !important;
-  outline: 2px solid var(--color-nav-active);
+  box-shadow: inset 0 0 0 1px var(--color-green-200) !important;
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 
@@ -292,7 +292,7 @@ const fundHref = (key: string): string =>
 
 .result-count {
   margin-left: auto;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-secondary);
 }
 
@@ -316,7 +316,7 @@ const fundHref = (key: string): string =>
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .tbl.tbl-funds {
@@ -327,9 +327,9 @@ const fundHref = (key: string): string =>
 .tbl thead th {
   background: var(--color-bg-border);
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   padding: 11px 10px;
   text-align: left;
   border-bottom: 1px solid var(--color-bg-border);
@@ -356,7 +356,7 @@ const fundHref = (key: string): string =>
 .tbl thead th.r { text-align: right; }
 .tbl thead th.c { text-align: center; }
 
-.tbl-funds th:nth-child(1) { width: 98px; }
+.tbl-funds th:nth-child(1) { width: 96px; }
 .tbl-funds th:nth-child(2) { width: 28%; }
 .tbl-funds th:nth-child(3) { width: 11%; }
 .tbl-funds th:nth-child(4) { width: 15%; }
@@ -376,7 +376,7 @@ const fundHref = (key: string): string =>
 .arrow {
   display: inline-block;
   margin-left: 3px;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .tbl tbody tr {
@@ -417,7 +417,7 @@ const fundHref = (key: string): string =>
 }
 
 .col-sticky-1 { left: 0; }
-.col-sticky-2 { left: 98px; }
+.col-sticky-2 { left: 96px; }
 
 .tbl tbody tr:hover .col-sticky {
   background: var(--color-bg-hover);
@@ -436,7 +436,7 @@ const fundHref = (key: string): string =>
 /* ── Cells ────────────────────────────────────────────── */
 .td-code {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-link);
 }
 
@@ -457,7 +457,7 @@ const fundHref = (key: string): string =>
 }
 
 .td-fund-link {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-link);
   line-height: 1.5;
 }
@@ -468,7 +468,7 @@ const fundHref = (key: string): string =>
 
 .td-num {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-primary);
 }
 
@@ -520,7 +520,7 @@ const fundHref = (key: string): string =>
 .empty-note {
   padding: 32px 0;
   text-align: center;
-  font-size: 15px;
+  font-size: 14.5px;
   color: var(--color-text-muted);
 }
 
@@ -528,14 +528,14 @@ const fundHref = (key: string): string =>
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-secondary);
 }
 
 /* ── 窄螢幕時收緊基金表 ──────────────────────────────── */
 @media (max-width: 1100px) {
   .tbl-funds thead th {
-    font-size: 12.5px;
+    font-size: 12px;
     padding: 9px 7px;
   }
 
@@ -546,9 +546,9 @@ const fundHref = (key: string): string =>
   /* 窄螢幕收窄凍結的基金名稱欄，留空間捲動其他欄位 */
   .tbl-funds th:nth-child(2) { width: 160px; }
 
-  .td-fund-link { font-size: 13.5px; }
-  .td-num { font-size: 13.5px; }
-  .td-code { font-size: 13px; }
+  .td-fund-link { font-size: 13px; }
+  .td-num { font-size: 13px; }
+  .td-code { font-size: 12.5px; }
 }
 
 @container (width < 800px) {

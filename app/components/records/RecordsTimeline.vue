@@ -258,7 +258,7 @@ const chart = computed(() => {
 .empty {
   text-align: center;
   padding: 28px 12px;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-muted);
   border: 1px dashed var(--color-bg-border);
   border-radius: 8px;
@@ -266,7 +266,7 @@ const chart = computed(() => {
 
 .empty b {
   display: block;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--color-text-secondary);
   margin-bottom: 4px;

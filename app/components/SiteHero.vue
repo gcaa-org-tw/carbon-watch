@@ -56,7 +56,7 @@ const stats = [
 }
 
 .hero-eyebrow {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: .12em;
@@ -79,7 +79,7 @@ const stats = [
 }
 
 .hero-sub {
-  font-size: 16px;
+  font-size: 15.5px;
   color: var(--color-earth-brown);
   max-width: 520px;
   margin-bottom: 36px;
@@ -97,7 +97,7 @@ const stats = [
   background-color: var(--color-green-pure);
   color: var(--color-text-inverted);
   border-color: var(--color-green-pure);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   padding: 10px 22px;
   border-radius: 8px;
@@ -111,7 +111,7 @@ const stats = [
 
 .hero-actions :deep(.btn-primary-hero:focus-visible),
 .hero-actions :deep(.btn-secondary-hero:focus-visible) {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 
@@ -119,7 +119,7 @@ const stats = [
   background-color: transparent;
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   padding: 10px 22px;
   border-radius: 8px;
@@ -166,7 +166,7 @@ const stats = [
 }
 
 .stat-sub {
-  font-size: 15px;
+  font-size: 14.5px;
   color: var(--color-earth-brown);
   margin-top: 4px;
 }

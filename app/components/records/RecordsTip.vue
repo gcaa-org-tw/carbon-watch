@@ -40,7 +40,7 @@ watch(tip, (value) => {
   pointer-events: none;
   max-width: 320px;
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.55;
   color: var(--color-text-secondary);
   background: var(--color-bg-elevated);

@@ -73,7 +73,7 @@ useSeoMeta({
 
 /* ── 內文 ─────────────────────────────────────────────── */
 .methodology-content :deep(p) {
-  font-size: 17px;
+  font-size: 1rem;
   line-height: 1.9;
   color: var(--color-text-secondary);
   margin-bottom: 12px;
@@ -114,7 +114,7 @@ useSeoMeta({
 }
 
 .methodology-content :deep(.aspect p) {
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.8;
   color: var(--color-text-secondary);
   margin-bottom: 0;
@@ -136,7 +136,7 @@ useSeoMeta({
 .methodology-content :deep(.flow li) {
   display: flex;
   gap: 12px;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.8;
   color: var(--color-text-secondary);
 }

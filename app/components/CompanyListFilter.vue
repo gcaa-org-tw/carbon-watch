@@ -216,7 +216,7 @@ const selectUi = {
 .ver-label {
   padding-block: 3px;
   margin-block: -3px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -248,7 +248,7 @@ const selectUi = {
 }
 
 .switch:focus-visible {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 
@@ -291,7 +291,7 @@ const selectUi = {
 }
 
 .filter-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -302,9 +302,9 @@ const selectUi = {
    （覆蓋 Nuxt UI 預設的淺色 ring-accented / primary focus ring）*/
 .filter-bar :deep(.filter-sel) {
   min-width: 9.5rem;
-  height: 38px;
+  height: 37px;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
@@ -322,8 +322,8 @@ const selectUi = {
 }
 
 .filter-bar :deep(.filter-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-nav-active) !important;
-  outline: 2px solid var(--color-nav-active);
+  box-shadow: inset 0 0 0 1px var(--color-green-200) !important;
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 
@@ -335,7 +335,7 @@ const selectUi = {
   color: var(--color-text-muted);
   border: 1px solid var(--color-bg-border);
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13.5px;
   padding: 8px 14px;
   transition: color 0.15s, border-color 0.15s;
 }
@@ -348,7 +348,7 @@ const selectUi = {
 }
 
 .filter-bar :deep(.filter-clear:focus-visible) {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 
@@ -361,7 +361,7 @@ const selectUi = {
 .result-count {
   margin-left: auto;
   align-self: flex-end;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-secondary);
 }
 

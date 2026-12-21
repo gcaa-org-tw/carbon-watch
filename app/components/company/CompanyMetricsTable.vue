@@ -120,7 +120,7 @@ const allMetrics = computed<Metric[]>(() => [
           :key="item.label"
           class="metric"
         >
-          <span class="flex items-center gap-1 text-sm text-earth-brown">
+          <span class="flex items-center gap-1 text-[13.5px] text-earth-brown">
             {{ item.label }}
             <UTooltip
               v-if="item.tooltip"

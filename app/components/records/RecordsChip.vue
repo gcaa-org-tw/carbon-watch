@@ -49,7 +49,7 @@ defineProps<{
 }
 
 .chip:focus-visible {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 

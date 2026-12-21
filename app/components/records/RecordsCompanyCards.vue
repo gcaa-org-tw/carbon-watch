@@ -119,7 +119,7 @@ const cards = computed<Card[]>(() =>
 }
 
 .rcc-card:focus-visible {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 
@@ -142,7 +142,7 @@ const cards = computed<Card[]>(() =>
 }
 
 .rcc-label {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--color-text-secondary);
 }

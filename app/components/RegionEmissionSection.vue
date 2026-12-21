@@ -799,7 +799,7 @@ const heatItems = [
 }
 
 .heat-label {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
   margin-right: 2px;
 }
@@ -808,7 +808,7 @@ const heatItems = [
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-secondary);
   font-family: 'IBM Plex Mono', monospace;
 }
@@ -861,14 +861,14 @@ const heatItems = [
 }
 
 .pinned :deep(.pin-close:focus-visible) {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 
 :deep(.tip-close:focus-visible) {
   color: var(--color-text-primary);
   background: var(--color-bg-overlay);
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 
@@ -912,7 +912,7 @@ const heatItems = [
 }
 
 .rname {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--color-text-primary);
   margin-bottom: 2px;
@@ -927,7 +927,7 @@ const heatItems = [
   border: 1px solid var(--color-green-forest);
   border-radius: 8px;
   padding: 8px 14px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s;
@@ -955,7 +955,7 @@ a.point-tip-row:focus-visible {
 }
 
 a.point-tip-row:focus-visible {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: -2px;
 }
 

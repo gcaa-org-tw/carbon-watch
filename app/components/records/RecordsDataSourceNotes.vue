@@ -124,7 +124,7 @@
 }
 
 .dl-src-lead {
-  font-size: 17px;
+  font-size: 1rem;
   line-height: 1.75;
   color: var(--color-earth-brown);
   margin: 0 0 1.25rem;
@@ -148,7 +148,7 @@
 }
 
 .dl-src-group h3 {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--color-text-primary);
   margin-bottom: 8px;
@@ -158,13 +158,13 @@
   margin: 0 0 8px 18px;
   padding: 0;
   list-style: disc;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.8;
   color: var(--color-text-secondary);
 }
 
 .dl-src-group p {
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.85;
   color: var(--color-text-secondary);
   margin: 0;
