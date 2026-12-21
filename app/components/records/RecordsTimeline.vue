@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { TimelineLane, TimelinePoint } from '~/types/records'
+import type { TimelineLane, TimelineLink, TimelinePoint } from '~/types/records'
 
 const props = defineProps<{
   points: TimelinePoint[]
   lanes: TimelineLane[]
+  links?: TimelineLink[]
   sizeMax?: number
   radius?: (size: number) => number
   hoverId: string | null
@@ -98,8 +99,36 @@ const chart = computed(() => {
       opacity: q.p.dim ? 0.3 : 0.8,
     }
   }))
+  const posById = new Map<string, { x: number, y: number }>()
+  for (const q of placed) {
+    const first = q.marks[0]
+    if (first) posById.set(q.p.id, { x: Number(q.cx), y: laneY(first.li) })
+  }
+  const crossLinks = (props.links ?? []).flatMap((link) => {
+    const a = posById.get(link.from)
+    const b = posById.get(link.to)
+    if (!a || !b) return []
+    const mx = ((a.x + b.x) / 2).toFixed(1)
+    return [{
+      key: `${link.from}-${link.to}`,
+      from: link.from,
+      to: link.to,
+      d: `M${a.x.toFixed(1)},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x.toFixed(1)},${b.y}`,
+    }]
+  })
   const hits = circles.filter(c => c.hit)
-  return { W, L, height, lanes, years, ties, circles, hits, bottom: T + LANE_H * props.lanes.length }
+  return { W, L, height, lanes, years, ties, crossLinks, circles, hits, bottom: T + LANE_H * props.lanes.length }
+})
+
+const linkedToHover = computed(() => {
+  const id = props.hoverId
+  const out = new Set<string>()
+  if (!id || !props.links?.length) return out
+  for (const link of props.links) {
+    if (link.from === id) out.add(link.to)
+    else if (link.to === id) out.add(link.from)
+  }
+  return out
 })
 </script>
 
@@ -133,6 +162,13 @@ const chart = computed(() => {
             stroke-opacity=".18"
             stroke-dasharray="3,3"
           />
+          <path
+            v-for="link in chart.crossLinks"
+            :key="`xl-${link.key}`"
+            class="xlink"
+            :class="{ hov: hoverId === link.from || hoverId === link.to }"
+            :d="link.d"
+          />
           <line
             v-for="tie in chart.ties"
             :key="`tie-${tie.id}`"
@@ -148,7 +184,7 @@ const chart = computed(() => {
             v-for="c in chart.circles"
             :key="c.key"
             class="pt"
-            :class="{ hov: hoverId === c.id }"
+            :class="{ hov: hoverId === c.id || linkedToHover.has(c.id) }"
             :data-id="c.id"
             :data-tip="c.tip"
             :cx="c.cx"
@@ -253,6 +289,23 @@ const chart = computed(() => {
 
 .tie.hov {
   stroke: var(--color-text-primary);
+}
+
+.xlink {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  stroke-opacity: 0.45;
+  pointer-events: none;
+  transition: stroke 0.15s, stroke-opacity 0.15s;
+}
+
+.xlink.hov {
+  stroke: var(--color-text-primary);
+  stroke-width: 1.8;
+  stroke-dasharray: none;
+  stroke-opacity: 0.95;
 }
 
 .empty {

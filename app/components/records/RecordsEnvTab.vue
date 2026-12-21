@@ -101,8 +101,8 @@ const facilityCounts = computed(() =>
 )
 
 const facilityItems = computed(() => [
-  { label: `全部裁罰對象（${facilityCounts.value.filter(([, n]) => n).length}）`, value: ALL_FACILITIES },
-  ...facilityCounts.value.map(([key, n]) => ({ label: `${key}（${n}）`, value: key })),
+  { label: `全部裁罰對象（共 ${facilityCounts.value.filter(([, n]) => n).length} 處）`, value: ALL_FACILITIES },
+  ...facilityCounts.value.map(([key, n]) => ({ label: `${key}（${n} 筆）`, value: key })),
 ])
 
 const facility = computed({
