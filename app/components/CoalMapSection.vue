@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick, type ComponentPublicInstance } from 'vue'
 import { COAL_YEARS, coalValueOf, type CoalMapData, type CoalMapFactory } from '~/types/coalMap'
 
 interface Props {
@@ -144,6 +144,15 @@ const tableRows = computed(() => {
 })
 
 const selected = ref<CoalMapFactory | null>(null)
+const top10ItemRefs = ref<Record<string, HTMLLIElement | null>>({})
+
+const setTop10ItemRef = (cno: string, el: Element | ComponentPublicInstance | null) => {
+  top10ItemRefs.value[cno] = el instanceof HTMLLIElement ? el : null
+}
+
+const isSelectedInTop10 = computed(() =>
+  Boolean(selected.value && top10.value.some(f => f.管制編號 === selected.value?.管制編號)),
+)
 
 watch(selectedIndustries, () => {
   if (selected.value && !isHighlighted(selected.value.業別)) selected.value = null
@@ -157,8 +166,13 @@ const tableTitle = computed(() =>
   selectedIndustriesText.value ? `${selectedIndustriesText.value}用煤工廠` : '全部用煤工廠'
 )
 
-const handleSelect = (factory: CoalMapFactory) => {
-  selected.value = selected.value?.管制編號 === factory.管制編號 ? null : factory
+const handleSelect = async (factory: CoalMapFactory) => {
+  const next = selected.value?.管制編號 === factory.管制編號 ? null : factory
+  selected.value = next
+  if (next && top10.value.some(f => f.管制編號 === next.管制編號)) {
+    await nextTick()
+    top10ItemRefs.value[next.管制編號]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
 }
 
 // Hover tooltip
@@ -274,9 +288,9 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
         />
       </div>
 
-      <div class="flex flex-col gap-4">
-        <!-- Detail card -->
-        <div v-if="selected" class="bg-surface-warm rounded-lg p-5">
+      <div class="flex flex-col gap-4 h-[620px]">
+        <!-- Detail card (for map selections outside Top 10) -->
+        <div v-if="selected && !isSelectedInTop10" class="bg-surface-warm rounded-lg p-5 shrink-0">
           <div class="flex items-start justify-between gap-3">
             <div>
               <div class="flex items-center gap-2 mb-1">
@@ -326,16 +340,21 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
         </div>
 
         <!-- Top 10 list -->
-        <div class="wide-scrollbar-mouse bg-surface-warm rounded-lg p-5 flex-1" :class="selected ? 'max-h-[260px] overflow-y-auto' : ''">
+        <div class="wide-scrollbar-mouse bg-surface-warm rounded-lg p-5 flex-1 min-h-0 overflow-y-auto">
           <h3 class="text-lg font-bold text-green-mint mb-3">
             前十大{{ selectedIndustriesText }}用煤工廠（{{ selectedYear }}）
           </h3>
           <ol class="flex flex-col gap-1">
-            <li v-for="(f, i) in top10" :key="f.管制編號">
+            <li
+              v-for="(f, i) in top10"
+              :key="f.管制編號"
+              :ref="el => setTop10ItemRef(f.管制編號, el)"
+              :class="selected?.管制編號 === f.管制編號 ? 'rounded-lg bg-bg-surface/80 ring-1 ring-bg-border' : ''"
+            >
               <button
                 type="button"
                 class="w-full flex items-center gap-3 px-2 py-1.5 rounded text-left hover:bg-white/5 transition-colors"
-                :class="selected?.管制編號 === f.管制編號 ? 'bg-white/10' : ''"
+                :aria-expanded="selected?.管制編號 === f.管制編號"
                 @click="handleSelect(f)"
               >
                 <span class="text-text-secondary text-sm w-5 text-right shrink-0 tabular-nums">{{ i + 1 }}</span>
@@ -351,7 +370,41 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
                   :current="coalValueOf(f, selectedYear)"
                   :previous="coalValueOf(f, selectedYear - 1)"
                 /></span>
+                <UIcon
+                  :name="selected?.管制編號 === f.管制編號 ? 'i-heroicons-chevron-up-20-solid' : 'i-heroicons-chevron-down-20-solid'"
+                  class="w-4 h-4 text-text-muted shrink-0"
+                />
               </button>
+              <div
+                v-if="selected?.管制編號 === f.管制編號"
+                class="px-3 pb-3 pt-2.5 border-t border-bg-border/80 flex flex-col gap-3"
+              >
+                <div>
+                  <div class="text-xs text-earth-brown/80">{{ f.業別 }} · {{ f.縣市 }}</div>
+                  <div v-if="f.公司全名 !== f.廠名" class="text-xs text-text-muted mt-0.5">{{ f.公司全名 }}</div>
+                </div>
+                <CoalYearBreakdown :factory="f" :year="selectedYear" />
+                <div v-if="isStreetLevel(f)" class="text-xs text-text-muted">
+                  此廠位置為登記地址街道級定位，非精確廠址座標。
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <UButton
+                    :to="companyPath(f.事業統編)"
+                    color="primary"
+                    size="xs"
+                    trailing-icon="i-heroicons-arrow-right-20-solid"
+                  >
+                    查看{{ f.公司簡稱 }}的氣候績效
+                  </UButton>
+                  <button
+                    type="button"
+                    class="text-xs text-text-muted hover:text-earth-brown"
+                    @click="selected = null"
+                  >
+                    收合
+                  </button>
+                </div>
+              </div>
             </li>
           </ol>
         </div>
@@ -372,37 +425,6 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
           @factory-leave="handleLeave"
           @factory-select="handleSelect"
         />
-      </div>
-
-      <div v-if="selected" class="bg-surface-warm rounded-lg p-4">
-        <div class="flex items-center gap-2 mb-1">
-          <span
-            class="inline-block w-3 h-3 rounded-full shrink-0"
-            :style="{ backgroundColor: colorByIndustry[selected.業別] }"
-          />
-          <span class="text-xs text-earth-brown/80">{{ selected.業別 }} · {{ selected.縣市 }}</span>
-        </div>
-        <h3 class="text-lg font-bold text-green-mint">{{ selected.廠名 }}</h3>
-        <div v-if="selected.公司全名 !== selected.廠名" class="text-sm text-earth-brown/80 mt-0.5">{{ selected.公司全名 }}</div>
-        <div class="text-sm text-earth-brown mt-1">
-          {{ selectedYear }} 年 {{ coalValueOf(selected, selectedYear) > 0 ? formatApproxWithUnit(coalValueOf(selected, selectedYear), '公噸') : '無申報數值' }}<CoalTrend
-            :current="coalValueOf(selected, selectedYear)"
-            :previous="coalValueOf(selected, selectedYear - 1)"
-          />
-        </div>
-        <CoalYearBreakdown :factory="selected" :year="selectedYear" class="mt-3" />
-        <div v-if="isStreetLevel(selected)" class="text-xs text-text-muted mt-2">
-          此廠位置為登記地址街道級定位，非精確廠址座標。
-        </div>
-        <UButton
-          :to="companyPath(selected.事業統編)"
-          color="primary"
-          size="xs"
-          class="mt-3"
-          trailing-icon="i-heroicons-arrow-right-20-solid"
-        >
-          查看{{ selected.公司簡稱 }}的氣候績效
-        </UButton>
       </div>
 
       <div class="wide-scrollbar-mouse relative flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory">
@@ -427,6 +449,48 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
             :previous="coalValueOf(f, selectedYear - 1)"
           /></div>
         </button>
+      </div>
+
+      <div v-if="selected" class="bg-surface-warm rounded-lg p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span
+                class="inline-block w-3 h-3 rounded-full shrink-0"
+                :style="{ backgroundColor: colorByIndustry[selected.業別] }"
+              />
+              <span class="text-xs text-earth-brown/80">{{ selected.業別 }} · {{ selected.縣市 }}</span>
+            </div>
+            <h3 class="text-lg font-bold text-green-mint">{{ selected.廠名 }}</h3>
+            <div v-if="selected.公司全名 !== selected.廠名" class="text-sm text-earth-brown/80 mt-0.5">{{ selected.公司全名 }}</div>
+          </div>
+          <button
+            type="button"
+            class="text-text-muted hover:text-earth-brown text-xs shrink-0"
+            @click="selected = null"
+          >
+            關閉
+          </button>
+        </div>
+        <div class="text-sm text-earth-brown mt-1">
+          {{ selectedYear }} 年 {{ coalValueOf(selected, selectedYear) > 0 ? formatApproxWithUnit(coalValueOf(selected, selectedYear), '公噸') : '無申報數值' }}<CoalTrend
+            :current="coalValueOf(selected, selectedYear)"
+            :previous="coalValueOf(selected, selectedYear - 1)"
+          />
+        </div>
+        <CoalYearBreakdown :factory="selected" :year="selectedYear" class="mt-3" />
+        <div v-if="isStreetLevel(selected)" class="text-xs text-text-muted mt-2">
+          此廠位置為登記地址街道級定位，非精確廠址座標。
+        </div>
+        <UButton
+          :to="companyPath(selected.事業統編)"
+          color="primary"
+          size="xs"
+          class="mt-3"
+          trailing-icon="i-heroicons-arrow-right-20-solid"
+        >
+          查看{{ selected.公司簡稱 }}的氣候績效
+        </UButton>
       </div>
     </div>
 
