@@ -223,7 +223,7 @@ const rows = computed(() =>
 }
 
 .factory-row:focus-visible {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: -2px;
   background: var(--color-bg-overlay);
 }
@@ -236,7 +236,7 @@ const rows = computed(() =>
 }
 
 .factory-name {
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.35;
   color: var(--color-text-primary);
   white-space: nowrap;
@@ -249,7 +249,7 @@ const rows = computed(() =>
 }
 
 .factory-company {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--color-text-secondary);
   white-space: nowrap;
@@ -268,7 +268,7 @@ const rows = computed(() =>
   color: var(--color-text-secondary);
   border-top: 1px solid var(--color-bg-border);
   border-radius: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   padding: 12px 16px;
 }
 
@@ -279,7 +279,7 @@ const rows = computed(() =>
 }
 
 .factory-list :deep(.factory-more:focus-visible) {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: -2px;
 }
 </style>

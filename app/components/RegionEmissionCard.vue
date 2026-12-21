@@ -95,7 +95,7 @@ const formattedPct = computed(() => {
 }
 
 .region-name {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--color-text-primary);
 }
@@ -113,7 +113,7 @@ const formattedPct = computed(() => {
 }
 
 .region-none {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
   margin-top: 2px;
 }
@@ -139,7 +139,7 @@ const formattedPct = computed(() => {
 }
 
 .region-pct {
-  font-size: 14px;
+  font-size: 13.5px;
   font-family: 'IBM Plex Mono', monospace;
   font-weight: 500;
   color: var(--color-text-primary);

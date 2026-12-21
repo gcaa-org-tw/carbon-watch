@@ -41,7 +41,7 @@
 }
 
 .footer-left {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-muted);
   line-height: 1.8;
 }

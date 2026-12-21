@@ -162,7 +162,7 @@ function drawChart() {
     </div>
     <div ref="chartRef" class="w-full" />
     <div class="flex justify-center mt-2">
-      <div class="flex items-center gap-2 text-[15px] text-earth-brown/70">
+      <div class="flex items-center gap-2 text-[14.5px] text-earth-brown/70">
         <span class="w-3 h-0.5 bg-green-300" />
         <span>燃煤使用量</span>
       </div>

@@ -119,7 +119,7 @@ const judgments = computed(() =>
 
 .tipd:focus-visible {
   color: var(--color-text-primary);
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
   border-radius: 3px;
 }

@@ -190,10 +190,10 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
       <h1 class="text-2xl leading-normal tracking-[-0.015em] font-bold text-text-primary mb-4">
         依用煤查詢
       </h1>
-      <p class="text-[15px] text-earth-brown max-w-3xl leading-relaxed">
+      <p class="text-[14.5px] text-earth-brown max-w-3xl leading-relaxed">
         {{ selectedYear }} 年，{{ companyCount }} 家排碳大戶共 {{ activeInYear.length }} 座工廠申報用煤，合計{{ formatApprox(totalTonnes) }}公噸。點大小代表該廠 {{ selectedYear }} 年的用煤量，顏色代表產業別。
       </p>
-      <p class="text-[15px] text-earth-brown mt-3 max-w-3xl">
+      <p class="text-[14.5px] text-earth-brown mt-3 max-w-3xl">
         範疇說明：本地圖僅涵蓋排碳大戶（本站追蹤的製造業排碳大戶）的用煤工廠，不含電力業；全台工業用煤另有約百家非排碳大戶的小型用煤工廠，合計約佔工業用煤總量 1%。
       </p>
     </div>
@@ -514,7 +514,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
     </div>
 
     <!-- Notes -->
-    <div class="max-w-3xl text-[15px] text-text-secondary leading-relaxed flex flex-col gap-2 mb-8">
+    <div class="max-w-3xl text-[14.5px] text-text-secondary leading-relaxed flex flex-col gap-2 mb-8">
       <h2 class="text-lg font-bold text-green-mint">資料說明</h2>
       <p>
         用煤量來自環境部「燃料季用量申報資料」（綠色公民行動聯盟彙整）。地圖僅呈現所選年度有申報數值的工廠；表格中「—」表示該廠當年無申報數值，可能為停用或未申報，本站不逕行判定為已停用。

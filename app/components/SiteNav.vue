@@ -163,7 +163,7 @@ const closeMobileMenu = () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--color-green-spring);
   letter-spacing: -0.01em;
@@ -181,7 +181,7 @@ const closeMobileMenu = () => {
 
 /* Nav links */
 .nav-link {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--color-earth-brown);
   cursor: pointer;
@@ -226,7 +226,7 @@ a.router-link-active.nav-link::after {
   color: var(--color-text-inverted);
   border-radius: 8px;
   padding: 7px 14px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s;
@@ -239,7 +239,7 @@ a.router-link-active.nav-link::after {
 }
 
 .btn-donate:focus-visible {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: 2px;
 }
 

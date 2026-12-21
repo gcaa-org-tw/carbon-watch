@@ -283,7 +283,7 @@ onUnmounted(() => {
 }
 
 .hint-note {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-secondary);
   margin-bottom: 18px;
 }

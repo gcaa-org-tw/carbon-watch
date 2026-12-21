@@ -23,7 +23,7 @@ defineProps<{
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--color-text-primary);
   margin-bottom: 12px;

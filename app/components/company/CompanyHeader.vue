@@ -69,10 +69,10 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
         <h1 class="text-3xl font-bold text-text-primary tracking-[-0.02em] leading-[1.2]">
           {{ title }}
         </h1>
-        <p v-if="industryText" class="mt-2 text-sm text-earth-brown">
+        <p v-if="industryText" class="mt-2 text-[13.5px] text-earth-brown">
           {{ industryText }}
         </p>
-        <p v-if="identifiers" class="identifiers mt-1 text-sm text-earth-brown">
+        <p v-if="identifiers" class="identifiers mt-1 text-[13.5px] text-earth-brown">
           {{ identifiers }}
         </p>
       </div>
@@ -96,7 +96,7 @@ const isDecrease = computed(() => props.年度變化 !== undefined && props.年�
           <p class="text-l font-bold text-earth-brown">
             {{ 排放年度 ? `${排放年度} 年碳排` : '年碳排' }} <span class="font-semibold whitespace-nowrap">{{ formattedEmission }}</span>
           </p>
-          <div class="flex items-center gap-3 text-[15px]">
+          <div class="flex items-center gap-3 text-[14.5px]">
             <span v-if="formattedTaiwanShare !== null" class="flex items-center gap-1.5 text-earth-brown">
               <span class="inline-block w-2 h-2 rounded-full bg-green-deep" />
               佔全台製造業總碳排 {{ formattedTaiwanShare }}%

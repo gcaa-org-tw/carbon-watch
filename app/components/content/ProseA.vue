@@ -13,7 +13,7 @@ const isExternal = computed(() => props.target === '_blank' || /^https?:\/\//.te
     :href="href"
     :target="target"
     :class="[
-      'text-link hover:text-link-hover border-b border-transparent hover:border-link-hover font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nav-active transition-colors',
+      'text-link hover:text-link-hover border-b border-transparent hover:border-link-hover font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-200 transition-colors',
       props.class,
     ]"
     raw

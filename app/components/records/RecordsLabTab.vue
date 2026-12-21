@@ -303,11 +303,11 @@ td.items {
 
 td.unit {
   min-width: 10em;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 td.lnk {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-link);
 }
 

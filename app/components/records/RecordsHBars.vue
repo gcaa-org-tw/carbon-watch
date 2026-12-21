@@ -107,7 +107,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
 }
 
 .lbl.act:focus-visible {
-  outline: 2px solid var(--color-nav-active);
+  outline: 2px solid var(--color-green-200);
   outline-offset: -2px;
 }
 
@@ -161,7 +161,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
 .empty {
   text-align: center;
   padding: 28px 12px;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-muted);
   border: 1px dashed var(--color-bg-border);
   border-radius: 8px;

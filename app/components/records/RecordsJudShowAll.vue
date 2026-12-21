@@ -37,7 +37,7 @@ const ui = {
 }
 
 .chk :deep(.rec-check-label) {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 400;
   color: var(--color-text-secondary);
 }

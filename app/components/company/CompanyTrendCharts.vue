@@ -255,7 +255,7 @@ watch(charts, () => {
         :key="spec.key"
         class="rounded-xl border border-bg-border bg-bg-surface px-5 py-4.5"
       >
-        <div class="text-[15px] leading-relaxed font-medium text-text-primary">
+        <div class="text-[14.5px] leading-relaxed font-medium text-text-primary">
           {{ spec.title }}
         </div>
         <div class="mb-4.5 text-[13px] leading-relaxed text-text-muted">
