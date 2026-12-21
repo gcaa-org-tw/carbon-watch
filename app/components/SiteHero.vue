@@ -56,7 +56,7 @@ const stats = [
 }
 
 .hero-eyebrow {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: .12em;
@@ -79,7 +79,7 @@ const stats = [
 }
 
 .hero-sub {
-  font-size: 15.5px;
+  font-size: 15px;
   color: var(--color-earth-brown);
   max-width: 520px;
   margin-bottom: 36px;
@@ -97,7 +97,7 @@ const stats = [
   background-color: var(--color-green-pure);
   color: var(--color-text-inverted);
   border-color: var(--color-green-pure);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   padding: 10px 22px;
   border-radius: 8px;
@@ -109,17 +109,11 @@ const stats = [
   border-color: var(--color-green-500);
 }
 
-.hero-actions :deep(.btn-primary-hero:focus-visible),
-.hero-actions :deep(.btn-secondary-hero:focus-visible) {
-  outline: 2px solid var(--color-green-200);
-  outline-offset: 2px;
-}
-
 .hero-actions :deep(.btn-secondary-hero) {
   background-color: transparent;
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   padding: 10px 22px;
   border-radius: 8px;
@@ -148,7 +142,7 @@ const stats = [
 }
 
 .stat-label {
-  font-size: 13px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: .09em;
   color: var(--color-text-muted);
@@ -166,7 +160,7 @@ const stats = [
 }
 
 .stat-sub {
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--color-earth-brown);
   margin-top: 4px;
 }

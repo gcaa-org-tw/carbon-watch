@@ -43,7 +43,7 @@ defineEmits<{
   gap: 6px;
   align-items: center;
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 

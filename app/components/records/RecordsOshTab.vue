@@ -462,11 +462,11 @@ td.cbody b {
 
 td.unit {
   min-width: 10em;
-  font-size: 13.5px;
+  font-size: 12px;
 }
 
 td.lnk {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--color-link);
 }
 
@@ -475,7 +475,7 @@ td.lnk {
 }
 
 .rell {
-  font-size: 13px;
+  font-size: 12px;
   margin-top: 4px;
   cursor: pointer;
 }
@@ -493,7 +493,7 @@ td.lnk {
 }
 
 .rline:focus-visible {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-pure);
   outline-offset: -2px;
 }
 

@@ -63,7 +63,7 @@ const selectUi = {
 }
 
 .period-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
@@ -78,14 +78,14 @@ const selectUi = {
 }
 
 .period-to {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .period :deep(.period-sel) {
   min-width: 6.5rem;
   color: var(--color-text-primary);
-  font-size: 13.5px;
+  font-size: 13px;
   background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
@@ -96,22 +96,17 @@ const selectUi = {
   box-shadow: inset 0 0 0 1px var(--color-green-forest) !important;
 }
 
-.period :deep(.period-sel:focus) {
+.period :deep(.period-sel:focus),
+.period :deep(.period-sel:focus-visible) {
   box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
   outline: none;
-}
-
-.period :deep(.period-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-200) !important;
-  outline: 2px solid var(--color-green-200);
-  outline-offset: 2px;
 }
 
 .period :deep(.period-reset) {
   color: var(--color-text-muted);
   border: 1px solid var(--color-bg-border);
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: 13px;
   padding: 8px 14px;
   transition: color 0.15s, border-color 0.15s;
 }
@@ -124,7 +119,7 @@ const selectUi = {
 }
 
 .period :deep(.period-reset:focus-visible) {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-pure);
   outline-offset: 2px;
 }
 

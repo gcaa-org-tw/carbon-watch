@@ -23,14 +23,14 @@ defineProps<{
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-text-primary);
   margin-bottom: 12px;
 }
 
 .panel-sec > h4 small {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--color-text-muted);
 }

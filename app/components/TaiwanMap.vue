@@ -981,7 +981,7 @@ svg :deep(.factory-point:focus-visible .point-focus) {
 
 .zoom-controls :deep(button:focus-visible) {
   --tw-ring-shadow: inset 0 0 0 1px var(--ui-border-accented);
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-mint);
   outline-offset: 2px;
 }
 </style>

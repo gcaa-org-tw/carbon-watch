@@ -312,7 +312,7 @@ const selectUi = {
 }
 
 .flabel {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
@@ -323,7 +323,7 @@ const selectUi = {
   min-width: 9.5rem;
   max-width: 100%;
   color: var(--color-text-primary);
-  font-size: 13.5px;
+  font-size: 13px;
   background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
@@ -334,15 +334,10 @@ const selectUi = {
   box-shadow: inset 0 0 0 1px var(--color-green-forest) !important;
 }
 
-.fg :deep(.filter-sel:focus) {
+.fg :deep(.filter-sel:focus),
+.fg :deep(.filter-sel:focus-visible) {
   box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
   outline: none;
-}
-
-.fg :deep(.filter-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-200) !important;
-  outline: 2px solid var(--color-green-200);
-  outline-offset: 2px;
 }
 
 .rsort {
@@ -364,7 +359,7 @@ td.wrap {
 
 td.fac {
   min-width: 9em;
-  font-size: 13.5px;
+  font-size: 12px;
 }
 
 td.law {
@@ -373,11 +368,11 @@ td.law {
 
 td.fact {
   min-width: 20em;
-  font-size: 13.5px;
+  font-size: 12px;
 }
 
 td.lnk {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--color-link);
 }
 
@@ -386,7 +381,7 @@ td.lnk {
 }
 
 .small {
-  font-size: 13px;
+  font-size: 12px;
 }
 
 @media (max-width: 960px) {

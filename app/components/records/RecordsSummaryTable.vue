@@ -180,8 +180,8 @@ const nameWidth = computed(() => {
 
 const tableMinWidth = computed(() => {
   const width = props.tab === 'env'
-    ? 90
-    : Math.ceil(Math.max(...columns.value.slice(1).map(column => column.label.length)) * 13.38 + 41)
+    ? 58
+    : Math.ceil(Math.max(...columns.value.slice(1).map(column => column.label.length)) * 12.84 + 40)
   return `calc(${nameWidth.value} + ${(columns.value.length - 1) * width}px)`
 })
 
@@ -497,7 +497,7 @@ const checkboxUi = {
 
 .rec-intro {
   max-width: 900px;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.9;
   color: var(--color-text-secondary);
   margin-top: -6px;
@@ -522,7 +522,7 @@ const checkboxUi = {
   align-items: center;
   gap: 8px;
   padding: 10px 0 12px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--color-text-secondary);
   white-space: nowrap;
@@ -555,9 +555,9 @@ const checkboxUi = {
 
 .rec-tab-count {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
-  line-height: 19px;
+  line-height: 18px;
   padding: 0 6px;
   border-radius: 4px;
   background: var(--color-bg-overlay);
@@ -566,7 +566,7 @@ const checkboxUi = {
 
 .rec-notice {
   max-width: 900px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   line-height: 1.8;
   color: var(--color-text-secondary);
   margin: 10px 0 12px;
@@ -594,7 +594,7 @@ const checkboxUi = {
 }
 
 .filter-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
@@ -604,7 +604,7 @@ const checkboxUi = {
 .filter-bar :deep(.filter-sel) {
   min-width: 9.5rem;
   color: var(--color-text-primary);
-  font-size: 13.5px;
+  font-size: 13px;
   background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
@@ -616,15 +616,10 @@ const checkboxUi = {
 }
 
 .filter-bar :deep(.filter-sel:focus),
+.filter-bar :deep(.filter-sel:focus-visible),
 .filter-bar :deep(.filter-sel:focus-within) {
   box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
   outline: none;
-}
-
-.filter-bar :deep(.filter-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-200) !important;
-  outline: 2px solid var(--color-green-200);
-  outline-offset: 2px;
 }
 
 .filter-bar :deep(.filter-sel::placeholder) {
@@ -640,7 +635,7 @@ const checkboxUi = {
 }
 
 .filter-bar :deep(.filter-clear-q:focus-visible) {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-mint);
   outline-offset: -2px;
 }
 
@@ -661,7 +656,7 @@ const checkboxUi = {
 }
 
 .rec :deep(.rec-check-label) {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--color-text-secondary);
 }
@@ -686,7 +681,7 @@ const checkboxUi = {
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--color-text-secondary);
 }
 
@@ -696,7 +691,7 @@ const checkboxUi = {
   z-index: 20;
   background: var(--color-bg-border);
   color: var(--color-text-primary);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
   line-height: 1.5;
@@ -736,13 +731,13 @@ const checkboxUi = {
 .arrow {
   display: inline-block;
   margin-left: 3px;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .tbl th.th-group {
   background: var(--color-bg-overlay);
   color: var(--color-green-50);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-align: center;
@@ -827,14 +822,14 @@ const checkboxUi = {
 .td-miss {
   display: block;
   font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--color-text-muted);
 }
 
 .td-miss-only {
   font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
@@ -880,14 +875,20 @@ const checkboxUi = {
 }
 
 .tbl.tbl-env td.td-fine {
-  font-size: 13.5px;
-  white-space: nowrap;
+  font-size: 12px;
+  white-space: normal;
+}
+
+@media (min-width: 1400px) {
+  .tbl.tbl-env td.td-fine {
+    white-space: nowrap;
+  }
 }
 
 .empty-note {
   padding: 32px 0;
   text-align: center;
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 

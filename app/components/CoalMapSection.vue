@@ -190,10 +190,10 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
       <h1 class="text-2xl leading-normal tracking-[-0.015em] font-bold text-text-primary mb-4">
         依用煤查詢
       </h1>
-      <p class="text-[14.5px] text-earth-brown max-w-3xl leading-relaxed">
+      <p class="text-[13px] text-earth-brown max-w-3xl leading-relaxed">
         {{ selectedYear }} 年，{{ companyCount }} 家排碳大戶共 {{ activeInYear.length }} 座工廠申報用煤，合計{{ formatApprox(totalTonnes) }}公噸。點大小代表該廠 {{ selectedYear }} 年的用煤量，顏色代表產業別。
       </p>
-      <p class="text-[14.5px] text-earth-brown mt-3 max-w-3xl">
+      <p class="text-[13px] text-earth-brown mt-3 max-w-3xl">
         範疇說明：本地圖僅涵蓋排碳大戶（本站追蹤的製造業排碳大戶）的用煤工廠，不含電力業；全台工業用煤另有約百家非排碳大戶的小型用煤工廠，合計約佔工業用煤總量 1%。
       </p>
     </div>
@@ -246,7 +246,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
           :style="{ backgroundColor: colorByIndustry[industry], opacity: isHighlighted(industry) ? 1 : 0.35 }"
         />
         {{ industry }}
-        <span class="text-[13px]" :class="isHighlighted(industry) ? 'opacity-70' : ''">{{ industryCounts[industry] ?? 0 }}</span>
+        <span class="text-xs" :class="isHighlighted(industry) ? 'opacity-70' : ''">{{ industryCounts[industry] ?? 0 }}</span>
       </button>
       <button
         v-if="selectedIndustries.size > 0"
@@ -310,7 +310,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
 
           <CoalYearBreakdown :factory="selected" :year="selectedYear" class="mt-4" />
 
-          <div v-if="isStreetLevel(selected)" class="text-[13px] text-text-muted mt-3">
+          <div v-if="isStreetLevel(selected)" class="text-xs text-text-muted mt-3">
             此廠位置為登記地址街道級定位，非精確廠址座標。
           </div>
 
@@ -326,15 +326,15 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
         </div>
 
         <!-- Top 10 list -->
-        <div class="wide-scrollbar-mouse bg-surface-warm rounded-lg px-5 py-4 flex-1" :class="selected ? 'max-h-[260px] overflow-y-auto' : ''">
-          <h3 class="text-lg font-bold text-green-mint mb-2.5">
+        <div class="wide-scrollbar-mouse bg-surface-warm rounded-lg p-5 flex-1" :class="selected ? 'max-h-[260px] overflow-y-auto' : ''">
+          <h3 class="text-lg font-bold text-green-mint mb-3">
             前十大{{ selectedIndustriesText }}用煤工廠（{{ selectedYear }}）
           </h3>
           <ol class="flex flex-col gap-1">
             <li v-for="(f, i) in top10" :key="f.管制編號">
               <button
                 type="button"
-                class="w-full flex items-center gap-3 px-2 py-1 rounded text-left hover:bg-white/5 transition-colors"
+                class="w-full flex items-center gap-3 px-2 py-1.5 rounded text-left hover:bg-white/5 transition-colors"
                 :class="selected?.管制編號 === f.管制編號 ? 'bg-white/10' : ''"
                 @click="handleSelect(f)"
               >
@@ -345,7 +345,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
                 />
                 <span class="flex-1 min-w-0">
                   <span class="block text-sm text-earth-brown truncate">{{ f.廠名 }}</span>
-                  <span class="block text-[13px] text-text-secondary">{{ f.縣市 }}</span>
+                  <span class="block text-xs text-text-secondary">{{ f.縣市 }}</span>
                 </span>
                 <span class="text-sm text-earth-brown tabular-nums shrink-0">{{ formatApproxWithUnit(coalValueOf(f, selectedYear), '公噸') }}<CoalTrend
                   :current="coalValueOf(f, selectedYear)"
@@ -380,7 +380,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
             class="inline-block w-3 h-3 rounded-full shrink-0"
             :style="{ backgroundColor: colorByIndustry[selected.業別] }"
           />
-          <span class="text-[13px] text-earth-brown/80">{{ selected.業別 }} · {{ selected.縣市 }}</span>
+          <span class="text-xs text-earth-brown/80">{{ selected.業別 }} · {{ selected.縣市 }}</span>
         </div>
         <h3 class="text-lg font-bold text-green-mint">{{ selected.廠名 }}</h3>
         <div v-if="selected.公司全名 !== selected.廠名" class="text-sm text-earth-brown/80 mt-0.5">{{ selected.公司全名 }}</div>
@@ -391,7 +391,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
           />
         </div>
         <CoalYearBreakdown :factory="selected" :year="selectedYear" class="mt-3" />
-        <div v-if="isStreetLevel(selected)" class="text-[13px] text-text-muted mt-2">
+        <div v-if="isStreetLevel(selected)" class="text-xs text-text-muted mt-2">
           此廠位置為登記地址街道級定位，非精確廠址座標。
         </div>
         <UButton
@@ -419,10 +419,10 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
               class="inline-block w-2.5 h-2.5 rounded-full shrink-0"
               :style="{ backgroundColor: colorByIndustry[f.業別] }"
             />
-            <span class="text-[13px] text-earth-brown/70">{{ f.縣市 }}</span>
+            <span class="text-xs text-earth-brown/70">{{ f.縣市 }}</span>
           </div>
           <div class="text-sm text-earth-brown font-medium leading-snug line-clamp-2">{{ f.廠名 }}</div>
-          <div class="text-[13px] text-earth-brown/80 mt-1 tabular-nums">{{ formatApproxWithUnit(coalValueOf(f, selectedYear), '公噸') }}<CoalTrend
+          <div class="text-xs text-earth-brown/80 mt-1 tabular-nums">{{ formatApproxWithUnit(coalValueOf(f, selectedYear), '公噸') }}<CoalTrend
             :current="coalValueOf(f, selectedYear)"
             :previous="coalValueOf(f, selectedYear - 1)"
           /></div>
@@ -514,7 +514,7 @@ const isStreetLevel = (f: CoalMapFactory) => f.座標來源.startsWith('OSM')
     </div>
 
     <!-- Notes -->
-    <div class="max-w-3xl text-[14.5px] text-text-secondary leading-relaxed flex flex-col gap-2 mb-8">
+    <div class="max-w-3xl text-sm text-earth-brown/70 leading-relaxed flex flex-col gap-2 mb-8">
       <h2 class="text-lg font-bold text-green-mint">資料說明</h2>
       <p>
         用煤量來自環境部「燃料季用量申報資料」（綠色公民行動聯盟彙整）。地圖僅呈現所選年度有申報數值的工廠；表格中「—」表示該廠當年無申報數值，可能為停用或未申報，本站不逕行判定為已停用。
