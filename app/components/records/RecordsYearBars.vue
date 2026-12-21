@@ -175,7 +175,7 @@ text.ya.on {
 }
 
 text.ya:focus-visible {
-  outline: 2px solid var(--color-green-pure);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: 2px;
 }
 
@@ -195,7 +195,7 @@ text.ya:focus-visible {
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-secondary);
 }
 

@@ -369,13 +369,13 @@ watch(() => props.focusId, (id) => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-secondary);
 }
 
 .legend-link {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-link);
 }
 
@@ -398,7 +398,7 @@ watch(() => props.focusId, (id) => {
 
 .dot-empty {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .table-wrap {
@@ -413,17 +413,17 @@ watch(() => props.focusId, (id) => {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13px;
+  font-size: 14px;
   min-width: 940px;
 }
 
 .tbl thead th {
   background: var(--color-bg-elevated);
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.07em;
-  padding: 11px 8px;
+  letter-spacing: 0.04em;
+  padding: 11px 6px;
   text-align: left;
   border-bottom: 1px solid var(--color-bg-border);
   white-space: nowrap;
@@ -465,13 +465,13 @@ watch(() => props.focusId, (id) => {
 .arrow {
   display: inline-block;
   margin-left: 3px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .tbl thead th.th-group {
   background: var(--color-bg-overlay) !important;
   color: var(--color-green-50) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-align: center !important;
@@ -491,7 +491,7 @@ watch(() => props.focusId, (id) => {
 }
 
 .tbl tbody td {
-  padding: 11px 8px;
+  padding: 11px 6px;
   vertical-align: middle;
   white-space: nowrap;
   border-bottom: 1px solid var(--color-bg-border);
@@ -533,7 +533,7 @@ watch(() => props.focusId, (id) => {
 
 .tbl tbody tr[aria-current='true'] td.gs {
   border-left: none;
-  padding-left: 9px;
+  padding-left: 7px;
   box-shadow: inset 0 2px 0 var(--color-green-spring), inset 0 -2px 0 var(--color-green-spring), inset 1px 0 0 var(--color-group-divider);
 }
 
@@ -590,7 +590,7 @@ watch(() => props.focusId, (id) => {
 
 .td-rank {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
@@ -606,13 +606,13 @@ watch(() => props.focusId, (id) => {
 
 .td-num {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--color-text-primary);
 }
 
 .td-muted {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* 燃煤使用量有值即為「遠低於期望」（company-grade-map ≥1）→ 以警示色標示 */
@@ -621,20 +621,20 @@ watch(() => props.focusId, (id) => {
 }
 
 .td-sbti {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .td-year-note {
   margin-left: 4px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .badge {
   display: inline-block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 4px;
   background: var(--color-bg-overlay);
   color: var(--color-text-secondary);
@@ -658,14 +658,14 @@ watch(() => props.focusId, (id) => {
 }
 
 .table-note {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .empty-note {
   padding: 32px 0;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text-muted);
 }
 

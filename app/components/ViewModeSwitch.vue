@@ -70,7 +70,7 @@ const handleModeClick = (mode: 'regular' | 'pro') => {
 .ver-label {
   padding-block: 3px;
   margin-block: -3px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -102,7 +102,7 @@ const handleModeClick = (mode: 'regular' | 'pro') => {
 }
 
 .switch:focus-visible {
-  outline: 2px solid var(--color-green-pure);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: 2px;
 }
 

@@ -120,7 +120,7 @@ const allMetrics = computed<Metric[]>(() => [
           :key="item.label"
           class="metric"
         >
-          <span class="flex items-center gap-1 text-[13px] text-earth-brown">
+          <span class="flex items-center gap-1 text-sm text-earth-brown">
             {{ item.label }}
             <UTooltip
               v-if="item.tooltip"
@@ -128,7 +128,7 @@ const allMetrics = computed<Metric[]>(() => [
               :delay-duration="0"
               :ui="{
                 content: 'h-auto !max-w-[150px] !text-white bg-gray-900 px-3 py-2.5 ring-0 shadow-md',
-                text: '!whitespace-normal !text-white leading-relaxed text-xs block'
+                text: '!whitespace-normal !text-white leading-relaxed text-[13px] block'
               }"
             >
               <UIcon
@@ -151,7 +151,7 @@ const allMetrics = computed<Metric[]>(() => [
         </div>
       </div>
     </div>
-    <p class="text-xs text-text-muted">
+    <p class="text-[13px] text-text-muted">
       無法取得資料的部分用 NA 表示
     </p>
   </div>

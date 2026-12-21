@@ -255,10 +255,10 @@ watch(charts, () => {
         :key="spec.key"
         class="rounded-xl border border-bg-border bg-bg-surface px-5 py-4.5"
       >
-        <div class="text-sm leading-relaxed font-medium text-text-primary">
+        <div class="text-[15px] leading-relaxed font-medium text-text-primary">
           {{ spec.title }}
         </div>
-        <div class="mb-4.5 text-xs leading-relaxed text-text-muted">
+        <div class="mb-4.5 text-[13px] leading-relaxed text-text-muted">
           單位：{{ spec.unit }}
         </div>
         <div
@@ -267,7 +267,7 @@ watch(charts, () => {
         />
         <p
           v-if="missingYears(spec).length > 0"
-          class="mt-1 text-xs text-text-muted"
+          class="mt-1 text-[13px] text-text-muted"
         >
           {{ missingYears(spec).join('、') }} 年不在排碳大戶名單
         </p>

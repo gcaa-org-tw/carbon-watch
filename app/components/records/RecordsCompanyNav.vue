@@ -84,7 +84,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', sync))
   position: relative;
   flex: none;
   padding: 10px 0 12px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--color-text-secondary);
   background: transparent;
@@ -97,7 +97,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', sync))
 }
 
 .sn:focus-visible {
-  outline: 2px solid var(--color-green-pure);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: -2px;
 }
 

@@ -223,7 +223,7 @@ const items = computed<DownloadItem[]>(() => {
 }
 
 .dl-intro {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--color-text-secondary);
   margin-bottom: 24px;
@@ -251,14 +251,14 @@ const items = computed<DownloadItem[]>(() => {
 }
 
 .dl-name {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--color-text-primary);
   line-height: 1.5;
 }
 
 .dl-date {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
   margin-top: 2px;
   line-height: 1.6;
@@ -293,13 +293,13 @@ const items = computed<DownloadItem[]>(() => {
 }
 
 .dl-btn-link:focus-visible {
-  outline: 2px solid var(--color-green-mint);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: 2px;
 }
 
 .dl-src-note {
   margin-top: 20px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   color: var(--color-text-muted);
 }

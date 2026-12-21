@@ -163,7 +163,7 @@ const rows = computed(() =>
   justify-content: space-between;
   gap: 12px;
   padding: 8px 18px 8px 21px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-secondary);
   border-bottom: 1px solid var(--color-bg-border);
 }
@@ -173,7 +173,7 @@ const rows = computed(() =>
 }
 
 .factory-rows {
-  max-height: calc(48px * 10);
+  max-height: calc(52px * 10);
   overflow-y: auto;
 }
 
@@ -201,8 +201,8 @@ const rows = computed(() =>
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 48px;
-  padding: 0 18px 0 21px;
+  min-height: 52px;
+  padding: 6px 18px 6px 21px;
   border-bottom: 1px solid var(--color-bg-border);
   text-decoration: none;
   transition: background 0.12s;
@@ -210,8 +210,8 @@ const rows = computed(() =>
 
 .factory-list.collapsible .factory-row {
   height: auto;
-  min-height: 48px;
-  padding: 4px 16px;
+  min-height: 52px;
+  padding: 6px 16px;
 }
 
 .factory-rows li:last-child .factory-row {
@@ -223,7 +223,7 @@ const rows = computed(() =>
 }
 
 .factory-row:focus-visible {
-  outline: 2px solid var(--color-green-spring);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: -2px;
   background: var(--color-bg-overlay);
 }
@@ -236,7 +236,8 @@ const rows = computed(() =>
 }
 
 .factory-name {
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.35;
   color: var(--color-text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -248,7 +249,8 @@ const rows = computed(() =>
 }
 
 .factory-company {
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.35;
   color: var(--color-text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -257,7 +259,7 @@ const rows = computed(() =>
 
 .factory-ton {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-family: 'IBM Plex Mono', monospace;
   color: var(--color-text-primary);
 }
@@ -266,7 +268,7 @@ const rows = computed(() =>
   color: var(--color-text-secondary);
   border-top: 1px solid var(--color-bg-border);
   border-radius: 0;
-  font-size: 13px;
+  font-size: 14px;
   padding: 12px 16px;
 }
 
@@ -277,7 +279,7 @@ const rows = computed(() =>
 }
 
 .factory-list :deep(.factory-more:focus-visible) {
-  outline: 2px solid var(--color-green-spring);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: -2px;
 }
 </style>

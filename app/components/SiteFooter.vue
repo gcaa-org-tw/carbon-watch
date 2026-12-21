@@ -41,7 +41,7 @@
 }
 
 .footer-left {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
   line-height: 1.8;
 }
@@ -58,7 +58,7 @@
 }
 
 .footer-fine {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .footer-right {
@@ -69,7 +69,7 @@
 }
 
 .footer-link {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-decoration: none;
   transition: color 0.15s;

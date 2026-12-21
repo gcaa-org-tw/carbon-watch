@@ -70,7 +70,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
   grid-template-columns: 9em 1fr 3.5em;
   gap: 8px 12px;
   align-items: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-secondary);
   max-height: 216px;
   overflow-y: auto;
@@ -107,7 +107,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
 }
 
 .lbl.act:focus-visible {
-  outline: 2px solid var(--color-green-pure);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: -2px;
 }
 
@@ -161,7 +161,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, '.lbl', p
 .empty {
   text-align: center;
   padding: 28px 12px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
   border: 1px dashed var(--color-bg-border);
   border-radius: 8px;

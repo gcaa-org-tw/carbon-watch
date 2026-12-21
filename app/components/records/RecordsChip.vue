@@ -23,9 +23,9 @@ defineProps<{
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: 30px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.5;
   color: var(--color-text-secondary);
@@ -49,7 +49,7 @@ defineProps<{
 }
 
 .chip:focus-visible {
-  outline: 2px solid var(--color-green-pure);
+  outline: 2px solid var(--color-nav-active);
   outline-offset: 2px;
 }
 

@@ -138,7 +138,7 @@ const emptyNote = computed(() => {
 }
 
 .rc-crumb {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   margin-bottom: 14px;
 }

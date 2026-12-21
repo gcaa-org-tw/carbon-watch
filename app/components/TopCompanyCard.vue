@@ -55,7 +55,7 @@ defineEmits<{ click: [] }>()
   background: var(--color-bg-overlay);
   color: var(--color-text-secondary);
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -69,7 +69,7 @@ defineEmits<{ click: [] }>()
 }
 
 .co-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--color-text-primary);
   line-height: 1.45;
@@ -95,7 +95,7 @@ defineEmits<{ click: [] }>()
 }
 
 .co-share {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 </style>

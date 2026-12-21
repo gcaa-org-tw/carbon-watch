@@ -111,11 +111,11 @@ const scoreLegend = [
         <div class="flex items-center justify-center gap-8 md:mb-8 mb-4">
           <div class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-heat-5" />
-            <span class="md:text-sm text-xs text-earth-brown">{{ companyName }}</span>
+            <span class="md:text-sm text-[13px] text-earth-brown">{{ companyName }}</span>
           </div>
           <div v-if="showIndustryAverage" class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-text-muted" />
-            <span class="md:text-sm text-xs text-earth-brown">{{ industryName }}</span>
+            <span class="md:text-sm text-[13px] text-earth-brown">{{ industryName }}</span>
           </div>
         </div>
 
@@ -134,7 +134,7 @@ const scoreLegend = [
             class="flex items-center gap-2"
           >
             <span class="w-6 h-0.5" :style="{ backgroundColor: `var(${item.color})` }" />
-            <span class="md:text-sm text-xs text-earth-brown">
+            <span class="md:text-sm text-[13px] text-earth-brown">
               {{ item.score }}：{{ item.label }}
             </span>
           </div>

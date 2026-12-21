@@ -58,14 +58,14 @@ const groups = climateIndicators as IndicatorGroup[]
   padding: 11px 22px;
   background: var(--color-bg-elevated);
   border-bottom: 1px solid var(--color-bg-border);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--color-green-spring);
 }
 
 .ind-head span {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
   color: var(--color-text-muted);
 }
@@ -93,11 +93,11 @@ const groups = climateIndicators as IndicatorGroup[]
   background: var(--color-green-700);
   color: var(--color-green-mint);
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .ind-def {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.65;
   color: var(--color-text-primary);
@@ -105,7 +105,7 @@ const groups = climateIndicators as IndicatorGroup[]
 }
 
 .ind-note {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--color-text-secondary);
 }

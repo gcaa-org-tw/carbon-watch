@@ -29,13 +29,13 @@ body {
 
   /* ── Text Colors ───────────────────────────────────────── */
   --color-text-primary:  #DDE8DF; /* tx1 — headings, key values */
-  --color-text-secondary:#9eb8a2; /* tx2 — body text, descriptions */
-  --color-text-muted:    #788E7B; /* tx3 — labels, placeholder, de-emphasis */
+  --color-text-secondary:#B2CCB6; /* tx2 — body text, descriptions */
+  --color-text-muted:    #92AA95; /* tx3 — labels, placeholder, de-emphasis */
   --color-text-inverted: #090D0A; /* txI — dark text on bright buttons */
   --color-text-on-status:#FFFFFF; /* txS — text on filled status backgrounds */
 
   /* Alias used by existing components */
-  --color-earth-brown:       #9eb8a2; /* → text-secondary */
+  --color-earth-brown:       #B2CCB6; /* → text-secondary */
   --color-earth-brown-light: #5BB278; /* g300 — progress bar fill, map accent */
 
   /* ── Green Scale ───────────────────────────────────────── */
@@ -53,12 +53,12 @@ body {
   --color-green-mint:   #8ECBA0; /* g200 — section headings, highlight values */
   --color-green-spring: #5BB278; /* g300 — nav underline, border accent */
   --color-green-pure:   #3A9A5C; /* g400 — button active, selected state, 超乎期待 */
-  --color-green-deep:   #4FAD6E; /* lk  — link color, checkmarks, positive values */
+  --color-green-deep:   #62C783; /* lk  — link color, checkmarks, positive values */
   --color-green-forest: #1D5C31; /* g600 — table header background */
 
   /* ── Links ─────────────────────────────────────────────── */
-  --color-link:       #4FAD6E; /* lk */
-  --color-link-hover: #7FCF98; /* lkH */
+  --color-link:       #62C783; /* lk */
+  --color-link-hover: #92DFAA; /* lkH */
   --color-nav-active: #7CF0A6;
 
   /* ── Status / Climate Performance ─────────────────────── */
@@ -252,7 +252,7 @@ body {
 
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--color-green-mint);
+    outline: 2px solid var(--color-nav-active);
     outline-offset: 2px;
   }
 
@@ -305,7 +305,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text-secondary);
   margin-bottom: 14px;
   transition: color 0.15s;
