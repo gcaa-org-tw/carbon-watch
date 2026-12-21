@@ -109,7 +109,6 @@ const emptyNote = computed(() => {
     </RecordsCompanyPanel>
 
     <RecordsTip />
-    <RecordsToTop />
   </div>
 </template>
 

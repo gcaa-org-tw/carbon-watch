@@ -119,7 +119,7 @@ const lawRows = computed(() =>
   ).map(([key, value]) => ({ key, value, color: COLORS.osh })),
 )
 
-const hbBars = computed(() => Math.max(0, ...typeRows.value.map(row => row.value), ...lawRows.value.map(row => row.value)) > 10)
+const lawBarsMode = computed(() => Math.max(0, ...lawRows.value.map(row => row.value)) > 10)
 
 const typeTip = dictTip(OSH_ACCIDENT_TYPES)
 
@@ -267,7 +267,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
           :selected="f.type"
           :tip="typeTip"
           unit="件"
-          :bars="hbBars"
+          :bars="false"
           @toggle="toggle('type', $event)"
         />
       </RecordsSection>
@@ -280,7 +280,7 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
         :selected="f.law"
         :tip="oshLawTip"
         unit="次"
-        :bars="hbBars"
+        :bars="lawBarsMode"
         @toggle="toggle('law', $event)"
       />
     </RecordsSection>

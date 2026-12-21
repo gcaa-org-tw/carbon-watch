@@ -13,17 +13,8 @@ const OSH_REPORT_NOTE = '重大職業災害公開網只提供 2026 年起發生�
 
 const period = useRecordsPeriod()
 
-const before2016 = computed(() => {
-  const counts = props.records['2016年以前筆數']
-  if (props.tab === 'lab') return counts['勞動裁罰']
-  if (props.tab === 'osh') return counts['工安與職災']
-  if (props.tab === 'jud') return counts['司法案件']
-  return 0
-})
-
 const coverage = computed(() => [
   RECORDS_SINCE[props.tab],
-  ...(before2016.value ? [`2016 年以前另有 ${before2016.value} ${RECORDS_UNITS[props.tab]}，未收錄`] : []),
   ...(props.tab === 'osh' ? [OSH_REPORT_NOTE] : []),
 ].join('；'))
 
@@ -33,7 +24,7 @@ const source = computed(() => recordsSource(props.tab, props.dates))
 <template>
   <section class="rcp detail-card">
     <p class="rcp-notice">
-      {{ RECORDS_COMPANY_NOTES[tab] }} 完整名詞定義與篩選法條見<NuxtLink to="/records/guide/">紀錄資料使用說明書</NuxtLink>。
+      {{ RECORDS_COMPANY_NOTES[tab] }} 完整名詞定義與篩選法條見<NuxtLink :to="{ path: '/data-source/', hash: '#records-data-source' }">資料來源與紀錄說明</NuxtLink>。
     </p>
 
     <template v-if="empty">

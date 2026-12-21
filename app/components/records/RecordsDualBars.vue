@@ -19,7 +19,6 @@ const MIN_GAP = 13
 const C = RECORDS_CHART
 
 const period = useRecordsPeriod()
-const hatchId = useId()
 
 interface ChartLabel {
   y: number
@@ -197,18 +196,9 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
       <template v-for="g in chart.grid" :key="g.y">
         <line :x1="L" :x2="W - RM" :y1="g.y" :y2="g.y" :stroke="C.axis" stroke-opacity=".18" stroke-dasharray="3,3" />
         <text :x="L - 6" :y="g.y + 4" text-anchor="end" font-size="11" :fill="color">{{ g.left }}</text>
-        <text :x="W - RM + 6" :y="g.y + 4" font-size="11" :fill="C.bar2">{{ g.right }}</text>
+        <text :x="W - RM + 6" :y="g.y + 4" font-size="11" :fill="C.label">{{ g.right }}</text>
       </template>
       <g v-for="col in chart.columns" :key="col.year" class="ycol">
-        <rect
-          v-if="col.note"
-          :x="col.x + 2"
-          :y="T"
-          :width="chart.bw - 4"
-          :height="H - T - B"
-          :fill="`url(#${hatchId})`"
-          opacity=".5"
-        />
         <rect
           class="yhit"
           :class="{ on: isOn(col.year) }"
@@ -250,18 +240,11 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
       <g class="fline" :class="{ dimmed: selected.length > 0 }" pointer-events="none">
         <path
           v-for="(d, idx) in chart.paths"
-          :key="`c-${idx}`"
-          class="fline-halo"
-          :d="d"
-          fill="none"
-        />
-        <path
-          v-for="(d, idx) in chart.paths"
           :key="`s-${idx}`"
           class="fline-stroke"
           :d="d"
           fill="none"
-          :stroke="C.bar2"
+          :stroke="C.label"
         />
       </g>
       <template v-for="col in chart.columns" :key="`pt-${col.year}`">
@@ -276,10 +259,10 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
             :class="{ hollow: col.partial, zero: col.zero }"
             :cx="col.cx"
             :cy="col.dotY"
-            :r="col.partial ? 4.5 : col.zero ? 3 : 4"
-            :fill="col.partial ? 'var(--color-bg-surface)' : C.bar2"
-            :stroke="col.partial ? C.bar2 : 'var(--color-bg-surface)'"
-            :stroke-width="col.partial ? 2 : 1.5"
+            :r="col.partial ? 4 : col.zero ? 2.5 : 3.5"
+            :fill="col.partial ? 'var(--color-bg-surface)' : C.label"
+            :stroke="col.partial ? C.label : 'none'"
+            :stroke-width="col.partial ? 1.75 : 0"
           />
           <circle
             :cx="col.cx"
@@ -291,12 +274,12 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
         <text
           v-if="col.barLabel"
           class="val"
-          :class="{ off: isDim(col.year), inside: col.barLabel.inside }"
+          :class="{ off: isDim(col.year) }"
           :x="col.cx"
           :y="col.barLabel.y"
           text-anchor="middle"
           font-size="9"
-          :fill="col.barLabel.inside ? 'var(--color-green-50)' : color"
+          :fill="col.barLabel.inside ? 'var(--color-text-primary)' : color"
           pointer-events="none"
         >{{ col.barLabel.text }}</text>
         <text
@@ -322,30 +305,25 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
           pointer-events="none"
         >未公開</text>
       </template>
-      <defs>
-        <pattern :id="hatchId" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="6" :stroke="C.hatch" stroke-width="2" />
-        </pattern>
-      </defs>
     </svg>
     <div class="lg">
       <span class="lg-item">
         <svg class="lg-ic" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <rect x="2" y="2" width="8" height="8" rx="2" :fill="color" fill-opacity=".75" />
+          <rect x="2" y="2" width="8" height="8" rx="2" :fill="color" fill-opacity=".42" />
         </svg>
         裁處次數
       </span>
       <span class="lg-item">
         <svg class="lg-ic" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
-          <line x1="1" y1="6" x2="17" y2="6" :stroke="C.bar2" stroke-width="2" />
-          <circle cx="9" cy="6" r="3" :fill="C.bar2" stroke="var(--color-bg-surface)" stroke-width="1" />
+          <line x1="1" y1="6" x2="17" y2="6" :stroke="C.label" stroke-width="1.75" />
+          <circle cx="9" cy="6" r="3" :fill="C.label" />
         </svg>
         罰鍰金額
       </span>
       <span v-if="chart.hasPartial" class="lg-item">
         <svg class="lg-ic" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
-          <line x1="1" y1="6" x2="17" y2="6" :stroke="C.bar2" stroke-width="2" />
-          <circle cx="9" cy="6" r="3" fill="var(--color-bg-surface)" :stroke="C.bar2" stroke-width="1.8" />
+          <line x1="1" y1="6" x2="17" y2="6" :stroke="C.label" stroke-width="1.75" />
+          <circle cx="9" cy="6" r="3" fill="var(--color-bg-surface)" :stroke="C.label" stroke-width="1.75" />
         </svg>
         部分未公開金額
       </span>
@@ -365,7 +343,7 @@ defineExpose({ focus: (key: string) => focusRecordsControl(root.value, 'text.ya'
 }
 
 rect.ya.c1 {
-  fill-opacity: 0.72;
+  fill-opacity: 0.42;
 }
 
 rect.ya.off,
@@ -379,7 +357,7 @@ rect.ya.c1.on,
 rect.ya.c1:hover,
 .ycol:has(text.ya:focus-visible) rect.ya.c1 {
   fill: var(--color-green-200);
-  fill-opacity: 0.92;
+  fill-opacity: 0.78;
 }
 
 text.ya:hover,
@@ -405,16 +383,8 @@ text.ya:focus-visible {
   fill: var(--color-bg-elevated);
 }
 
-.fline-halo {
-  stroke: var(--color-bg-surface);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-opacity: 0.78;
-}
-
 .fline-stroke {
-  stroke-width: 2;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -431,17 +401,6 @@ text.ya:focus-visible {
 .ypt:hover circle.dot.hollow,
 .ypt.on circle.dot.hollow {
   stroke: var(--color-text-primary);
-}
-
-.val {
-  paint-order: stroke;
-  stroke: var(--color-bg-surface);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-}
-
-.val.inside {
-  stroke-width: 2.5px;
 }
 
 .lg {
