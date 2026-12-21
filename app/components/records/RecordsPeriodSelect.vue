@@ -1,9 +1,24 @@
 <script setup lang="ts">
 const period = useRecordsPeriod()
 
-const startYears = computed(() => RECORDS_YEARS.filter(year => year <= period.value.end))
-const endYears = computed(() => RECORDS_YEARS.filter(year => year >= period.value.start))
+const firstYear = RECORDS_YEARS[0]!
+const lastYear = RECORDS_LAST_YEAR
+const midYear = Math.round((firstYear + lastYear) / 2)
+
 const isDefault = computed(() => period.value.start === RECORDS_DEFAULT_START && period.value.end === RECORDS_LAST_YEAR)
+
+const range = computed<number[]>({
+  get: () => [period.value.start, period.value.end],
+  set: (val) => {
+    const [a, b] = val
+    if (a === undefined || b === undefined) return
+    const start = Math.min(a, b)
+    const end = Math.max(a, b)
+    if (start !== period.value.start || end !== period.value.end) {
+      period.value = { start, end }
+    }
+  },
+})
 
 const companyRecords = useCompanyRecordsState()
 
@@ -14,42 +29,45 @@ watch(() => [period.value.start, period.value.end], () => {
 const reset = () => {
   period.value = { start: RECORDS_DEFAULT_START, end: RECORDS_LAST_YEAR }
 }
-
-const selectUi = {
-  base: 'period-sel',
-  content: 'min-w-fit bg-surface-warm border border-green-deep/40',
-  item: 'text-earth-brown data-highlighted:bg-green-deep/30 data-highlighted:text-white',
-}
 </script>
 
 <template>
   <div class="period-group">
-    <span class="period-label">期間</span>
-    <div class="period">
-      <USelect
-        v-model="period.start"
-        :items="startYears"
-        aria-label="起始年度"
-        trailing-icon="i-heroicons-chevron-down"
-        :ui="selectUi"
-      />
-      <span class="period-to">至</span>
-      <USelect
-        v-model="period.end"
-        :items="endYears"
-        aria-label="結束年度"
-        trailing-icon="i-heroicons-chevron-down"
-        :ui="selectUi"
-      />
-      <UButton
+    <div class="period-head">
+      <span class="period-label">期間</span>
+      <span class="period-val">{{ formatRecordsPeriod(period) }}</span>
+      <button
         v-if="!isDefault"
-        color="neutral"
-        variant="ghost"
+        type="button"
         class="period-reset"
         @click="reset"
       >
         回到近五年
-      </UButton>
+      </button>
+    </div>
+    <div class="period-control">
+      <div class="period-slider-wrap">
+        <USlider
+          v-model="range"
+          :min="firstYear"
+          :max="lastYear"
+          :step="1"
+          :min-steps-between-thumbs="0"
+          size="sm"
+          aria-label="篩選年度區間"
+          :ui="{
+            root: 'period-slider',
+            track: 'period-track',
+            range: 'period-range',
+            thumb: 'period-thumb',
+          }"
+        />
+      </div>
+      <div class="period-scale" aria-hidden="true">
+        <span>{{ firstYear }}</span>
+        <span>{{ midYear }}</span>
+        <span>{{ lastYear }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -59,6 +77,15 @@ const selectUi = {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  width: 248px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.period-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -70,61 +97,101 @@ const selectUi = {
   white-space: nowrap;
 }
 
-.period {
+.period-val {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.period-reset {
+  margin-left: auto;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.period-reset:hover,
+.period-reset:focus-visible {
+  color: var(--color-green-spring);
+}
+
+.period-reset:focus-visible {
+  outline: 2px solid var(--color-green-pure);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.period-control {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 32px;
+}
+
+.period-slider-wrap {
+  height: 18px;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
-.period-to {
-  font-size: 13px;
-  color: var(--color-text-muted);
+.period-control :deep(.period-slider) {
+  width: 100%;
 }
 
-.period :deep(.period-sel) {
-  min-width: 6.5rem;
-  color: var(--color-text-primary);
-  font-size: 13px;
-  background-color: var(--color-bg-elevated);
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--color-bg-border);
-  transition: box-shadow 0.15s;
+.period-control :deep(.period-track) {
+  height: 5px;
+  background: var(--color-bg-overlay);
+  border-radius: 9999px;
+  cursor: pointer;
 }
 
-.period :deep(.period-sel:hover) {
-  box-shadow: inset 0 0 0 1px var(--color-green-forest) !important;
+.period-control :deep(.period-range) {
+  background: var(--color-green-300);
+  border-radius: 9999px;
 }
 
-.period :deep(.period-sel:focus),
-.period :deep(.period-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
-  outline: none;
+.period-control :deep(.period-thumb) {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--color-bg-base);
+  border: 2px solid var(--color-green-mint);
+  box-shadow: none;
+  cursor: grab;
+  transition: transform 0.12s, border-color 0.12s, background-color 0.12s;
 }
 
-.period :deep(.period-reset) {
-  color: var(--color-text-muted);
-  border: 1px solid var(--color-bg-border);
-  border-radius: 8px;
-  font-size: 13px;
-  padding: 8px 14px;
-  transition: color 0.15s, border-color 0.15s;
+.period-control :deep(.period-thumb:hover),
+.period-control :deep(.period-thumb:active),
+.period-control :deep(.period-thumb:focus-visible) {
+  background: var(--color-green-mint);
+  border-color: var(--color-green-100);
+  transform: scale(1.12);
 }
 
-.period :deep(.period-reset:hover),
-.period :deep(.period-reset:focus-visible) {
-  color: var(--color-green-spring);
-  border-color: var(--color-green-forest);
-  background: transparent;
-}
-
-.period :deep(.period-reset:focus-visible) {
+.period-control :deep(.period-thumb:focus-visible) {
   outline: 2px solid var(--color-green-pure);
   outline-offset: 2px;
 }
 
+.period-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
 @media (max-width: 640px) {
   .period-group {
+    width: 100%;
     flex: 1 1 100%;
     max-width: none;
   }
