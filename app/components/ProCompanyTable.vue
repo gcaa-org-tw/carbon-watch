@@ -153,7 +153,7 @@ type Cell =
   | { kind: 'badge', text: string }
   | { kind: 'num', text: string, grade?: ScoreGrade, note?: string }
   | { kind: 'text', text: string, grade?: ScoreGrade }
-  | { kind: 'status', tone: 'yes' | 'no' | 'text', text: string, grade?: ScoreGrade, semanticTone?: 'good' | 'bad' }
+  | { kind: 'status', tone: 'yes' | 'no' | 'text', text: string, grade?: ScoreGrade }
 
 const statusCell = (company: CompanyData, col: Col): Extract<Cell, { kind: 'status' }> => {
   const raw = company[col.key]
@@ -167,8 +167,8 @@ const statusCell = (company: CompanyData, col: Col): Extract<Cell, { kind: 'stat
   const s = String(raw ?? '').trim()
   if (col.key === OBLIGATION_KEY) {
     return s === EMOJI_CHECK
-      ? { kind: 'status', tone: 'yes', text: TEXT_CHECK, semanticTone: 'good' }
-      : { kind: 'status', tone: 'no', text: TEXT_CROSS, semanticTone: 'bad' }
+      ? { kind: 'status', tone: 'yes', text: TEXT_CHECK }
+      : { kind: 'status', tone: 'no', text: TEXT_CROSS }
   }
   if (s === EMOJI_CHECK) return { kind: 'status', tone: 'yes', text: TEXT_CHECK, grade }
   if (s === EMOJI_CROSS) return { kind: 'status', tone: 'no', text: TEXT_CROSS, grade }
@@ -370,9 +370,11 @@ const tableRows = computed(() =>
                 :class="[
                   cell.grade
                     ? `td-grade-${cell.grade}`
-                    : cell.kind === 'status' && cell.semanticTone
-                      ? `td-tone-${cell.semanticTone}`
-                      : 'td-muted',
+                    : cell.kind === 'status' && cell.tone === 'yes'
+                      ? 'td-status-yes'
+                      : cell.kind === 'status' && cell.tone === 'no'
+                        ? 'td-status-no'
+                        : 'td-muted',
                   { 'td-sbti': col.key === 'SBTi 承諾' },
                 ]"
               >{{ cell.text }}</span>
@@ -534,8 +536,7 @@ const tableRows = computed(() =>
   color: var(--color-text-primary);
 }
 
-.tbl tbody tr:hover .td-company,
-.tbl tbody tr:hover .td-tone-good {
+.tbl tbody tr:hover .td-company {
   color: var(--color-link-hover);
 }
 
@@ -552,7 +553,7 @@ const tableRows = computed(() =>
 }
 
 .tbl tbody tr:hover .td-grade-bad,
-.tbl tbody tr:hover .td-tone-bad {
+.tbl tbody tr:hover .td-status-no {
   color: var(--color-status-bad-on-hover);
 }
 
@@ -619,11 +620,11 @@ const tableRows = computed(() =>
   color: var(--color-status-bad);
 }
 
-.td-tone-good {
-  color: var(--color-green-deep);
+.td-status-yes {
+  color: var(--color-text-primary);
 }
 
-.td-tone-bad {
+.td-status-no {
   color: var(--color-status-bad);
 }
 
