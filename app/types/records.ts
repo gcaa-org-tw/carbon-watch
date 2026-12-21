@@ -188,6 +188,7 @@ export interface EnvFetchedDate extends FetchedDate {
 }
 
 export interface RecordsDates {
+  資料同步至?: string
   環境裁處: EnvFetchedDate
   勞基法裁處: FetchedDate
   性工法裁處: FetchedDate
@@ -286,4 +287,9 @@ export interface TimelinePoint {
   size: number | null
   dim?: boolean
   marks: { lane: string, tip: string }[]
+}
+
+export interface TimelineLink {
+  from: string
+  to: string
 }

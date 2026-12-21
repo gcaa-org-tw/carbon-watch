@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OshAccidentRecord, OshPenaltyRecord, OshRecord, RecordsDates, RecordsReports, TimelinePoint } from '~/types/records'
+import type { OshAccidentRecord, OshPenaltyRecord, OshRecord, RecordsDates, RecordsReports, TimelineLink, TimelinePoint } from '~/types/records'
 import type { RecordsFilterItem, RecordsSortKey } from '~/utils/records'
 import type { OshFilterField } from '~/utils/recordsOsh'
 
@@ -75,7 +75,7 @@ const kpis = computed(() => {
     { label: '職安法裁處', value: s.osh.length, unit: `次${s.chk.length ? `，其中職場重大災害檢查 ${s.chk.length} 次` : ''}` },
     fineKpi,
     { label: '重大職災', value: s.acc.length, unit: `件，${oshInjured(injured(s.acc))}` },
-    { label: '承攬商事故', value: s.ctr.length, unit: `件，${oshInjured(injured(s.ctr))}；與企業本身重大職災分開列計` },
+    { label: '承攬商事故', value: s.ctr.length, unit: `件，${oshInjured(injured(s.ctr))}；不包含在企業本身重大職災統計` },
   ]
 })
 
@@ -157,6 +157,22 @@ const points = computed<TimelinePoint[]>(() => sorted.value.map(r => ({
   size: null,
   marks: [{ lane: laneOf(r), tip: pointTip(r) }],
 })))
+
+const links = computed<TimelineLink[]>(() => {
+  const visible = new Set(sorted.value.map(r => r['編號']))
+  const seen = new Set<string>()
+  const out: TimelineLink[] = []
+  for (const r of sorted.value) {
+    for (const relId of r['相關紀錄'] ?? []) {
+      if (!visible.has(relId)) continue
+      const pair = r['編號'] < relId ? `${r['編號']}|${relId}` : `${relId}|${r['編號']}`
+      if (seen.has(pair)) continue
+      seen.add(pair)
+      out.push({ from: r['編號'], to: relId })
+    }
+  }
+  return out
+})
 
 const kindChips = computed(() => {
   const s = split(except('kind'))
@@ -275,12 +291,14 @@ const detailRelated = computed(() => (detail.value?.['相關紀錄']?.length ? r
           <span v-for="lane in LANES" :key="lane.key">
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" :fill="lane.color" fill-opacity=".8" :stroke="lane.color" /></svg>{{ lane.label }}
           </span>
+          <span v-if="links.length">虛線連接同一起災害事件及其後續裁處</span>
           <span>點擊圓圈可跳至清單中的該筆紀錄</span>
         </span>
       </template>
       <RecordsTimeline
         :points="points"
         :lanes="LANES"
+        :links="links"
         :size-max="1"
         :hover-id="hoverId"
         :lane-tip="oshKindTip"

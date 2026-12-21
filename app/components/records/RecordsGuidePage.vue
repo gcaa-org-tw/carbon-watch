@@ -252,9 +252,9 @@ const scrollToSection = (id: string) => {
         </div>
 
         <div class="guide-block">
-          <h3>各資料來源最新擷取日期</h3>
+          <h3>各資料來源最新變動與檢索日期</h3>
           <p class="guide-subnote">
-            下表顯示本站目前呈現資料之最新擷取或檢索日期；完整原始機關資料集連結請見<NuxtLink :to="{ path: '/data-source/', hash: '#records-data-source' }">資料來源說明頁</NuxtLink>。
+            <template v-if="dates['資料同步至']">每日自動同步管線最近一次檢查日期為 <strong>{{ dates['資料同步至'] }}</strong>；</template>下表顯示各來源最近一次有資料變動（或週期檢索）的日期，完整原始機關資料集連結請見<NuxtLink :to="{ path: '/data-source/', hash: '#records-data-source' }">資料來源說明頁</NuxtLink>。
           </p>
           <div class="guide-dates">
             <div v-for="row in fetchDates" :key="row.source" class="guide-date-row">

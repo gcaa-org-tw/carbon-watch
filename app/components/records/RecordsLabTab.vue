@@ -65,10 +65,10 @@ const yearRows = computed(() => except('year').map(r => ({ date: r['處分日期
 
 const cover = computed(() => {
   const d = props.dates
-  const earliest = [d['勞基法裁處'], d['性工法裁處'], d['職災保險法裁處']].map(x => x['擷取日期']).sort()[0]
+  const synced = d['資料同步至'] || [d['勞基法裁處'], d['性工法裁處'], d['職災保險法裁處']].map(x => x['擷取日期']).sort()[0]
   return {
     2022: '勞工職業災害保險及保護法裁處自 2022 年 5 月起',
-    ...(earliest ? { [Number(earliest.slice(0, 4))]: `資料擷取於 ${recordsYearMonth(earliest)}，之後的裁處尚未納入` } : {}),
+    ...(synced ? { [Number(synced.slice(0, 4))]: `資料更新至 ${recordsYearMonth(synced)}，之後的裁處尚未納入` } : {}),
   }
 })
 

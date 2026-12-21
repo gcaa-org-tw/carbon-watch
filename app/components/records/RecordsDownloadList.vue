@@ -38,13 +38,13 @@ function downloadHref(file: string): string {
 
 const items = computed<DownloadItem[]>(() => {
   const d = props.dates
-  const envFetched = d['環境裁處']?.['擷取日期']
+  const envSynced = d['資料同步至'] || d['環境裁處']?.['擷取日期']
   const envLatest = d['環境裁處']?.['最新裁處日期']
-  const envDate = envFetched
-    ? (envLatest ? `擷取日期 ${envFetched}（最新裁處 ${envLatest}）` : `資料更新至 ${envFetched}`)
+  const envDate = envSynced
+    ? (envLatest ? `資料更新至 ${envSynced}（最新裁處 ${envLatest}）` : `資料更新至 ${envSynced}`)
     : ''
 
-  const labMax = latestDate([
+  const labMax = d['資料同步至'] || latestDate([
     d['勞基法裁處']?.['擷取日期'],
     d['性工法裁處']?.['擷取日期'],
     d['職災保險法裁處']?.['擷取日期'],
