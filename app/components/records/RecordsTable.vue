@@ -87,7 +87,7 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--color-text-primary);
 }
 
@@ -97,7 +97,7 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
   z-index: 20;
   background: var(--color-bg-border);
   color: var(--color-text-primary);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.07em;
   line-height: 1.5;
@@ -134,7 +134,7 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
 .arr {
   display: inline-block;
   margin-left: 3px;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .st tbody tr {
@@ -192,7 +192,7 @@ const ariaSort = (key: string) => (props.sort.sort === key ? (props.sort.dir < 0
 }
 
 .st tr.row:focus-visible {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-mint);
   outline-offset: -2px;
 }
 

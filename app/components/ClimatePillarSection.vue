@@ -78,7 +78,7 @@ const groups = climateIndicators as IndicatorGroup[]
 
 .section-desc {
   margin-top: 6px;
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   line-height: 1.75;
 }
@@ -116,7 +116,7 @@ const groups = climateIndicators as IndicatorGroup[]
 }
 
 .pillar-count {
-  font-size: 13.5px;
+  font-size: 13px;
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
   color: var(--color-text-muted);
 }
@@ -138,19 +138,19 @@ const groups = climateIndicators as IndicatorGroup[]
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   margin-top: 1px;
   border-radius: 4px;
   background: var(--color-green-700);
   color: var(--color-green-mint);
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
 }
 
 .pillar-text {
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   line-height: 1.65;
 }
@@ -158,7 +158,7 @@ const groups = climateIndicators as IndicatorGroup[]
 .page-section :deep(.btn-section) {
   color: var(--color-green-spring);
   border-color: var(--color-green-forest);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   padding: 10px 22px;
   border-radius: 8px;
@@ -168,11 +168,6 @@ const groups = climateIndicators as IndicatorGroup[]
 .page-section :deep(.btn-section:hover) {
   background: var(--color-bg-elevated);
   border-color: var(--color-green-pure);
-}
-
-.page-section :deep(.btn-section:focus-visible) {
-  outline: 2px solid var(--color-green-200);
-  outline-offset: 2px;
 }
 
 @media (max-width: 1100px) {

@@ -43,7 +43,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', sync))
   height: 32px;
   padding: 0 14px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--color-text-secondary);
   background: var(--color-bg-surface);
@@ -58,7 +58,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', sync))
 }
 
 .totop:focus-visible {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-pure);
   outline-offset: 2px;
 }
 </style>

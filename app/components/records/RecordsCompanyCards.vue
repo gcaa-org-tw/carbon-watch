@@ -119,7 +119,7 @@ const cards = computed<Card[]>(() =>
 }
 
 .rcc-card:focus-visible {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-pure);
   outline-offset: 2px;
 }
 
@@ -142,7 +142,7 @@ const cards = computed<Card[]>(() =>
 }
 
 .rcc-label {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-text-secondary);
 }
@@ -161,14 +161,14 @@ const cards = computed<Card[]>(() =>
 
 .rcc-value small {
   font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--color-text-secondary);
   margin-left: 4px;
 }
 
 .rcc-sub {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--color-text-muted);
 }

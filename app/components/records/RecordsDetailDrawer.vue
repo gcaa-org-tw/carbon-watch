@@ -100,7 +100,7 @@ const onOpen = (open: boolean) => {
 .rec-drawer-in {
   padding: 20px 24px 28px;
   color: var(--color-text-secondary);
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -113,7 +113,7 @@ const onOpen = (open: boolean) => {
 }
 
 .rec-drawer-in .dh .co {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
   margin-left: 6px;
 }
@@ -135,7 +135,7 @@ const onOpen = (open: boolean) => {
 }
 
 .rec-drawer-in .x:focus-visible {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-pure);
   outline-offset: 2px;
 }
 
@@ -162,7 +162,7 @@ const onOpen = (open: boolean) => {
 }
 
 .rec-drawer-in .cnt-row .k {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
@@ -221,7 +221,7 @@ const onOpen = (open: boolean) => {
 }
 
 .rec-drawer-in > p.muted {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--color-text-muted);
 }
@@ -239,7 +239,7 @@ const onOpen = (open: boolean) => {
 
 .rec-drawer-in .foot {
   margin-top: 16px;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--color-text-muted);
 }

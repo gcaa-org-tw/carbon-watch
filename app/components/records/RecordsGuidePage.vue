@@ -543,7 +543,7 @@ const scrollToSection = (id: string) => {
 
 .guide-lead {
   max-width: 56rem;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.9;
   color: var(--color-text-secondary);
   margin: 0 0 20px;
@@ -562,7 +562,7 @@ const scrollToSection = (id: string) => {
   border-radius: 999px;
   background: var(--color-bg-surface);
   border: 1px solid var(--color-bg-border);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-text-secondary);
   text-decoration: none;
@@ -591,7 +591,7 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-sec-lead {
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.85;
   color: var(--color-text-secondary);
   margin: 0 0 14px;
@@ -625,7 +625,7 @@ const scrollToSection = (id: string) => {
 
 .guide-block p,
 .guide-def-card p {
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.9;
   color: var(--color-text-secondary);
   margin: 0 0 10px;
@@ -649,7 +649,7 @@ const scrollToSection = (id: string) => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.85;
   color: var(--color-text-secondary);
 }
@@ -659,7 +659,7 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-subnote {
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.8;
   color: var(--color-text-muted);
   margin: 10px 0 12px;
@@ -682,7 +682,7 @@ const scrollToSection = (id: string) => {
   gap: 6px 16px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--color-bg-border);
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .guide-date-row:last-child {
@@ -704,7 +704,7 @@ const scrollToSection = (id: string) => {
   border-radius: 6px;
   background: var(--color-bg-overlay);
   color: var(--color-green-mint);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -722,14 +722,14 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-date-cadence {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
   white-space: nowrap;
 }
 
 .guide-mono {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--color-text-secondary);
 }
 
@@ -771,7 +771,7 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-dl-item dt {
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--color-text-primary);
   margin-bottom: 4px;
@@ -779,14 +779,14 @@ const scrollToSection = (id: string) => {
 
 .guide-dl-item dd {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.8;
   color: var(--color-text-secondary);
 }
 
 .guide-more-link {
   margin-top: 14px !important;
-  font-size: 14.5px !important;
+  font-size: 13.5px !important;
 }
 
 .guide-subnav {
@@ -803,7 +803,7 @@ const scrollToSection = (id: string) => {
   border-radius: 8px;
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-bg-border);
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--color-text-secondary);
   text-decoration: none;
   transition: color 0.15s, border-color 0.15s;
@@ -843,7 +843,7 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-law-intro {
-  font-size: 14.5px;
+  font-size: 13.5px;
   line-height: 1.8;
   color: var(--color-text-secondary);
   margin: 0 0 16px;
@@ -908,7 +908,7 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-act-desc {
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.8;
   color: var(--color-text-secondary);
   margin: 0;
@@ -936,7 +936,7 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-rename-note {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 400;
   color: var(--color-text-muted);
 }
@@ -974,14 +974,14 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-art-rename {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 400;
   color: var(--color-text-muted);
 }
 
 .guide-art-link {
   white-space: nowrap;
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 
 .guide-osh-sub {
@@ -1034,7 +1034,7 @@ const scrollToSection = (id: string) => {
 }
 
 .guide-jud-summary {
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.75;
   color: var(--color-text-secondary);
   margin: 0;
@@ -1047,7 +1047,7 @@ const scrollToSection = (id: string) => {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--color-text-primary);
 }
@@ -1060,7 +1060,7 @@ const scrollToSection = (id: string) => {
   margin: auto 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--color-bg-border);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.75;
   color: var(--color-text-muted);
 }
@@ -1073,7 +1073,7 @@ const scrollToSection = (id: string) => {
   margin-top: 36px;
   padding-top: 20px;
   border-top: 1px solid var(--color-bg-border);
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 @media (max-width: 1024px) {

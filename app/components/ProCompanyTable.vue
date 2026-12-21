@@ -415,13 +415,13 @@ const tableRows = computed(() =>
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-secondary);
 }
 
 .legend-link {
   margin-left: auto;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-link);
 }
 
@@ -454,19 +454,19 @@ const tableRows = computed(() =>
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .tbl-pro {
-  min-width: 1580px;
+  min-width: 1500px;
 }
 
 .tbl thead th {
   background: var(--color-bg-elevated);
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   padding: 9px 10px;
   text-align: left;
   border-bottom: 1px solid var(--color-bg-border);
@@ -505,7 +505,7 @@ const tableRows = computed(() =>
 .arrow {
   display: inline-block;
   margin-left: 3px;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .tbl tbody tr {
@@ -600,7 +600,7 @@ const tableRows = computed(() =>
 
 .td-num {
   font-family: 'IBM Plex Mono', 'Cascadia Code', monospace;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--color-text-primary);
 }
 
@@ -634,17 +634,17 @@ const tableRows = computed(() =>
 
 .td-year-note {
   margin-left: 4px;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--color-text-muted);
 }
 
 .td-sbti {
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .badge {
   display: inline-block;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 4px;
@@ -654,14 +654,14 @@ const tableRows = computed(() =>
 }
 
 .table-note {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .empty-note {
   padding: 32px 0;
   text-align: center;
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 

@@ -216,7 +216,7 @@ const selectUi = {
 .ver-label {
   padding-block: 3px;
   margin-block: -3px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -248,7 +248,7 @@ const selectUi = {
 }
 
 .switch:focus-visible {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-pure);
   outline-offset: 2px;
 }
 
@@ -291,7 +291,7 @@ const selectUi = {
 }
 
 .filter-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -304,7 +304,7 @@ const selectUi = {
   min-width: 9.5rem;
   height: 37px;
   color: var(--color-text-primary);
-  font-size: 13.5px;
+  font-size: 13px;
   background-color: var(--color-bg-elevated);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--color-bg-border);
@@ -316,15 +316,10 @@ const selectUi = {
 }
 
 .filter-bar :deep(.filter-sel:focus),
+.filter-bar :deep(.filter-sel:focus-visible),
 .filter-bar :deep(.filter-sel:focus-within) {
   box-shadow: inset 0 0 0 1px var(--color-green-pure) !important;
   outline: none;
-}
-
-.filter-bar :deep(.filter-sel:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--color-green-200) !important;
-  outline: 2px solid var(--color-green-200);
-  outline-offset: 2px;
 }
 
 .filter-bar :deep(.filter-sel::placeholder) {
@@ -335,7 +330,7 @@ const selectUi = {
   color: var(--color-text-muted);
   border: 1px solid var(--color-bg-border);
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: 13px;
   padding: 8px 14px;
   transition: color 0.15s, border-color 0.15s;
 }
@@ -348,20 +343,20 @@ const selectUi = {
 }
 
 .filter-bar :deep(.filter-clear:focus-visible) {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-pure);
   outline-offset: 2px;
 }
 
 .filter-note {
   flex: 0 0 100%;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .result-count {
   margin-left: auto;
   align-self: flex-end;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--color-text-secondary);
 }
 

@@ -46,9 +46,9 @@ const closeMobileMenu = () => {
         排碳大戶觀測站
       </NuxtLink>
 
-      <div class="flex items-center gap-3 lg:gap-4 xl:gap-6">
+      <div class="flex items-center gap-3 lg:gap-6">
         <!-- Desktop Menu -->
-        <div class="hidden lg:flex items-center gap-4 xl:gap-6">
+        <div class="hidden lg:flex items-center gap-6">
           <template v-for="item in menuItems" :key="item.label">
             <span v-if="!item.hidden && item.disabled" class="nav-link nav-link--disabled">
               {{ item.label }}
@@ -163,7 +163,7 @@ const closeMobileMenu = () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--color-green-spring);
   letter-spacing: -0.01em;
@@ -181,14 +181,13 @@ const closeMobileMenu = () => {
 
 /* Nav links */
 .nav-link {
-  font-size: 14.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-earth-brown);
   cursor: pointer;
   transition: color 0.15s;
   text-decoration: none;
   position: relative;
-  white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -211,7 +210,7 @@ a.router-link-active.nav-link::after {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -17px;
+  bottom: -19px;
   height: 2px;
   background: var(--color-nav-active);
   border-radius: 1px;
@@ -226,7 +225,7 @@ a.router-link-active.nav-link::after {
   color: var(--color-text-inverted);
   border-radius: 8px;
   padding: 7px 14px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s;
@@ -239,7 +238,7 @@ a.router-link-active.nav-link::after {
 }
 
 .btn-donate:focus-visible {
-  outline: 2px solid var(--color-green-200);
+  outline: 2px solid var(--color-green-50);
   outline-offset: 2px;
 }
 

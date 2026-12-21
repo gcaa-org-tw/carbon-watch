@@ -51,7 +51,7 @@ const rules = gradingRules as GradingRule[]
 }
 
 .rule h5 {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-text-primary);
   margin-bottom: 10px;
@@ -62,7 +62,7 @@ const rules = gradingRules as GradingRule[]
   gap: 9px;
   align-items: flex-start;
   padding: 4px 0;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--color-text-secondary);
 }
