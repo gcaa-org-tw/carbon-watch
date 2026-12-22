@@ -4,8 +4,61 @@ const period = useRecordsPeriod()
 const firstYear = RECORDS_YEARS[0]!
 const lastYear = RECORDS_LAST_YEAR
 const midYear = Math.round((firstYear + lastYear) / 2)
+const totalSteps = lastYear - firstYear
+
+const sliderWrapRef = ref<HTMLElement | null>(null)
+const isDraggingRange = ref(false)
+let dragState: { pointerId: number, startX: number, originStart: number, span: number, stepPx: number } | null = null
 
 const isDefault = computed(() => period.value.start === RECORDS_DEFAULT_START && period.value.end === RECORDS_LAST_YEAR)
+const rangeSpan = computed(() => period.value.end - period.value.start)
+const canDragRange = computed(() => rangeSpan.value > 0 && rangeSpan.value < totalSteps)
+
+const rangeDragStyle = computed(() => ({
+  left: `calc(${((period.value.start - firstYear) / totalSteps) * 100}% + 8px)`,
+  right: `calc(${((lastYear - period.value.end) / totalSteps) * 100}% + 8px)`,
+}))
+
+const startRangeDrag = (event: PointerEvent) => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return
+  const trackWidth = sliderWrapRef.value?.querySelector<HTMLElement>('.period-track')?.getBoundingClientRect().width
+    ?? sliderWrapRef.value?.getBoundingClientRect().width
+    ?? 0
+  if (trackWidth <= 0) return
+  event.preventDefault()
+  event.stopPropagation()
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  dragState = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    originStart: period.value.start,
+    span: period.value.end - period.value.start,
+    stepPx: trackWidth / totalSteps,
+  }
+  isDraggingRange.value = true
+}
+
+const onRangeDrag = (event: PointerEvent) => {
+  if (!dragState || event.pointerId !== dragState.pointerId) return
+  const delta = Math.round((event.clientX - dragState.startX) / dragState.stepPx)
+  const nextStart = Math.max(firstYear, Math.min(lastYear - dragState.span, dragState.originStart + delta))
+  const nextEnd = nextStart + dragState.span
+  if (nextStart !== period.value.start || nextEnd !== period.value.end) {
+    period.value = { start: nextStart, end: nextEnd }
+  }
+}
+
+const endRangeDrag = (event: PointerEvent) => {
+  if (!dragState || event.pointerId !== dragState.pointerId) return
+  try {
+    (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId)
+  }
+  catch {
+    void 0
+  }
+  dragState = null
+  isDraggingRange.value = false
+}
 
 const range = computed<number[]>({
   get: () => [period.value.start, period.value.end],
@@ -46,7 +99,11 @@ const reset = () => {
       </button>
     </div>
     <div class="period-control">
-      <div class="period-slider-wrap">
+      <div
+        ref="sliderWrapRef"
+        class="period-slider-wrap"
+        :class="{ 'is-dragging-range': isDraggingRange }"
+      >
         <USlider
           v-model="range"
           :min="firstYear"
@@ -61,6 +118,16 @@ const reset = () => {
             range: 'period-range',
             thumb: 'period-thumb',
           }"
+        />
+        <div
+          v-if="canDragRange"
+          class="period-range-drag"
+          :style="rangeDragStyle"
+          title="拖曳以平移已選年份區間"
+          @pointerdown="startRangeDrag"
+          @pointermove="onRangeDrag"
+          @pointerup="endRangeDrag"
+          @pointercancel="endRangeDrag"
         />
       </div>
       <div class="period-scale" aria-hidden="true">
@@ -134,9 +201,28 @@ const reset = () => {
 }
 
 .period-slider-wrap {
+  position: relative;
   height: 18px;
   display: flex;
   align-items: center;
+}
+
+.period-range-drag {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.period-slider-wrap.is-dragging-range .period-range-drag {
+  cursor: grabbing;
+}
+
+.period-slider-wrap:has(.period-range-drag:hover) :deep(.period-range),
+.period-slider-wrap.is-dragging-range :deep(.period-range) {
+  background: var(--color-green-mint);
 }
 
 .period-control :deep(.period-slider) {
