@@ -6,12 +6,15 @@ import { createFilter } from "vite";
 
 const recordsEnabled = process.env.RECORDS_ENABLED === "true";
 const mirrorBuild = process.env.MIRROR_BUILD === "true";
-const recordsRoutes = ["/records", "/download"];
+const recordsRoutes = ["/records", "/download", "/insights"];
 const recordsSources = [
   "app/components/records/**",
   "app/pages/records/**",
   "app/pages/records.vue",
   "app/pages/download.vue",
+  "app/pages/insights/**",
+  "app/pages/insights.vue",
+  "app/assets/data/records-extras/**",
   "app/records-pages/**",
   "app/composables/useCompanyRecords.ts",
   "app/composables/useRecordsTip.ts",
