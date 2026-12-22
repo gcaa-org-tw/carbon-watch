@@ -148,6 +148,8 @@ const 淨零年預估排放量 = computed(() => {
       </div>
     </div>
 
+    <RecordsCompanyHighlights :tax-id="company.事業統編" />
+
     <!-- Radar Chart Section -->
     <RecordsAnchor id="s-radar" />
     <CompanyRadarSection :company="company" />
